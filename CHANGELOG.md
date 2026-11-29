@@ -26,5 +26,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Multiple server profiles, token or password login (password is never stored).
 - Update checker based on GitHub Releases with changelog display.
 - German and English localisation.
-- CI/CD: formatting, analysis, tests, live API tests, Android builds, CodeQL, Dependabot,
+- CI/CD: formatting, analysis, tests, live API tests, Android builds, Dependabot,
   signed release workflow with SHA-256 checksums.

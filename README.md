@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="https://github.com/kzg-software/ngxMobile/actions/workflows/ci.yml"><img src="https://github.com/kzg-software/ngxMobile/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/kzg-software/ngxMobile/actions/workflows/codeql.yml"><img src="https://github.com/kzg-software/ngxMobile/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="https://github.com/kzg-software/ngxMobile/releases"><img src="https://img.shields.io/github/v/release/kzg-software/ngxMobile?include_prereleases" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter" alt="Flutter">
@@ -103,7 +102,7 @@ end-to-end integration test (see [docs/testing.md](docs/testing.md)).
 
 ## CI/CD
 GitHub Actions: format, analyze, tests, live API tests (Paperless-ngx service container), Android builds, licence check,
-dependency review, secret scanning, CodeQL (Kotlin + workflows), Dependabot; tag-triggered signed release with
+dependency review, Dependabot; tag-triggered signed release with
 SHA-256 sums. See [docs/release.md](docs/release.md).
 
 ## Known limitations
