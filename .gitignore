@@ -51,6 +51,8 @@ app.*.map.json
 *.jks
 *.keystore
 *.p12
+# Throw-away test certificates (see test/helpers/tls/README.md).
+!test/helpers/tls/*.p12
 *.mobileprovision
 android/key.properties
 .env
