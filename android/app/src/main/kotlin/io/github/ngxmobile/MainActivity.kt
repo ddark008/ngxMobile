@@ -23,9 +23,11 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val SSO_REQUEST = 4711
+        private const val INSTALL_REQUEST = 4712
     }
 
     private var ssoResult: MethodChannel.Result? = null
+    private var installResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -94,6 +96,22 @@ class MainActivity : FlutterFragmentActivity() {
                         )
                         TlsTunnel.clearKeys()
                     }
+                    "keychain.install" -> {
+                        // Android's own installer (asks for the file password and a
+                        // name). Without bytes it lets the user pick the file.
+                        val intent = KeyChain.createInstallIntent()
+                        call.argument<ByteArray>("pkcs12")?.let { intent.putExtra(KeyChain.EXTRA_PKCS12, it) }
+                        call.argument<String>("name")?.let { intent.putExtra(KeyChain.EXTRA_NAME, it) }
+                        installResult?.success(false)
+                        installResult = result
+                        try {
+                            @Suppress("DEPRECATION")
+                            startActivityForResult(intent, INSTALL_REQUEST)
+                        } catch (e: Exception) {
+                            installResult = null
+                            result.error("install", e.message, null)
+                        }
+                    }
                     "filePicker.lockState" -> {
                         NgxDocumentsProvider.LockState.report(call.argument<Boolean>("locked") ?: true)
                         result.success(null)
@@ -107,6 +125,10 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == INSTALL_REQUEST) {
+            installResult?.success(resultCode == RESULT_OK)
+            installResult = null
+        }
         if (requestCode == SSO_REQUEST) {
             SsoActivity.pending = null
             ssoResult?.success(data?.getStringExtra(SsoActivity.EXTRA_RESULT))

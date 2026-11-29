@@ -26,11 +26,19 @@ Requires Android 7.0 (API 24) or newer. Dynamic colour needs Android 12+.
      for and checked) or a PEM bundle with certificate and unencrypted private key. It is presented
      whenever the server or reverse proxy (nginx `ssl_verify_client`, Traefik, Caddy …) asks for
      it: API, uploads, downloads, background sync, the file picker and SSO.
+   - **From the Android certificate store** – choose a certificate installed under *Settings →
+     Security → Encryption & credentials → Install a certificate → VPN & app user certificate*.
+     The key never leaves Android; ngxMobile only uses it (through a local TLS tunnel protected by
+     a random secret). If the list is empty, ngxMobile offers to install a `.p12` file into
+     Android. Android's installer only accepts PKCS#12 files with legacy encryption
+     (`openssl pkcs12 -export -legacy …`); otherwise import the file into the app instead.
    - **Own CA certificate** – PEM or DER; server certificates issued by it are trusted.
    - **Self-signed certificates** – when the server certificate cannot be verified, the app shows
      its subject, issuer, validity and SHA-256 fingerprint and asks whether to trust it. Only that
      exact certificate is accepted afterwards (it has to be trusted again after a renewal); TLS
      validation is never disabled.
+   - **Trust system certificate authorities** can be switched off per server – then only the own CA
+     and explicitly trusted (pinned) certificates are accepted.
    - SSO with a client certificate or own CA uses a native Android sign-in screen. PEM client
      certificates need an unencrypted PKCS#8 key there; PKCS#12 always works.
 

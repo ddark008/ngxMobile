@@ -49,6 +49,11 @@ abstract final class PlatformIntegration {
   /// Settings → Security → Encryption & credentials) and returns the chosen
   /// alias. The app only gets permission to *use* the key; it is never
   /// exported.
+  /// Opens Android's certificate installer, with [pkcs12] preloaded when
+  /// given. Returns whether a certificate was installed.
+  static Future<bool> installKeyChainCertificate({Uint8List? pkcs12, String? name}) async =>
+      await _invoke<bool>('keychain.install', {'pkcs12': pkcs12, 'name': name}) ?? false;
+
   static Future<String?> chooseKeyChainAlias({String? host, int? port, String? current}) =>
       _invoke<String>('keychain.choose', {'host': host, 'port': port, 'alias': current});
 

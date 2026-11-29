@@ -72,6 +72,14 @@ class TlsEditor extends ConsumerWidget {
     if (!context.mounted) return;
     if (source == 'file') return _pickClient(context, ref);
     if (source != 'system') return;
+    await _chooseFromKeyChain(context, ref);
+  }
+
+  /// Android's certificate chooser. When it returns nothing – no usable
+  /// certificate installed, or the dialog was cancelled – the user learns why
+  /// and can install a certificate file into the Android store right away.
+  Future<void> _chooseFromKeyChain(BuildContext context, WidgetRef ref, {bool afterInstall = false}) async {
+    final l = context.l10n;
     final uri = Uri.tryParse(normalizeServerUrl(serverUrl ?? ''));
     final hasHost = uri != null && uri.host.isNotEmpty;
     final alias = await ref
@@ -83,8 +91,43 @@ class TlsEditor extends ConsumerWidget {
             current: value.keyChainAlias,
           ),
         );
-    if (alias == null || alias.isEmpty) return;
-    onChanged(value.withoutClientCertificate().copyWith(keyChainAlias: alias));
+    if (alias != null && alias.isNotEmpty) {
+      onChanged(value.withoutClientCertificate().copyWith(keyChainAlias: alias));
+      if (context.mounted) showSnack(context, l.clientCertificateSystem(alias));
+      return;
+    }
+    if (!context.mounted) return;
+    final action = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.phone_android),
+        title: Text(l.keyChainNothingChosenTitle),
+        content: SingleChildScrollView(child: Text(l.keyChainNothingChosenMessage)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+          if (!afterInstall) TextButton(onPressed: () => Navigator.pop(context, 'retry'), child: Text(l.retry)),
+          FilledButton(onPressed: () => Navigator.pop(context, 'install'), child: Text(l.keyChainInstall)),
+        ],
+      ),
+    );
+    if (!context.mounted || action == null) return;
+    if (action == 'retry') return _chooseFromKeyChain(context, ref, afterInstall: true);
+    final picked = await _pick(ref);
+    if (picked == null || !context.mounted) return;
+    final installed = await ref
+        .read(appLockProvider.notifier)
+        .withoutLocking(
+          () => PlatformIntegration.installKeyChainCertificate(
+            pkcs12: picked.bytes,
+            name: picked.name.replaceAll(RegExp(r'\.(p12|pfx)$', caseSensitive: false), ''),
+          ),
+        );
+    if (!context.mounted) return;
+    if (!installed) {
+      showSnack(context, l.keyChainInstallFailed);
+      return;
+    }
+    await _chooseFromKeyChain(context, ref, afterInstall: true);
   }
 
   Future<void> _pickClient(BuildContext context, WidgetRef ref) async {

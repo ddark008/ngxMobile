@@ -14,11 +14,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Self-signed and private-CA certificates: import an own CA certificate (PEM/DER), or trust a
   server certificate after checking its details and SHA-256 fingerprint. Only exactly the trusted
   certificate is accepted – validation is never switched off.
+- Client certificates from the Android certificate store (KeyChain): the key stays in Android and
+  is only used, never exported – connections go through a local, secret-protected TLS tunnel.
+  If no certificate is installed yet, the app explains why and opens Android's installer.
+- Option to not trust the system's certificate authorities per server: then only the own CA and
+  explicitly trusted (pinned) certificates are accepted.
 - Clear error messages when a server requires a client certificate or rejects it.
 - "Show in file picker" (Android, on by default, Settings → General): other apps can pick
   documents directly from ngxMobile – e.g. for an upload or an e-mail attachment – without saving
   them first. Folders for inbox, favourites, offline files, recently opened, all documents, tags,
   correspondents and document types; search, recents and thumbnails. Respects the app lock.
+- Letters: write letters and file them in Paperless-ngx as PDF with correspondent, document type
+  and tags (optionally kept out of the inbox). DIN 5008 form A and B, Austria, Switzerland, France,
+  United Kingdom and US Letter (#10 window) with fold and punch marks; modern or classic style,
+  sans or serif font, formatted text (bold, italic, underlined, bullet lists), multiple pages,
+  reference line, enclosures and footer. Drafts can be edited later. Address book with favourites
+  and own sender addresses; templates for cancellation, withdrawal, objection, GDPR data access,
+  change of address, payment reminder, parcel collection authorisation and a general letter,
+  plus own templates. Defaults under Settings → Letters.
+- Receipt scanner: scan the QR code of a digital receipt; the PDF or image is downloaded (also from
+  receipt pages linking to it) and filed with fixed tags and document type, or opened in the
+  upload form first.
+- ASN stickers: scan the barcode on a paper original and the matching document opens immediately –
+  also offline from the local mirror. Unknown ASNs can be uploaded with the number prefilled.
 - "What's new": the changelog is shown in the app (Settings → What's new, About).
 - "Recommend ngxMobile" shares a short recommendation with the project link.
 

@@ -248,6 +248,8 @@ void main() {
       await tester.pageBack();
       await app.settle();
 
+      await tester.scrollUntilVisible(find.text('Recommend ngxMobile'), 300, scrollable: find.byType(Scrollable).last);
+      await app.settle();
       expect(find.text('Recommend ngxMobile'), findsOneWidget);
       await app.tap(find.text("What's new"));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
@@ -257,6 +259,21 @@ void main() {
       await app.settle();
       expect(find.text('Version 1.0.0'), findsOneWidget);
       expect(find.text('Installed'), findsOneWidget, reason: 'the harness runs as version 1.0.0');
+    });
+
+    testWidgets('letters, receipts and ASN are reachable from More', (tester) async {
+      final app = AppHarness(tester);
+      await app.start();
+      await app.tap(find.text('More').last);
+      expect(find.text('Tools'), findsOneWidget);
+      expect(find.text('Scan receipt'), findsOneWidget);
+      expect(find.text('Scan ASN sticker'), findsOneWidget);
+      await app.tap(find.text('Letters').first);
+      expect(find.text('No letters yet'), findsOneWidget);
+      await app.tap(find.text('New letter'));
+      expect(find.text('Sender'), findsWidgets);
+      expect(find.text('Recipient'), findsWidgets);
+      expect(find.text('File in Paperless'), findsOneWidget);
     });
 
     testWidgets('server profile certificates page', (tester) async {

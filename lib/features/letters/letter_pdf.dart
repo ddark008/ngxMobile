@@ -522,6 +522,7 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
   ].where((s) => s.trim().isNotEmpty).toList();
 
   pw.Widget letterhead() {
+    if (senderName.trim().isEmpty && contactParts.isEmpty && contactLine2.isEmpty) return pw.SizedBox();
     final compact = layout.letterheadHeight < 35;
     if (letter.style == LetterStyle.classic) {
       return pw.Column(

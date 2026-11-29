@@ -11,6 +11,7 @@ import '../../domain/models/label.dart';
 import '../../shared/widgets/label_chips.dart';
 import '../../shared/widgets/label_picker.dart';
 import '../../shared/widgets/states.dart';
+import '../scan/scan_actions.dart';
 import '../settings/profile_switcher.dart';
 
 class MorePage extends ConsumerWidget {
@@ -39,12 +40,26 @@ class MorePage extends ConsumerWidget {
               trailing: const Icon(Icons.unfold_more),
               onTap: () => showProfileSwitcher(context),
             ),
-          SectionHeader(title: l.organize),
+          SectionHeader(title: l.tools),
           ListTile(
             leading: const Icon(Icons.mail_outline),
             title: Text(l.letters),
+            subtitle: Text(l.lettersSettingsSubtitle),
             onTap: () => context.push(Routes.letters),
           ),
+          ListTile(
+            leading: const Icon(Icons.qr_code_scanner),
+            title: Text(l.scanReceipt),
+            subtitle: Text(l.scanReceiptHint),
+            onTap: () => scanReceipt(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(Icons.sell_outlined),
+            title: Text(l.scanAsn),
+            subtitle: Text(l.scanAsnHint),
+            onTap: () => scanAsnSticker(context, ref),
+          ),
+          SectionHeader(title: l.organize),
           for (final kind in LabelKind.values)
             ListTile(
               leading: Icon(labelKindIcon(kind)),

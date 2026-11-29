@@ -49,7 +49,7 @@ class SettingsPage extends ConsumerWidget {
             settings.notifyNewDocuments ? l.newDocumentNotificationsOn : l.newDocumentNotificationsOff,
             'notifications',
           ),
-          tile(Icons.mail_outline, l.letters, l.letterDefaultsHint, 'letters'),
+          tile(Icons.mail_outline, l.letters, l.lettersSettingsSubtitle, 'letters'),
           tile(Icons.receipt_long_outlined, l.receiptsAndAsn, l.receiptsAndAsnSubtitle, 'scanner'),
           tile(Icons.tune, l.general, l.generalSubtitle, 'general'),
           SectionHeader(title: l.info),
