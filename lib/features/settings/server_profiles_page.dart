@@ -11,6 +11,7 @@ import '../../domain/models/server.dart';
 import '../../shared/widgets/states.dart';
 import '../onboarding/login_page.dart';
 import 'profile_switcher.dart';
+import 'tls_settings.dart';
 
 class ServerProfilesPage extends ConsumerWidget {
   const ServerProfilesPage({super.key});
@@ -44,10 +45,12 @@ class _ProfileCard extends ConsumerWidget {
 
   Future<void> _test(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final token = await ref.read(profileRepositoryProvider).token(profile.id);
+    final repo = ref.read(profileRepositoryProvider);
+    final token = await repo.token(profile.id);
+    final tls = await repo.tls(profile.id);
     if (token == null || !context.mounted) return;
     try {
-      final info = await PaperlessApi.probe(profile.baseUrl, token: token);
+      final info = await PaperlessApi.probe(profile.baseUrl, token: token, tls: tls);
       await ref.read(profileRepositoryProvider).update(profile.id, info: info);
       if (!context.mounted) return;
       await showDialog<void>(
@@ -162,6 +165,13 @@ class _ProfileCard extends ConsumerWidget {
                             .push(MaterialPageRoute<void>(builder: (_) => LoginPage(editing: profile))),
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     label: Text(l.edit),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        Navigator.of(context)
+                            .push(MaterialPageRoute<void>(builder: (_) => TlsSettingsPage(profile: profile))),
+                    icon: const Icon(Icons.verified_user_outlined, size: 18),
+                    label: Text(l.certificates),
                   ),
                   TextButton.icon(
                     onPressed: () => _remove(context, ref),

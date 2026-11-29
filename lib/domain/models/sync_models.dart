@@ -71,6 +71,7 @@ class UploadMetadata {
     this.storagePathId,
     this.tagIds = const [],
     this.archiveSerialNumber,
+    this.removeInboxTags = false,
   });
 
   factory UploadMetadata.fromJson(Map<String, Object?> json) => UploadMetadata(
@@ -81,6 +82,7 @@ class UploadMetadata {
     storagePathId: asInt(json['storage_path']),
     tagIds: asIntList(json['tags']),
     archiveSerialNumber: asInt(json['asn']),
+    removeInboxTags: asBool(json['noInbox']),
   );
 
   final String? title;
@@ -91,6 +93,10 @@ class UploadMetadata {
   final List<int> tagIds;
   final int? archiveSerialNumber;
 
+  /// Remove the inbox tags Paperless assigns to new documents once the
+  /// upload was consumed (letters you wrote yourself need no review).
+  final bool removeInboxTags;
+
   Map<String, Object?> toJson() => {
     if (title != null) 'title': title,
     if (created != null) 'created': formatApiDate(created!),
@@ -99,6 +105,7 @@ class UploadMetadata {
     if (storagePathId != null) 'storage_path': storagePathId,
     if (tagIds.isNotEmpty) 'tags': tagIds,
     if (archiveSerialNumber != null) 'asn': archiveSerialNumber,
+    if (removeInboxTags) 'noInbox': true,
   };
 
   UploadMetadata withTitle(String? newTitle) => UploadMetadata(
@@ -109,6 +116,7 @@ class UploadMetadata {
     storagePathId: storagePathId,
     tagIds: tagIds,
     archiveSerialNumber: archiveSerialNumber,
+    removeInboxTags: removeInboxTags,
   );
 }
 

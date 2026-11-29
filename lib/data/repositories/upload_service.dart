@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/errors/app_exception.dart';
 import '../../core/logging/app_logger.dart';
+import '../../domain/models/label.dart';
 import '../../domain/models/server.dart';
 import '../../domain/models/sync_models.dart';
 import '../api/paperless_api.dart';
@@ -238,6 +239,9 @@ class UploadService {
           );
           await _deleteFile(job);
           AppLogger.info(_tag, 'Upload #${job.id} consumed as document ${task.documentId}');
+          if (job.metadata.removeInboxTags && task.documentId != null) {
+            await _removeInboxTags(task.documentId!);
+          }
           await _notify(job.id);
         } else {
           await _fail(job, task.message ?? 'Consumption failed');
@@ -250,6 +254,17 @@ class UploadService {
     // again during the next run.
     AppLogger.info(_tag, 'Upload #${job.id} still processing');
     return false;
+  }
+
+  Future<void> _removeInboxTags(int documentId) async {
+    try {
+      final inbox = (await api.getLabels(LabelKind.tag)).where((t) => t.isInboxTag);
+      for (final tag in inbox) {
+        await api.bulkEdit([documentId], BulkMethod.removeTag, {'tag': tag.id});
+      }
+    } on AppException catch (e) {
+      AppLogger.warning(_tag, 'Inbox tags not removed from document $documentId', e);
+    }
   }
 
   Future<void> _fail(UploadJob job, String message) async {

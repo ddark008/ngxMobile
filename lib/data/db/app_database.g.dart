@@ -5041,6 +5041,1636 @@ class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
   }
 }
 
+class $ContactsTable extends Contacts with TableInfo<$ContactsTable, ContactRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ContactsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _companyMeta = const VerificationMeta('company');
+  @override
+  late final GeneratedColumn<String> company = GeneratedColumn<String>(
+    'company',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _salutationMeta = const VerificationMeta('salutation');
+  @override
+  late final GeneratedColumn<String> salutation = GeneratedColumn<String>(
+    'salutation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _firstNameMeta = const VerificationMeta('firstName');
+  @override
+  late final GeneratedColumn<String> firstName = GeneratedColumn<String>(
+    'first_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _lastNameMeta = const VerificationMeta('lastName');
+  @override
+  late final GeneratedColumn<String> lastName = GeneratedColumn<String>(
+    'last_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _departmentMeta = const VerificationMeta('department');
+  @override
+  late final GeneratedColumn<String> department = GeneratedColumn<String>(
+    'department',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _streetMeta = const VerificationMeta('street');
+  @override
+  late final GeneratedColumn<String> street = GeneratedColumn<String>(
+    'street',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _addressExtraMeta = const VerificationMeta('addressExtra');
+  @override
+  late final GeneratedColumn<String> addressExtra = GeneratedColumn<String>(
+    'address_extra',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _postalCodeMeta = const VerificationMeta('postalCode');
+  @override
+  late final GeneratedColumn<String> postalCode = GeneratedColumn<String>(
+    'postal_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _cityMeta = const VerificationMeta('city');
+  @override
+  late final GeneratedColumn<String> city = GeneratedColumn<String>(
+    'city',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _extraMeta = const VerificationMeta('extra');
+  @override
+  late final GeneratedColumn<String> extra = GeneratedColumn<String>(
+    'extra',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _favoriteMeta = const VerificationMeta('favorite');
+  @override
+  late final GeneratedColumn<bool> favorite = GeneratedColumn<bool>(
+    'favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("favorite" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isOwnMeta = const VerificationMeta('isOwn');
+  @override
+  late final GeneratedColumn<bool> isOwn = GeneratedColumn<bool>(
+    'is_own',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_own" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    company,
+    salutation,
+    title,
+    firstName,
+    lastName,
+    department,
+    street,
+    addressExtra,
+    postalCode,
+    city,
+    state,
+    country,
+    extra,
+    phone,
+    email,
+    favorite,
+    isOwn,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'contacts';
+  @override
+  VerificationContext validateIntegrity(Insertable<ContactRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('company')) {
+      context.handle(_companyMeta, company.isAcceptableOrUnknown(data['company']!, _companyMeta));
+    }
+    if (data.containsKey('salutation')) {
+      context.handle(_salutationMeta, salutation.isAcceptableOrUnknown(data['salutation']!, _salutationMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('first_name')) {
+      context.handle(_firstNameMeta, firstName.isAcceptableOrUnknown(data['first_name']!, _firstNameMeta));
+    }
+    if (data.containsKey('last_name')) {
+      context.handle(_lastNameMeta, lastName.isAcceptableOrUnknown(data['last_name']!, _lastNameMeta));
+    }
+    if (data.containsKey('department')) {
+      context.handle(_departmentMeta, department.isAcceptableOrUnknown(data['department']!, _departmentMeta));
+    }
+    if (data.containsKey('street')) {
+      context.handle(_streetMeta, street.isAcceptableOrUnknown(data['street']!, _streetMeta));
+    }
+    if (data.containsKey('address_extra')) {
+      context.handle(_addressExtraMeta, addressExtra.isAcceptableOrUnknown(data['address_extra']!, _addressExtraMeta));
+    }
+    if (data.containsKey('postal_code')) {
+      context.handle(_postalCodeMeta, postalCode.isAcceptableOrUnknown(data['postal_code']!, _postalCodeMeta));
+    }
+    if (data.containsKey('city')) {
+      context.handle(_cityMeta, city.isAcceptableOrUnknown(data['city']!, _cityMeta));
+    }
+    if (data.containsKey('state')) {
+      context.handle(_stateMeta, state.isAcceptableOrUnknown(data['state']!, _stateMeta));
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    }
+    if (data.containsKey('extra')) {
+      context.handle(_extraMeta, extra.isAcceptableOrUnknown(data['extra']!, _extraMeta));
+    }
+    if (data.containsKey('phone')) {
+      context.handle(_phoneMeta, phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta));
+    }
+    if (data.containsKey('email')) {
+      context.handle(_emailMeta, email.isAcceptableOrUnknown(data['email']!, _emailMeta));
+    }
+    if (data.containsKey('favorite')) {
+      context.handle(_favoriteMeta, favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta));
+    }
+    if (data.containsKey('is_own')) {
+      context.handle(_isOwnMeta, isOwn.isAcceptableOrUnknown(data['is_own']!, _isOwnMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ContactRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ContactRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      company: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}company'])!,
+      salutation: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}salutation'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      firstName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}first_name'])!,
+      lastName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last_name'])!,
+      department: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}department'])!,
+      street: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}street'])!,
+      addressExtra: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}address_extra'])!,
+      postalCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}postal_code'])!,
+      city: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}city'])!,
+      state: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}state'])!,
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country'])!,
+      extra: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}extra'])!,
+      phone: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}phone'])!,
+      email: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}email'])!,
+      favorite: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}favorite'])!,
+      isOwn: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}is_own'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $ContactsTable createAlias(String alias) {
+    return $ContactsTable(attachedDatabase, alias);
+  }
+}
+
+class ContactRow extends DataClass implements Insertable<ContactRow> {
+  final int id;
+  final String company;
+  final String salutation;
+  final String title;
+  final String firstName;
+  final String lastName;
+  final String department;
+  final String street;
+  final String addressExtra;
+  final String postalCode;
+  final String city;
+  final String state;
+
+  /// ISO 3166-1 alpha-2, empty = not specified.
+  final String country;
+  final String extra;
+  final String phone;
+  final String email;
+  final bool favorite;
+  final bool isOwn;
+  final DateTime updatedAt;
+  const ContactRow({
+    required this.id,
+    required this.company,
+    required this.salutation,
+    required this.title,
+    required this.firstName,
+    required this.lastName,
+    required this.department,
+    required this.street,
+    required this.addressExtra,
+    required this.postalCode,
+    required this.city,
+    required this.state,
+    required this.country,
+    required this.extra,
+    required this.phone,
+    required this.email,
+    required this.favorite,
+    required this.isOwn,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['company'] = Variable<String>(company);
+    map['salutation'] = Variable<String>(salutation);
+    map['title'] = Variable<String>(title);
+    map['first_name'] = Variable<String>(firstName);
+    map['last_name'] = Variable<String>(lastName);
+    map['department'] = Variable<String>(department);
+    map['street'] = Variable<String>(street);
+    map['address_extra'] = Variable<String>(addressExtra);
+    map['postal_code'] = Variable<String>(postalCode);
+    map['city'] = Variable<String>(city);
+    map['state'] = Variable<String>(state);
+    map['country'] = Variable<String>(country);
+    map['extra'] = Variable<String>(extra);
+    map['phone'] = Variable<String>(phone);
+    map['email'] = Variable<String>(email);
+    map['favorite'] = Variable<bool>(favorite);
+    map['is_own'] = Variable<bool>(isOwn);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ContactsCompanion toCompanion(bool nullToAbsent) {
+    return ContactsCompanion(
+      id: Value(id),
+      company: Value(company),
+      salutation: Value(salutation),
+      title: Value(title),
+      firstName: Value(firstName),
+      lastName: Value(lastName),
+      department: Value(department),
+      street: Value(street),
+      addressExtra: Value(addressExtra),
+      postalCode: Value(postalCode),
+      city: Value(city),
+      state: Value(state),
+      country: Value(country),
+      extra: Value(extra),
+      phone: Value(phone),
+      email: Value(email),
+      favorite: Value(favorite),
+      isOwn: Value(isOwn),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ContactRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ContactRow(
+      id: serializer.fromJson<int>(json['id']),
+      company: serializer.fromJson<String>(json['company']),
+      salutation: serializer.fromJson<String>(json['salutation']),
+      title: serializer.fromJson<String>(json['title']),
+      firstName: serializer.fromJson<String>(json['firstName']),
+      lastName: serializer.fromJson<String>(json['lastName']),
+      department: serializer.fromJson<String>(json['department']),
+      street: serializer.fromJson<String>(json['street']),
+      addressExtra: serializer.fromJson<String>(json['addressExtra']),
+      postalCode: serializer.fromJson<String>(json['postalCode']),
+      city: serializer.fromJson<String>(json['city']),
+      state: serializer.fromJson<String>(json['state']),
+      country: serializer.fromJson<String>(json['country']),
+      extra: serializer.fromJson<String>(json['extra']),
+      phone: serializer.fromJson<String>(json['phone']),
+      email: serializer.fromJson<String>(json['email']),
+      favorite: serializer.fromJson<bool>(json['favorite']),
+      isOwn: serializer.fromJson<bool>(json['isOwn']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'company': serializer.toJson<String>(company),
+      'salutation': serializer.toJson<String>(salutation),
+      'title': serializer.toJson<String>(title),
+      'firstName': serializer.toJson<String>(firstName),
+      'lastName': serializer.toJson<String>(lastName),
+      'department': serializer.toJson<String>(department),
+      'street': serializer.toJson<String>(street),
+      'addressExtra': serializer.toJson<String>(addressExtra),
+      'postalCode': serializer.toJson<String>(postalCode),
+      'city': serializer.toJson<String>(city),
+      'state': serializer.toJson<String>(state),
+      'country': serializer.toJson<String>(country),
+      'extra': serializer.toJson<String>(extra),
+      'phone': serializer.toJson<String>(phone),
+      'email': serializer.toJson<String>(email),
+      'favorite': serializer.toJson<bool>(favorite),
+      'isOwn': serializer.toJson<bool>(isOwn),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ContactRow copyWith({
+    int? id,
+    String? company,
+    String? salutation,
+    String? title,
+    String? firstName,
+    String? lastName,
+    String? department,
+    String? street,
+    String? addressExtra,
+    String? postalCode,
+    String? city,
+    String? state,
+    String? country,
+    String? extra,
+    String? phone,
+    String? email,
+    bool? favorite,
+    bool? isOwn,
+    DateTime? updatedAt,
+  }) => ContactRow(
+    id: id ?? this.id,
+    company: company ?? this.company,
+    salutation: salutation ?? this.salutation,
+    title: title ?? this.title,
+    firstName: firstName ?? this.firstName,
+    lastName: lastName ?? this.lastName,
+    department: department ?? this.department,
+    street: street ?? this.street,
+    addressExtra: addressExtra ?? this.addressExtra,
+    postalCode: postalCode ?? this.postalCode,
+    city: city ?? this.city,
+    state: state ?? this.state,
+    country: country ?? this.country,
+    extra: extra ?? this.extra,
+    phone: phone ?? this.phone,
+    email: email ?? this.email,
+    favorite: favorite ?? this.favorite,
+    isOwn: isOwn ?? this.isOwn,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ContactRow copyWithCompanion(ContactsCompanion data) {
+    return ContactRow(
+      id: data.id.present ? data.id.value : this.id,
+      company: data.company.present ? data.company.value : this.company,
+      salutation: data.salutation.present ? data.salutation.value : this.salutation,
+      title: data.title.present ? data.title.value : this.title,
+      firstName: data.firstName.present ? data.firstName.value : this.firstName,
+      lastName: data.lastName.present ? data.lastName.value : this.lastName,
+      department: data.department.present ? data.department.value : this.department,
+      street: data.street.present ? data.street.value : this.street,
+      addressExtra: data.addressExtra.present ? data.addressExtra.value : this.addressExtra,
+      postalCode: data.postalCode.present ? data.postalCode.value : this.postalCode,
+      city: data.city.present ? data.city.value : this.city,
+      state: data.state.present ? data.state.value : this.state,
+      country: data.country.present ? data.country.value : this.country,
+      extra: data.extra.present ? data.extra.value : this.extra,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      email: data.email.present ? data.email.value : this.email,
+      favorite: data.favorite.present ? data.favorite.value : this.favorite,
+      isOwn: data.isOwn.present ? data.isOwn.value : this.isOwn,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContactRow(')
+          ..write('id: $id, ')
+          ..write('company: $company, ')
+          ..write('salutation: $salutation, ')
+          ..write('title: $title, ')
+          ..write('firstName: $firstName, ')
+          ..write('lastName: $lastName, ')
+          ..write('department: $department, ')
+          ..write('street: $street, ')
+          ..write('addressExtra: $addressExtra, ')
+          ..write('postalCode: $postalCode, ')
+          ..write('city: $city, ')
+          ..write('state: $state, ')
+          ..write('country: $country, ')
+          ..write('extra: $extra, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('favorite: $favorite, ')
+          ..write('isOwn: $isOwn, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    company,
+    salutation,
+    title,
+    firstName,
+    lastName,
+    department,
+    street,
+    addressExtra,
+    postalCode,
+    city,
+    state,
+    country,
+    extra,
+    phone,
+    email,
+    favorite,
+    isOwn,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ContactRow &&
+          other.id == this.id &&
+          other.company == this.company &&
+          other.salutation == this.salutation &&
+          other.title == this.title &&
+          other.firstName == this.firstName &&
+          other.lastName == this.lastName &&
+          other.department == this.department &&
+          other.street == this.street &&
+          other.addressExtra == this.addressExtra &&
+          other.postalCode == this.postalCode &&
+          other.city == this.city &&
+          other.state == this.state &&
+          other.country == this.country &&
+          other.extra == this.extra &&
+          other.phone == this.phone &&
+          other.email == this.email &&
+          other.favorite == this.favorite &&
+          other.isOwn == this.isOwn &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ContactsCompanion extends UpdateCompanion<ContactRow> {
+  final Value<int> id;
+  final Value<String> company;
+  final Value<String> salutation;
+  final Value<String> title;
+  final Value<String> firstName;
+  final Value<String> lastName;
+  final Value<String> department;
+  final Value<String> street;
+  final Value<String> addressExtra;
+  final Value<String> postalCode;
+  final Value<String> city;
+  final Value<String> state;
+  final Value<String> country;
+  final Value<String> extra;
+  final Value<String> phone;
+  final Value<String> email;
+  final Value<bool> favorite;
+  final Value<bool> isOwn;
+  final Value<DateTime> updatedAt;
+  const ContactsCompanion({
+    this.id = const Value.absent(),
+    this.company = const Value.absent(),
+    this.salutation = const Value.absent(),
+    this.title = const Value.absent(),
+    this.firstName = const Value.absent(),
+    this.lastName = const Value.absent(),
+    this.department = const Value.absent(),
+    this.street = const Value.absent(),
+    this.addressExtra = const Value.absent(),
+    this.postalCode = const Value.absent(),
+    this.city = const Value.absent(),
+    this.state = const Value.absent(),
+    this.country = const Value.absent(),
+    this.extra = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.favorite = const Value.absent(),
+    this.isOwn = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ContactsCompanion.insert({
+    this.id = const Value.absent(),
+    this.company = const Value.absent(),
+    this.salutation = const Value.absent(),
+    this.title = const Value.absent(),
+    this.firstName = const Value.absent(),
+    this.lastName = const Value.absent(),
+    this.department = const Value.absent(),
+    this.street = const Value.absent(),
+    this.addressExtra = const Value.absent(),
+    this.postalCode = const Value.absent(),
+    this.city = const Value.absent(),
+    this.state = const Value.absent(),
+    this.country = const Value.absent(),
+    this.extra = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.favorite = const Value.absent(),
+    this.isOwn = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  static Insertable<ContactRow> custom({
+    Expression<int>? id,
+    Expression<String>? company,
+    Expression<String>? salutation,
+    Expression<String>? title,
+    Expression<String>? firstName,
+    Expression<String>? lastName,
+    Expression<String>? department,
+    Expression<String>? street,
+    Expression<String>? addressExtra,
+    Expression<String>? postalCode,
+    Expression<String>? city,
+    Expression<String>? state,
+    Expression<String>? country,
+    Expression<String>? extra,
+    Expression<String>? phone,
+    Expression<String>? email,
+    Expression<bool>? favorite,
+    Expression<bool>? isOwn,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (company != null) 'company': company,
+      if (salutation != null) 'salutation': salutation,
+      if (title != null) 'title': title,
+      if (firstName != null) 'first_name': firstName,
+      if (lastName != null) 'last_name': lastName,
+      if (department != null) 'department': department,
+      if (street != null) 'street': street,
+      if (addressExtra != null) 'address_extra': addressExtra,
+      if (postalCode != null) 'postal_code': postalCode,
+      if (city != null) 'city': city,
+      if (state != null) 'state': state,
+      if (country != null) 'country': country,
+      if (extra != null) 'extra': extra,
+      if (phone != null) 'phone': phone,
+      if (email != null) 'email': email,
+      if (favorite != null) 'favorite': favorite,
+      if (isOwn != null) 'is_own': isOwn,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ContactsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? company,
+    Value<String>? salutation,
+    Value<String>? title,
+    Value<String>? firstName,
+    Value<String>? lastName,
+    Value<String>? department,
+    Value<String>? street,
+    Value<String>? addressExtra,
+    Value<String>? postalCode,
+    Value<String>? city,
+    Value<String>? state,
+    Value<String>? country,
+    Value<String>? extra,
+    Value<String>? phone,
+    Value<String>? email,
+    Value<bool>? favorite,
+    Value<bool>? isOwn,
+    Value<DateTime>? updatedAt,
+  }) {
+    return ContactsCompanion(
+      id: id ?? this.id,
+      company: company ?? this.company,
+      salutation: salutation ?? this.salutation,
+      title: title ?? this.title,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      department: department ?? this.department,
+      street: street ?? this.street,
+      addressExtra: addressExtra ?? this.addressExtra,
+      postalCode: postalCode ?? this.postalCode,
+      city: city ?? this.city,
+      state: state ?? this.state,
+      country: country ?? this.country,
+      extra: extra ?? this.extra,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      favorite: favorite ?? this.favorite,
+      isOwn: isOwn ?? this.isOwn,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (company.present) {
+      map['company'] = Variable<String>(company.value);
+    }
+    if (salutation.present) {
+      map['salutation'] = Variable<String>(salutation.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (firstName.present) {
+      map['first_name'] = Variable<String>(firstName.value);
+    }
+    if (lastName.present) {
+      map['last_name'] = Variable<String>(lastName.value);
+    }
+    if (department.present) {
+      map['department'] = Variable<String>(department.value);
+    }
+    if (street.present) {
+      map['street'] = Variable<String>(street.value);
+    }
+    if (addressExtra.present) {
+      map['address_extra'] = Variable<String>(addressExtra.value);
+    }
+    if (postalCode.present) {
+      map['postal_code'] = Variable<String>(postalCode.value);
+    }
+    if (city.present) {
+      map['city'] = Variable<String>(city.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (extra.present) {
+      map['extra'] = Variable<String>(extra.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (favorite.present) {
+      map['favorite'] = Variable<bool>(favorite.value);
+    }
+    if (isOwn.present) {
+      map['is_own'] = Variable<bool>(isOwn.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContactsCompanion(')
+          ..write('id: $id, ')
+          ..write('company: $company, ')
+          ..write('salutation: $salutation, ')
+          ..write('title: $title, ')
+          ..write('firstName: $firstName, ')
+          ..write('lastName: $lastName, ')
+          ..write('department: $department, ')
+          ..write('street: $street, ')
+          ..write('addressExtra: $addressExtra, ')
+          ..write('postalCode: $postalCode, ')
+          ..write('city: $city, ')
+          ..write('state: $state, ')
+          ..write('country: $country, ')
+          ..write('extra: $extra, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('favorite: $favorite, ')
+          ..write('isOwn: $isOwn, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LettersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _subjectMeta = const VerificationMeta('subject');
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _recipientMeta = const VerificationMeta('recipient');
+  @override
+  late final GeneratedColumn<String> recipient = GeneratedColumn<String>(
+    'recipient',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta('profileId');
+  @override
+  late final GeneratedColumn<int> profileId = GeneratedColumn<int>(
+    'profile_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _uploadJobIdMeta = const VerificationMeta('uploadJobId');
+  @override
+  late final GeneratedColumn<int> uploadJobId = GeneratedColumn<int>(
+    'upload_job_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _filedAtMeta = const VerificationMeta('filedAt');
+  @override
+  late final GeneratedColumn<DateTime> filedAt = GeneratedColumn<DateTime>(
+    'filed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    subject,
+    recipient,
+    data,
+    profileId,
+    uploadJobId,
+    filedAt,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'letters';
+  @override
+  VerificationContext validateIntegrity(Insertable<LetterRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('subject')) {
+      context.handle(_subjectMeta, subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta));
+    }
+    if (data.containsKey('recipient')) {
+      context.handle(_recipientMeta, recipient.isAcceptableOrUnknown(data['recipient']!, _recipientMeta));
+    }
+    if (data.containsKey('data')) {
+      context.handle(_dataMeta, this.data.isAcceptableOrUnknown(data['data']!, _dataMeta));
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(_profileIdMeta, profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta));
+    }
+    if (data.containsKey('upload_job_id')) {
+      context.handle(_uploadJobIdMeta, uploadJobId.isAcceptableOrUnknown(data['upload_job_id']!, _uploadJobIdMeta));
+    }
+    if (data.containsKey('filed_at')) {
+      context.handle(_filedAtMeta, filedAt.isAcceptableOrUnknown(data['filed_at']!, _filedAtMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LetterRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LetterRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      subject: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}subject'])!,
+      recipient: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}recipient'])!,
+      data: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}data'])!,
+      profileId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}profile_id']),
+      uploadJobId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}upload_job_id']),
+      filedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}filed_at']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $LettersTable createAlias(String alias) {
+    return $LettersTable(attachedDatabase, alias);
+  }
+}
+
+class LetterRow extends DataClass implements Insertable<LetterRow> {
+  final int id;
+  final String subject;
+  final String recipient;
+  final String data;
+
+  /// Server profile and upload job once the letter was filed in Paperless.
+  final int? profileId;
+  final int? uploadJobId;
+  final DateTime? filedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const LetterRow({
+    required this.id,
+    required this.subject,
+    required this.recipient,
+    required this.data,
+    this.profileId,
+    this.uploadJobId,
+    this.filedAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['subject'] = Variable<String>(subject);
+    map['recipient'] = Variable<String>(recipient);
+    map['data'] = Variable<String>(data);
+    if (!nullToAbsent || profileId != null) {
+      map['profile_id'] = Variable<int>(profileId);
+    }
+    if (!nullToAbsent || uploadJobId != null) {
+      map['upload_job_id'] = Variable<int>(uploadJobId);
+    }
+    if (!nullToAbsent || filedAt != null) {
+      map['filed_at'] = Variable<DateTime>(filedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LettersCompanion toCompanion(bool nullToAbsent) {
+    return LettersCompanion(
+      id: Value(id),
+      subject: Value(subject),
+      recipient: Value(recipient),
+      data: Value(data),
+      profileId: profileId == null && nullToAbsent ? const Value.absent() : Value(profileId),
+      uploadJobId: uploadJobId == null && nullToAbsent ? const Value.absent() : Value(uploadJobId),
+      filedAt: filedAt == null && nullToAbsent ? const Value.absent() : Value(filedAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LetterRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LetterRow(
+      id: serializer.fromJson<int>(json['id']),
+      subject: serializer.fromJson<String>(json['subject']),
+      recipient: serializer.fromJson<String>(json['recipient']),
+      data: serializer.fromJson<String>(json['data']),
+      profileId: serializer.fromJson<int?>(json['profileId']),
+      uploadJobId: serializer.fromJson<int?>(json['uploadJobId']),
+      filedAt: serializer.fromJson<DateTime?>(json['filedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'subject': serializer.toJson<String>(subject),
+      'recipient': serializer.toJson<String>(recipient),
+      'data': serializer.toJson<String>(data),
+      'profileId': serializer.toJson<int?>(profileId),
+      'uploadJobId': serializer.toJson<int?>(uploadJobId),
+      'filedAt': serializer.toJson<DateTime?>(filedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  LetterRow copyWith({
+    int? id,
+    String? subject,
+    String? recipient,
+    String? data,
+    Value<int?> profileId = const Value.absent(),
+    Value<int?> uploadJobId = const Value.absent(),
+    Value<DateTime?> filedAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => LetterRow(
+    id: id ?? this.id,
+    subject: subject ?? this.subject,
+    recipient: recipient ?? this.recipient,
+    data: data ?? this.data,
+    profileId: profileId.present ? profileId.value : this.profileId,
+    uploadJobId: uploadJobId.present ? uploadJobId.value : this.uploadJobId,
+    filedAt: filedAt.present ? filedAt.value : this.filedAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LetterRow copyWithCompanion(LettersCompanion data) {
+    return LetterRow(
+      id: data.id.present ? data.id.value : this.id,
+      subject: data.subject.present ? data.subject.value : this.subject,
+      recipient: data.recipient.present ? data.recipient.value : this.recipient,
+      data: data.data.present ? data.data.value : this.data,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      uploadJobId: data.uploadJobId.present ? data.uploadJobId.value : this.uploadJobId,
+      filedAt: data.filedAt.present ? data.filedAt.value : this.filedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LetterRow(')
+          ..write('id: $id, ')
+          ..write('subject: $subject, ')
+          ..write('recipient: $recipient, ')
+          ..write('data: $data, ')
+          ..write('profileId: $profileId, ')
+          ..write('uploadJobId: $uploadJobId, ')
+          ..write('filedAt: $filedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, subject, recipient, data, profileId, uploadJobId, filedAt, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LetterRow &&
+          other.id == this.id &&
+          other.subject == this.subject &&
+          other.recipient == this.recipient &&
+          other.data == this.data &&
+          other.profileId == this.profileId &&
+          other.uploadJobId == this.uploadJobId &&
+          other.filedAt == this.filedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LettersCompanion extends UpdateCompanion<LetterRow> {
+  final Value<int> id;
+  final Value<String> subject;
+  final Value<String> recipient;
+  final Value<String> data;
+  final Value<int?> profileId;
+  final Value<int?> uploadJobId;
+  final Value<DateTime?> filedAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const LettersCompanion({
+    this.id = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.recipient = const Value.absent(),
+    this.data = const Value.absent(),
+    this.profileId = const Value.absent(),
+    this.uploadJobId = const Value.absent(),
+    this.filedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  LettersCompanion.insert({
+    this.id = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.recipient = const Value.absent(),
+    required String data,
+    this.profileId = const Value.absent(),
+    this.uploadJobId = const Value.absent(),
+    this.filedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : data = Value(data);
+  static Insertable<LetterRow> custom({
+    Expression<int>? id,
+    Expression<String>? subject,
+    Expression<String>? recipient,
+    Expression<String>? data,
+    Expression<int>? profileId,
+    Expression<int>? uploadJobId,
+    Expression<DateTime>? filedAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (subject != null) 'subject': subject,
+      if (recipient != null) 'recipient': recipient,
+      if (data != null) 'data': data,
+      if (profileId != null) 'profile_id': profileId,
+      if (uploadJobId != null) 'upload_job_id': uploadJobId,
+      if (filedAt != null) 'filed_at': filedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  LettersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? subject,
+    Value<String>? recipient,
+    Value<String>? data,
+    Value<int?>? profileId,
+    Value<int?>? uploadJobId,
+    Value<DateTime?>? filedAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return LettersCompanion(
+      id: id ?? this.id,
+      subject: subject ?? this.subject,
+      recipient: recipient ?? this.recipient,
+      data: data ?? this.data,
+      profileId: profileId ?? this.profileId,
+      uploadJobId: uploadJobId ?? this.uploadJobId,
+      filedAt: filedAt ?? this.filedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
+    if (recipient.present) {
+      map['recipient'] = Variable<String>(recipient.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<int>(profileId.value);
+    }
+    if (uploadJobId.present) {
+      map['upload_job_id'] = Variable<int>(uploadJobId.value);
+    }
+    if (filedAt.present) {
+      map['filed_at'] = Variable<DateTime>(filedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LettersCompanion(')
+          ..write('id: $id, ')
+          ..write('subject: $subject, ')
+          ..write('recipient: $recipient, ')
+          ..write('data: $data, ')
+          ..write('profileId: $profileId, ')
+          ..write('uploadJobId: $uploadJobId, ')
+          ..write('filedAt: $filedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LetterTemplatesTable extends LetterTemplates with TableInfo<$LetterTemplatesTable, LetterTemplateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LetterTemplatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subjectMeta = const VerificationMeta('subject');
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _enclosuresMeta = const VerificationMeta('enclosures');
+  @override
+  late final GeneratedColumn<String> enclosures = GeneratedColumn<String>(
+    'enclosures',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, subject, body, enclosures, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'letter_templates';
+  @override
+  VerificationContext validateIntegrity(Insertable<LetterTemplateRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('subject')) {
+      context.handle(_subjectMeta, subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta));
+    }
+    if (data.containsKey('body')) {
+      context.handle(_bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    }
+    if (data.containsKey('enclosures')) {
+      context.handle(_enclosuresMeta, enclosures.isAcceptableOrUnknown(data['enclosures']!, _enclosuresMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LetterTemplateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LetterTemplateRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      subject: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}subject'])!,
+      body: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+      enclosures: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}enclosures'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $LetterTemplatesTable createAlias(String alias) {
+    return $LetterTemplatesTable(attachedDatabase, alias);
+  }
+}
+
+class LetterTemplateRow extends DataClass implements Insertable<LetterTemplateRow> {
+  final int id;
+  final String name;
+  final String subject;
+  final String body;
+  final String enclosures;
+  final DateTime updatedAt;
+  const LetterTemplateRow({
+    required this.id,
+    required this.name,
+    required this.subject,
+    required this.body,
+    required this.enclosures,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['subject'] = Variable<String>(subject);
+    map['body'] = Variable<String>(body);
+    map['enclosures'] = Variable<String>(enclosures);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LetterTemplatesCompanion toCompanion(bool nullToAbsent) {
+    return LetterTemplatesCompanion(
+      id: Value(id),
+      name: Value(name),
+      subject: Value(subject),
+      body: Value(body),
+      enclosures: Value(enclosures),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LetterTemplateRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LetterTemplateRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      subject: serializer.fromJson<String>(json['subject']),
+      body: serializer.fromJson<String>(json['body']),
+      enclosures: serializer.fromJson<String>(json['enclosures']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'subject': serializer.toJson<String>(subject),
+      'body': serializer.toJson<String>(body),
+      'enclosures': serializer.toJson<String>(enclosures),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  LetterTemplateRow copyWith({
+    int? id,
+    String? name,
+    String? subject,
+    String? body,
+    String? enclosures,
+    DateTime? updatedAt,
+  }) => LetterTemplateRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    subject: subject ?? this.subject,
+    body: body ?? this.body,
+    enclosures: enclosures ?? this.enclosures,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LetterTemplateRow copyWithCompanion(LetterTemplatesCompanion data) {
+    return LetterTemplateRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      subject: data.subject.present ? data.subject.value : this.subject,
+      body: data.body.present ? data.body.value : this.body,
+      enclosures: data.enclosures.present ? data.enclosures.value : this.enclosures,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LetterTemplateRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('subject: $subject, ')
+          ..write('body: $body, ')
+          ..write('enclosures: $enclosures, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, subject, body, enclosures, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LetterTemplateRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.subject == this.subject &&
+          other.body == this.body &&
+          other.enclosures == this.enclosures &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LetterTemplatesCompanion extends UpdateCompanion<LetterTemplateRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> subject;
+  final Value<String> body;
+  final Value<String> enclosures;
+  final Value<DateTime> updatedAt;
+  const LetterTemplatesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.body = const Value.absent(),
+    this.enclosures = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  LetterTemplatesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.subject = const Value.absent(),
+    this.body = const Value.absent(),
+    this.enclosures = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<LetterTemplateRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? subject,
+    Expression<String>? body,
+    Expression<String>? enclosures,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (subject != null) 'subject': subject,
+      if (body != null) 'body': body,
+      if (enclosures != null) 'enclosures': enclosures,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  LetterTemplatesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? subject,
+    Value<String>? body,
+    Value<String>? enclosures,
+    Value<DateTime>? updatedAt,
+  }) {
+    return LetterTemplatesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      subject: subject ?? this.subject,
+      body: body ?? this.body,
+      enclosures: enclosures ?? this.enclosures,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (enclosures.present) {
+      map['enclosures'] = Variable<String>(enclosures.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LetterTemplatesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('subject: $subject, ')
+          ..write('body: $body, ')
+          ..write('enclosures: $enclosures, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5056,6 +6686,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SavedSearchesTable savedSearches = $SavedSearchesTable(this);
   late final $NotifiedDocumentsTable notifiedDocuments = $NotifiedDocumentsTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
+  late final $ContactsTable contacts = $ContactsTable(this);
+  late final $LettersTable letters = $LettersTable(this);
+  late final $LetterTemplatesTable letterTemplates = $LetterTemplatesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -5072,6 +6705,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     savedSearches,
     notifiedDocuments,
     syncState,
+    contacts,
+    letters,
+    letterTemplates,
   ];
 }
 
@@ -7465,6 +9101,742 @@ typedef $$SyncStateTableProcessedTableManager =
       SyncStateRow,
       PrefetchHooks Function()
     >;
+typedef $$ContactsTableCreateCompanionBuilder = ContactsCompanion Function({
+  Value<int> id,
+  Value<String> company,
+  Value<String> salutation,
+  Value<String> title,
+  Value<String> firstName,
+  Value<String> lastName,
+  Value<String> department,
+  Value<String> street,
+  Value<String> addressExtra,
+  Value<String> postalCode,
+  Value<String> city,
+  Value<String> state,
+  Value<String> country,
+  Value<String> extra,
+  Value<String> phone,
+  Value<String> email,
+  Value<bool> favorite,
+  Value<bool> isOwn,
+  Value<DateTime> updatedAt,
+});
+typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
+  Value<int> id,
+  Value<String> company,
+  Value<String> salutation,
+  Value<String> title,
+  Value<String> firstName,
+  Value<String> lastName,
+  Value<String> department,
+  Value<String> street,
+  Value<String> addressExtra,
+  Value<String> postalCode,
+  Value<String> city,
+  Value<String> state,
+  Value<String> country,
+  Value<String> extra,
+  Value<String> phone,
+  Value<String> email,
+  Value<bool> favorite,
+  Value<bool> isOwn,
+  Value<DateTime> updatedAt,
+});
+
+class $$ContactsTableFilterComposer extends Composer<_$AppDatabase, $ContactsTable> {
+  $$ContactsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get company =>
+      $composableBuilder(column: $table.company, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get salutation =>
+      $composableBuilder(column: $table.salutation, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get firstName =>
+      $composableBuilder(column: $table.firstName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastName =>
+      $composableBuilder(column: $table.lastName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get department =>
+      $composableBuilder(column: $table.department, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get street =>
+      $composableBuilder(column: $table.street, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get addressExtra =>
+      $composableBuilder(column: $table.addressExtra, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get postalCode =>
+      $composableBuilder(column: $table.postalCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get city => $composableBuilder(column: $table.city, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get extra =>
+      $composableBuilder(column: $table.extra, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get favorite =>
+      $composableBuilder(column: $table.favorite, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isOwn => $composableBuilder(column: $table.isOwn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ContactsTableOrderingComposer extends Composer<_$AppDatabase, $ContactsTable> {
+  $$ContactsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get company =>
+      $composableBuilder(column: $table.company, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get salutation =>
+      $composableBuilder(column: $table.salutation, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get firstName =>
+      $composableBuilder(column: $table.firstName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastName =>
+      $composableBuilder(column: $table.lastName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get department =>
+      $composableBuilder(column: $table.department, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get street =>
+      $composableBuilder(column: $table.street, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get addressExtra =>
+      $composableBuilder(column: $table.addressExtra, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get postalCode =>
+      $composableBuilder(column: $table.postalCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get city =>
+      $composableBuilder(column: $table.city, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get extra =>
+      $composableBuilder(column: $table.extra, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get favorite =>
+      $composableBuilder(column: $table.favorite, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isOwn =>
+      $composableBuilder(column: $table.isOwn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ContactsTableAnnotationComposer extends Composer<_$AppDatabase, $ContactsTable> {
+  $$ContactsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get company => $composableBuilder(column: $table.company, builder: (column) => column);
+
+  GeneratedColumn<String> get salutation => $composableBuilder(column: $table.salutation, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get firstName => $composableBuilder(column: $table.firstName, builder: (column) => column);
+
+  GeneratedColumn<String> get lastName => $composableBuilder(column: $table.lastName, builder: (column) => column);
+
+  GeneratedColumn<String> get department => $composableBuilder(column: $table.department, builder: (column) => column);
+
+  GeneratedColumn<String> get street => $composableBuilder(column: $table.street, builder: (column) => column);
+
+  GeneratedColumn<String> get addressExtra =>
+      $composableBuilder(column: $table.addressExtra, builder: (column) => column);
+
+  GeneratedColumn<String> get postalCode => $composableBuilder(column: $table.postalCode, builder: (column) => column);
+
+  GeneratedColumn<String> get city => $composableBuilder(column: $table.city, builder: (column) => column);
+
+  GeneratedColumn<String> get state => $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get extra => $composableBuilder(column: $table.extra, builder: (column) => column);
+
+  GeneratedColumn<String> get phone => $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get email => $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<bool> get favorite => $composableBuilder(column: $table.favorite, builder: (column) => column);
+
+  GeneratedColumn<bool> get isOwn => $composableBuilder(column: $table.isOwn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ContactsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ContactsTable,
+          ContactRow,
+          $$ContactsTableFilterComposer,
+          $$ContactsTableOrderingComposer,
+          $$ContactsTableAnnotationComposer,
+          $$ContactsTableCreateCompanionBuilder,
+          $$ContactsTableUpdateCompanionBuilder,
+          (ContactRow, BaseReferences<_$AppDatabase, $ContactsTable, ContactRow>),
+          ContactRow,
+          PrefetchHooks Function()
+        > {
+  $$ContactsTableTableManager(_$AppDatabase db, $ContactsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ContactsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ContactsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ContactsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> company = const Value.absent(),
+                Value<String> salutation = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> firstName = const Value.absent(),
+                Value<String> lastName = const Value.absent(),
+                Value<String> department = const Value.absent(),
+                Value<String> street = const Value.absent(),
+                Value<String> addressExtra = const Value.absent(),
+                Value<String> postalCode = const Value.absent(),
+                Value<String> city = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<String> extra = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
+                Value<bool> isOwn = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ContactsCompanion(
+                id: id,
+                company: company,
+                salutation: salutation,
+                title: title,
+                firstName: firstName,
+                lastName: lastName,
+                department: department,
+                street: street,
+                addressExtra: addressExtra,
+                postalCode: postalCode,
+                city: city,
+                state: state,
+                country: country,
+                extra: extra,
+                phone: phone,
+                email: email,
+                favorite: favorite,
+                isOwn: isOwn,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> company = const Value.absent(),
+                Value<String> salutation = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> firstName = const Value.absent(),
+                Value<String> lastName = const Value.absent(),
+                Value<String> department = const Value.absent(),
+                Value<String> street = const Value.absent(),
+                Value<String> addressExtra = const Value.absent(),
+                Value<String> postalCode = const Value.absent(),
+                Value<String> city = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<String> extra = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
+                Value<bool> isOwn = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ContactsCompanion.insert(
+                id: id,
+                company: company,
+                salutation: salutation,
+                title: title,
+                firstName: firstName,
+                lastName: lastName,
+                department: department,
+                street: street,
+                addressExtra: addressExtra,
+                postalCode: postalCode,
+                city: city,
+                state: state,
+                country: country,
+                extra: extra,
+                phone: phone,
+                email: email,
+                favorite: favorite,
+                isOwn: isOwn,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ContactsTable, ContactRow>(table),
+                  BaseReferences<_$AppDatabase, $ContactsTable, ContactRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ContactsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ContactsTable,
+      ContactRow,
+      $$ContactsTableFilterComposer,
+      $$ContactsTableOrderingComposer,
+      $$ContactsTableAnnotationComposer,
+      $$ContactsTableCreateCompanionBuilder,
+      $$ContactsTableUpdateCompanionBuilder,
+      (ContactRow, BaseReferences<_$AppDatabase, $ContactsTable, ContactRow>),
+      ContactRow,
+      PrefetchHooks Function()
+    >;
+typedef $$LettersTableCreateCompanionBuilder = LettersCompanion Function({
+  Value<int> id,
+  Value<String> subject,
+  Value<String> recipient,
+  required String data,
+  Value<int?> profileId,
+  Value<int?> uploadJobId,
+  Value<DateTime?> filedAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+});
+typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
+  Value<int> id,
+  Value<String> subject,
+  Value<String> recipient,
+  Value<String> data,
+  Value<int?> profileId,
+  Value<int?> uploadJobId,
+  Value<DateTime?> filedAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+});
+
+class $$LettersTableFilterComposer extends Composer<_$AppDatabase, $LettersTable> {
+  $$LettersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recipient =>
+      $composableBuilder(column: $table.recipient, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get data => $composableBuilder(column: $table.data, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get uploadJobId =>
+      $composableBuilder(column: $table.uploadJobId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get filedAt =>
+      $composableBuilder(column: $table.filedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LettersTableOrderingComposer extends Composer<_$AppDatabase, $LettersTable> {
+  $$LettersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recipient =>
+      $composableBuilder(column: $table.recipient, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get uploadJobId =>
+      $composableBuilder(column: $table.uploadJobId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get filedAt =>
+      $composableBuilder(column: $table.filedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LettersTableAnnotationComposer extends Composer<_$AppDatabase, $LettersTable> {
+  $$LettersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get subject => $composableBuilder(column: $table.subject, builder: (column) => column);
+
+  GeneratedColumn<String> get recipient => $composableBuilder(column: $table.recipient, builder: (column) => column);
+
+  GeneratedColumn<String> get data => $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<int> get profileId => $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<int> get uploadJobId => $composableBuilder(column: $table.uploadJobId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get filedAt => $composableBuilder(column: $table.filedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LettersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LettersTable,
+          LetterRow,
+          $$LettersTableFilterComposer,
+          $$LettersTableOrderingComposer,
+          $$LettersTableAnnotationComposer,
+          $$LettersTableCreateCompanionBuilder,
+          $$LettersTableUpdateCompanionBuilder,
+          (LetterRow, BaseReferences<_$AppDatabase, $LettersTable, LetterRow>),
+          LetterRow,
+          PrefetchHooks Function()
+        > {
+  $$LettersTableTableManager(_$AppDatabase db, $LettersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LettersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LettersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LettersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+                Value<String> recipient = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<int?> profileId = const Value.absent(),
+                Value<int?> uploadJobId = const Value.absent(),
+                Value<DateTime?> filedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => LettersCompanion(
+                id: id,
+                subject: subject,
+                recipient: recipient,
+                data: data,
+                profileId: profileId,
+                uploadJobId: uploadJobId,
+                filedAt: filedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+                Value<String> recipient = const Value.absent(),
+                required String data,
+                Value<int?> profileId = const Value.absent(),
+                Value<int?> uploadJobId = const Value.absent(),
+                Value<DateTime?> filedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => LettersCompanion.insert(
+                id: id,
+                subject: subject,
+                recipient: recipient,
+                data: data,
+                profileId: profileId,
+                uploadJobId: uploadJobId,
+                filedAt: filedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LettersTable, LetterRow>(table),
+                  BaseReferences<_$AppDatabase, $LettersTable, LetterRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LettersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LettersTable,
+      LetterRow,
+      $$LettersTableFilterComposer,
+      $$LettersTableOrderingComposer,
+      $$LettersTableAnnotationComposer,
+      $$LettersTableCreateCompanionBuilder,
+      $$LettersTableUpdateCompanionBuilder,
+      (LetterRow, BaseReferences<_$AppDatabase, $LettersTable, LetterRow>),
+      LetterRow,
+      PrefetchHooks Function()
+    >;
+typedef $$LetterTemplatesTableCreateCompanionBuilder = LetterTemplatesCompanion Function({
+  Value<int> id,
+  required String name,
+  Value<String> subject,
+  Value<String> body,
+  Value<String> enclosures,
+  Value<DateTime> updatedAt,
+});
+typedef $$LetterTemplatesTableUpdateCompanionBuilder = LetterTemplatesCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String> subject,
+  Value<String> body,
+  Value<String> enclosures,
+  Value<DateTime> updatedAt,
+});
+
+class $$LetterTemplatesTableFilterComposer extends Composer<_$AppDatabase, $LetterTemplatesTable> {
+  $$LetterTemplatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(column: $table.body, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get enclosures =>
+      $composableBuilder(column: $table.enclosures, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LetterTemplatesTableOrderingComposer extends Composer<_$AppDatabase, $LetterTemplatesTable> {
+  $$LetterTemplatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get enclosures =>
+      $composableBuilder(column: $table.enclosures, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LetterTemplatesTableAnnotationComposer extends Composer<_$AppDatabase, $LetterTemplatesTable> {
+  $$LetterTemplatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get subject => $composableBuilder(column: $table.subject, builder: (column) => column);
+
+  GeneratedColumn<String> get body => $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get enclosures => $composableBuilder(column: $table.enclosures, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LetterTemplatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LetterTemplatesTable,
+          LetterTemplateRow,
+          $$LetterTemplatesTableFilterComposer,
+          $$LetterTemplatesTableOrderingComposer,
+          $$LetterTemplatesTableAnnotationComposer,
+          $$LetterTemplatesTableCreateCompanionBuilder,
+          $$LetterTemplatesTableUpdateCompanionBuilder,
+          (LetterTemplateRow, BaseReferences<_$AppDatabase, $LetterTemplatesTable, LetterTemplateRow>),
+          LetterTemplateRow,
+          PrefetchHooks Function()
+        > {
+  $$LetterTemplatesTableTableManager(_$AppDatabase db, $LetterTemplatesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LetterTemplatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LetterTemplatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LetterTemplatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> enclosures = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => LetterTemplatesCompanion(
+                id: id,
+                name: name,
+                subject: subject,
+                body: body,
+                enclosures: enclosures,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> subject = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> enclosures = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => LetterTemplatesCompanion.insert(
+                id: id,
+                name: name,
+                subject: subject,
+                body: body,
+                enclosures: enclosures,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LetterTemplatesTable, LetterTemplateRow>(table),
+                  BaseReferences<_$AppDatabase, $LetterTemplatesTable, LetterTemplateRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LetterTemplatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LetterTemplatesTable,
+      LetterTemplateRow,
+      $$LetterTemplatesTableFilterComposer,
+      $$LetterTemplatesTableOrderingComposer,
+      $$LetterTemplatesTableAnnotationComposer,
+      $$LetterTemplatesTableCreateCompanionBuilder,
+      $$LetterTemplatesTableUpdateCompanionBuilder,
+      (LetterTemplateRow, BaseReferences<_$AppDatabase, $LetterTemplatesTable, LetterTemplateRow>),
+      LetterTemplateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7484,4 +9856,8 @@ class $AppDatabaseManager {
   $$NotifiedDocumentsTableTableManager get notifiedDocuments =>
       $$NotifiedDocumentsTableTableManager(_db, _db.notifiedDocuments);
   $$SyncStateTableTableManager get syncState => $$SyncStateTableTableManager(_db, _db.syncState);
+  $$ContactsTableTableManager get contacts => $$ContactsTableTableManager(_db, _db.contacts);
+  $$LettersTableTableManager get letters => $$LettersTableTableManager(_db, _db.letters);
+  $$LetterTemplatesTableTableManager get letterTemplates =>
+      $$LetterTemplatesTableTableManager(_db, _db.letterTemplates);
 }

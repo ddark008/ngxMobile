@@ -10,6 +10,7 @@ import '../core/logging/app_logger.dart';
 import '../data/api/sso_discovery.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/file_store.dart';
+import '../data/repositories/letter_repository.dart';
 import '../data/repositories/profile_repository.dart';
 import '../data/repositories/search_store.dart';
 import '../data/repositories/secure_store.dart';
@@ -17,9 +18,12 @@ import '../data/repositories/settings_store.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/document.dart';
 import '../domain/models/label.dart';
+import '../domain/models/letter.dart';
+import '../domain/models/profile_options.dart';
 import '../domain/models/server.dart';
 import '../domain/models/sso.dart';
 import '../domain/models/sync_models.dart';
+import '../domain/models/tls_config.dart';
 import '../services/app_lock_service.dart';
 import '../services/notification_service.dart';
 import '../services/notification_texts.dart';
@@ -67,9 +71,9 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
 final shareIntakeEnabledProvider = Provider<bool>((ref) => true);
 
 /// Looks up the login options (SSO providers) of a server. Overridable in tests.
-final ssoDiscoveryProvider = Provider<Future<LoginOptions> Function(String baseUrl)>(
+final ssoDiscoveryProvider = Provider<Future<LoginOptions> Function(String baseUrl, TlsConfig tls)>(
   (ref) =>
-      (url) => discoverLoginOptions(url),
+      (url, tls) => discoverLoginOptions(url, tls: tls),
 );
 
 /// The app version from the platform (overridden in main).
@@ -103,6 +107,9 @@ final profilesProvider = StreamProvider<List<ServerProfile>>((ref) => ref.watch(
 /// Profile and token restored at startup (overridden in main).
 final initialCredentialsProvider = Provider<(ServerProfile, String)?>((ref) => null);
 
+/// TLS settings of the profile restored at startup (overridden in main).
+final initialTlsProvider = Provider<TlsConfig>((ref) => TlsConfig.none);
+
 final sessionProvider = NotifierProvider<SessionController, ProfileSession?>(SessionController.new);
 
 class SessionController extends Notifier<ProfileSession?> {
@@ -111,7 +118,9 @@ class SessionController extends Notifier<ProfileSession?> {
     // `state` must not be read in onDispose (Riverpod 3), so keep a handle.
     ref.onDispose(() => _current?.dispose());
     final initial = ref.watch(initialCredentialsProvider);
-    return _current = initial == null ? null : createSession(initial.$1, initial.$2);
+    return _current = initial == null
+        ? null
+        : createSession(initial.$1, initial.$2, tls: ref.watch(initialTlsProvider));
   }
 
   ProfileSession? _current;
@@ -122,14 +131,16 @@ class SessionController extends Notifier<ProfileSession?> {
     super.state = value;
   }
 
-  ProfileSession createSession(ServerProfile profile, String token) => ProfileSession.create(
-    db: ref.read(databaseProvider),
-    profile: profile,
-    token: token,
-    files: ref.read(fileStoreProvider),
-    storageDir: ref.read(storageDirProvider),
-    onUploadFinished: ref.read(uploadNotifierProvider),
-  );
+  ProfileSession createSession(ServerProfile profile, String token, {TlsConfig tls = TlsConfig.none}) =>
+      ProfileSession.create(
+        db: ref.read(databaseProvider),
+        profile: profile,
+        token: token,
+        tls: tls,
+        files: ref.read(fileStoreProvider),
+        storageDir: ref.read(storageDirProvider),
+        onUploadFinished: ref.read(uploadNotifierProvider),
+      );
 
   /// Switches to [profile]. Loads its token from secure storage.
   Future<void> activate(ServerProfile profile) async {
@@ -137,8 +148,9 @@ class SessionController extends Notifier<ProfileSession?> {
     if (token == null) {
       throw const AppException(AppErrorKind.unauthorized, message: 'No token stored for profile');
     }
+    final tls = await ref.read(profileRepositoryProvider).tls(profile.id);
     final previous = state;
-    state = createSession(profile, token);
+    state = createSession(profile, token, tls: tls);
     previous?.dispose();
     await ref.read(settingsStoreProvider).setActiveProfileId(profile.id);
     await ref.read(profileRepositoryProvider).touch(profile.id);
@@ -156,6 +168,7 @@ class SessionController extends Notifier<ProfileSession?> {
     }
     await ref.read(fileStoreProvider).deleteProfile(profile.id);
     await repo.delete(profile.id);
+    await ref.read(settingsStoreProvider).remove(profileOptionsKey(profile.id));
     if (wasActive) {
       final remaining = await repo.all();
       if (remaining.isNotEmpty) {
@@ -331,6 +344,47 @@ final pendingChangesProvider = StreamProvider<List<PendingChange>>((ref) {
   if (session == null) return Stream.value(const []);
   return session.sync.watchPending();
 });
+
+// -----------------------------------------------------------------------------
+// Per-server options (letters, receipts)
+// -----------------------------------------------------------------------------
+
+String profileOptionsKey(int profileId) => 'profile.$profileId.options';
+
+final profileOptionsProvider = AsyncNotifierProvider<ProfileOptionsController, ProfileOptions>(
+  ProfileOptionsController.new,
+);
+
+class ProfileOptionsController extends AsyncNotifier<ProfileOptions> {
+  @override
+  Future<ProfileOptions> build() async {
+    final session = ref.watch(sessionProvider);
+    if (session == null) return const ProfileOptions();
+    return ProfileOptions.decode(await ref.read(settingsStoreProvider).getString(profileOptionsKey(session.profileId)));
+  }
+
+  Future<void> change(ProfileOptions Function(ProfileOptions current) update) async {
+    final session = ref.read(sessionProvider);
+    if (session == null) return;
+    final next = update(state.value ?? await future);
+    state = AsyncData(next);
+    await ref.read(settingsStoreProvider).setString(profileOptionsKey(session.profileId), next.encode());
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Letters & address book
+// -----------------------------------------------------------------------------
+
+final letterRepositoryProvider = Provider<LetterRepository>((ref) => LetterRepository(ref.watch(databaseProvider)));
+
+final contactsProvider = StreamProvider<List<Contact>>((ref) => ref.watch(letterRepositoryProvider).watchContacts());
+
+final lettersProvider = StreamProvider<List<Letter>>((ref) => ref.watch(letterRepositoryProvider).watchLetters());
+
+final customTemplatesProvider = StreamProvider<List<LetterTemplate>>(
+  (ref) => ref.watch(letterRepositoryProvider).watchCustomTemplates(),
+);
 
 // -----------------------------------------------------------------------------
 // Search

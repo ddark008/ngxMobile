@@ -60,14 +60,15 @@ class ChoiceTile<T> extends StatelessWidget {
 }
 
 class SettingsScaffold extends StatelessWidget {
-  const SettingsScaffold({super.key, required this.title, required this.children});
+  const SettingsScaffold({super.key, required this.title, required this.children, this.actions});
 
   final String title;
   final List<Widget> children;
+  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(title: Text(title), actions: actions),
     body: ListView(
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
       children: children,

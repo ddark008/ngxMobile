@@ -8,6 +8,7 @@ import '../data/repositories/label_repository.dart';
 import '../data/repositories/sync_engine.dart';
 import '../data/repositories/upload_service.dart';
 import '../domain/models/server.dart';
+import '../domain/models/tls_config.dart';
 import 'new_document_checker.dart';
 
 /// Everything needed to work with one authenticated server profile.
@@ -24,6 +25,7 @@ class ProfileSession {
     required this.uploads,
     required this.newDocuments,
     required this.files,
+    required this.tls,
   });
 
   factory ProfileSession.create({
@@ -34,8 +36,10 @@ class ProfileSession {
     required Directory storageDir,
     UploadFinished? onUploadFinished,
     PaperlessApi? api,
+    TlsConfig tls = TlsConfig.none,
   }) {
-    final client = api ?? PaperlessApi(baseUrl: profile.baseUrl, token: token, apiVersion: profile.apiVersion ?? 9);
+    final client =
+        api ?? PaperlessApi(baseUrl: profile.baseUrl, token: token, apiVersion: profile.apiVersion ?? 9, tls: tls);
     final documents = DocumentRepository(db: db, api: client, profileId: profile.id);
     final labels = LabelRepository(db: db, api: client, profileId: profile.id);
     return ProfileSession._(
@@ -53,6 +57,7 @@ class ProfileSession {
         onFinished: onUploadFinished,
       ),
       newDocuments: NewDocumentChecker(db: db, api: client, profileId: profile.id),
+      tls: tls,
     );
   }
 
@@ -64,6 +69,9 @@ class ProfileSession {
   final UploadService uploads;
   final NewDocumentChecker newDocuments;
   final FileStore files;
+
+  /// TLS settings of the profile (client certificate, trusted certificates).
+  final TlsConfig tls;
 
   int get profileId => profile.id;
 

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
@@ -14,8 +15,26 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../services/update_service.dart';
 import '../../shared/widgets/states.dart';
+import '../lock/app_lock_controller.dart';
 import 'settings_widgets.dart';
 import 'update_controller.dart';
+
+/// Shares a short recommendation with the project link.
+Future<void> recommendApp(BuildContext context, WidgetRef ref) {
+  final l = context.l10n;
+  final box = context.findRenderObject() as RenderBox?;
+  return ref
+      .read(appLockProvider.notifier)
+      .withoutLocking(
+        () => SharePlus.instance.share(
+          ShareParams(
+            text: l.recommendText(AppConstants.githubUrl),
+            subject: l.recommendSubject,
+            sharePositionOrigin: box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size,
+          ),
+        ),
+      );
+}
 
 class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
@@ -90,6 +109,20 @@ class AboutPage extends ConsumerWidget {
           onChanged: (v) => updateSettings(ref, (x) => x.copyWith(includePrereleases: v)),
         ),
         SectionHeader(title: l.info),
+        ListTile(
+          leading: const Icon(Icons.new_releases_outlined),
+          title: Text(l.changelog),
+          subtitle: Text(l.changelogSubtitle),
+          onTap: () => context.push(Routes.settingsPage('changelog')),
+        ),
+        Builder(
+          builder: (context) => ListTile(
+            leading: const Icon(Icons.favorite_outline),
+            title: Text(l.recommendApp),
+            subtitle: Text(l.recommendAppSubtitle),
+            onTap: () => recommendApp(context, ref),
+          ),
+        ),
         ListTile(
           leading: const Icon(Icons.privacy_tip_outlined),
           title: Text(l.privacy),

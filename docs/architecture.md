@@ -54,6 +54,22 @@ new documents (`NewDocumentChecker`: first run only sets a baseline; notified id
 OS limits apply: Android ≥15 min and Doze/battery-saver deferral; iOS decides when `BGAppRefreshTask`
 runs (often a few times per day). Notifications are therefore **not real-time**.
 
+## TLS / certificates
+`TlsConfig` (per profile, JSON in secure storage) holds the client certificate, an optional CA
+and the SHA-256 fingerprints of explicitly trusted server certificates. `data/api/tls.dart` builds
+a `SecurityContext` from it and a `badCertificateCallback` that accepts *only* those fingerprints
+(and records the rejected certificate so the setup screen can offer to trust it). Every Dio
+instance for a profile (foreground, background isolate, file-picker engine) is created from it.
+SSO with client certificates runs in `SsoActivity.kt` (plain Android WebView that answers
+`onReceivedClientCertRequest`), because the Flutter WebView plugin always declines.
+
+## File picker (Android documents provider)
+`NgxDocumentsProvider.kt` exposes one root per server profile. Roots and lock settings are cached
+natively by the app (`filePickerConfig`), so the system picker never waits for Flutter. Folder
+listings, search, thumbnails and file access are answered by a headless Flutter engine
+(`ProviderEngine.kt` → `documentsProvider` in `main.dart` → `DocumentsProviderHost`) that uses the
+same repositories, cache and TLS settings as the app and shuts down after a few idle minutes.
+
 ## Security
-Tokens in secure storage, PIN as salted PBKDF2, redacted in-memory logs, backups disabled,
+Tokens and client certificates in secure storage, PIN as salted PBKDF2, redacted in-memory logs, backups disabled,
 app-switcher cover, optional `FLAG_SECURE`, no telemetry.

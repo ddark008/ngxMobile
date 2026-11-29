@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../domain/models/sso.dart';
+import '../../domain/models/tls_config.dart';
 import 'paperless_api.dart';
+import 'tls.dart';
 
 final RegExp _formPattern = RegExp(
   r'<form\b[^>]*\baction="(?<action>[^"]*/accounts/(?<type>[a-z0-9_\-]+)/(?<id>[A-Za-z0-9_\-.]+)/login/[^"]*)"[^>]*>(?<body>.*?)</form>',
@@ -46,7 +48,7 @@ LoginOptions parseLoginPage(String html) {
 /// Asks the server which login methods it offers. Never throws: any problem
 /// (old server, network error, unexpected page) simply means "no SSO", so
 /// the regular login keeps working.
-Future<LoginOptions> discoverLoginOptions(String baseUrl, {HttpClientAdapter? adapter}) async {
+Future<LoginOptions> discoverLoginOptions(String baseUrl, {HttpClientAdapter? adapter, TlsConfig? tls}) async {
   final root = normalizeServerUrl(baseUrl);
   final dio = Dio(
     BaseOptions(
@@ -60,7 +62,8 @@ Future<LoginOptions> discoverLoginOptions(String baseUrl, {HttpClientAdapter? ad
       validateStatus: (code) => code != null && code < 400,
     ),
   );
-  if (adapter != null) dio.httpClientAdapter = adapter;
+  final effective = adapter ?? tlsAdapter(tls);
+  if (effective != null) dio.httpClientAdapter = effective;
   try {
     final response = await dio.get<String>('/accounts/login/');
     final options = parseLoginPage(response.data ?? '');

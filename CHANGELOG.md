@@ -6,6 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Mutual TLS: per server, a client certificate (PKCS#12 `.p12`/`.pfx` or PEM) can be imported and
+  is used for every connection – API, uploads, downloads, thumbnails, background sync, the file
+  picker and single sign-on (native sign-in on Android, since the WebView plugin cannot present
+  client certificates). Stored encrypted in the Android Keystore-backed secure storage.
+- Self-signed and private-CA certificates: import an own CA certificate (PEM/DER), or trust a
+  server certificate after checking its details and SHA-256 fingerprint. Only exactly the trusted
+  certificate is accepted – validation is never switched off.
+- Clear error messages when a server requires a client certificate or rejects it.
+- "Show in file picker" (Android, on by default, Settings → General): other apps can pick
+  documents directly from ngxMobile – e.g. for an upload or an e-mail attachment – without saving
+  them first. Folders for inbox, favourites, offline files, recently opened, all documents, tags,
+  correspondents and document types; search, recents and thumbnails. Respects the app lock.
+- "What's new": the changelog is shown in the app (Settings → What's new, About).
+- "Recommend ngxMobile" shares a short recommendation with the project link.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added

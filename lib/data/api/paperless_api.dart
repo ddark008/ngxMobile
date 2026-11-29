@@ -14,6 +14,8 @@ import '../../domain/models/document_filter.dart';
 import '../../domain/models/label.dart';
 import '../../domain/models/server.dart';
 import '../../domain/models/sync_models.dart';
+import '../../domain/models/tls_config.dart';
+import 'tls.dart';
 
 /// Normalises user input such as `paperless.local:8000/` or
 /// `https://docs.example.com/api` to `https://docs.example.com`.
@@ -54,7 +56,8 @@ class PaperlessApi {
     this.apiVersion = AppConstants.maxApiVersion,
     Dio? dio,
     HttpClientAdapter? adapter,
-  }) : _dio = dio ?? createDio(baseUrl, token: token, apiVersion: apiVersion, adapter: adapter);
+    TlsConfig? tls,
+  }) : _dio = dio ?? createDio(baseUrl, token: token, apiVersion: apiVersion, adapter: adapter, tls: tls);
 
   final String baseUrl;
   final int apiVersion;
@@ -64,7 +67,17 @@ class PaperlessApi {
 
   static const _tag = 'API';
 
-  static Dio createDio(String baseUrl, {String? token, int? apiVersion, HttpClientAdapter? adapter}) {
+  /// [tls] configures client certificates, extra CAs and trusted
+  /// self-signed certificates; [capture] records a server certificate that
+  /// failed validation (used by the setup screen to offer trusting it).
+  static Dio createDio(
+    String baseUrl, {
+    String? token,
+    int? apiVersion,
+    HttpClientAdapter? adapter,
+    TlsConfig? tls,
+    CertificateCapture? capture,
+  }) {
     final dio = Dio(
       BaseOptions(
         baseUrl: '${normalizeServerUrl(baseUrl)}/api/',
@@ -80,7 +93,8 @@ class PaperlessApi {
         maxRedirects: 3,
       ),
     );
-    if (adapter != null) dio.httpClientAdapter = adapter;
+    final effective = adapter ?? tlsAdapter(tls, capture: capture);
+    if (effective != null) dio.httpClientAdapter = effective;
     dio.interceptors.add(
       InterceptorsWrapper(
         onResponse: (response, handler) {
@@ -124,8 +138,10 @@ class PaperlessApi {
     required String username,
     required String password,
     HttpClientAdapter? adapter,
+    TlsConfig? tls,
+    CertificateCapture? capture,
   }) async {
-    final dio = createDio(baseUrl, adapter: adapter);
+    final dio = createDio(baseUrl, adapter: adapter, tls: tls, capture: capture);
     try {
       final response = await dio.post<Object?>(
         'token/',
@@ -154,8 +170,14 @@ class PaperlessApi {
   /// Uses `GET /api/ui_settings/` which every authenticated user may read and
   /// which returns the current user. The response headers `X-Api-Version` and
   /// `X-Version` contain the server's maximum API version and release.
-  static Future<ServerInfo> probe(String baseUrl, {required String token, HttpClientAdapter? adapter}) async {
-    final dio = createDio(baseUrl, token: token, adapter: adapter);
+  static Future<ServerInfo> probe(
+    String baseUrl, {
+    required String token,
+    HttpClientAdapter? adapter,
+    TlsConfig? tls,
+    CertificateCapture? capture,
+  }) async {
+    final dio = createDio(baseUrl, token: token, adapter: adapter, tls: tls, capture: capture);
     try {
       Response<Object?> response;
       Map<String, Object?> user;

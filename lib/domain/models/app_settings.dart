@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'document_filter.dart';
+import 'letter.dart';
 
 enum AppThemeMode { system, light, dark }
 
@@ -64,6 +65,12 @@ class AppSettings {
     this.lockTimeoutSeconds = 0,
     this.hideInAppSwitcher = true,
     this.blockScreenshots = false,
+    this.showInFilePicker = true,
+    this.letterFormat = LetterFormat.din5008B,
+    this.letterFont = LetterFont.sans,
+    this.letterFontSize = 11,
+    this.letterStyle = LetterStyle.modern,
+    this.asnPrefix = 'ASN',
   });
 
   final AppThemeMode themeMode;
@@ -114,6 +121,19 @@ class AppSettings {
   final bool hideInAppSwitcher;
   final bool blockScreenshots;
 
+  /// Offer the documents in other apps' file pickers (Android documents
+  /// provider), e.g. to attach or upload them without saving a copy first.
+  final bool showInFilePicker;
+
+  /// Defaults for new letters.
+  final LetterFormat letterFormat;
+  final LetterFont letterFont;
+  final int letterFontSize;
+  final LetterStyle letterStyle;
+
+  /// Prefix of ASN barcodes (Paperless `PAPERLESS_CONSUMER_ASN_BARCODE_PREFIX`).
+  final String asnPrefix;
+
   Locale? get locale => localeCode == null ? null : Locale(localeCode!);
 
   bool get anyBackgroundWork => autoSync || notifyNewDocuments;
@@ -155,6 +175,12 @@ class AppSettings {
     int? lockTimeoutSeconds,
     bool? hideInAppSwitcher,
     bool? blockScreenshots,
+    bool? showInFilePicker,
+    LetterFormat? letterFormat,
+    LetterFont? letterFont,
+    int? letterFontSize,
+    LetterStyle? letterStyle,
+    String? asnPrefix,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     dynamicColor: dynamicColor ?? this.dynamicColor,
@@ -187,6 +213,12 @@ class AppSettings {
     lockTimeoutSeconds: lockTimeoutSeconds ?? this.lockTimeoutSeconds,
     hideInAppSwitcher: hideInAppSwitcher ?? this.hideInAppSwitcher,
     blockScreenshots: blockScreenshots ?? this.blockScreenshots,
+    showInFilePicker: showInFilePicker ?? this.showInFilePicker,
+    letterFormat: letterFormat ?? this.letterFormat,
+    letterFont: letterFont ?? this.letterFont,
+    letterFontSize: letterFontSize ?? this.letterFontSize,
+    letterStyle: letterStyle ?? this.letterStyle,
+    asnPrefix: asnPrefix ?? this.asnPrefix,
   );
 
   Map<String, Object?> toJson() => {
@@ -221,6 +253,12 @@ class AppSettings {
     'lockTimeoutSeconds': lockTimeoutSeconds,
     'hideInAppSwitcher': hideInAppSwitcher,
     'blockScreenshots': blockScreenshots,
+    'showInFilePicker': showInFilePicker,
+    'letterFormat': letterFormat.name,
+    'letterFont': letterFont.name,
+    'letterFontSize': letterFontSize,
+    'letterStyle': letterStyle.name,
+    'asnPrefix': asnPrefix,
   };
 
   factory AppSettings.fromJson(Map<String, Object?> j) {
@@ -267,6 +305,12 @@ class AppSettings {
       lockTimeoutSeconds: pick('lockTimeoutSeconds', d.lockTimeoutSeconds),
       hideInAppSwitcher: pick('hideInAppSwitcher', d.hideInAppSwitcher),
       blockScreenshots: pick('blockScreenshots', d.blockScreenshots),
+      showInFilePicker: pick('showInFilePicker', d.showInFilePicker),
+      letterFormat: pickEnum(LetterFormat.values, 'letterFormat', d.letterFormat),
+      letterFont: pickEnum(LetterFont.values, 'letterFont', d.letterFont),
+      letterFontSize: pick('letterFontSize', d.letterFontSize),
+      letterStyle: pickEnum(LetterStyle.values, 'letterStyle', d.letterStyle),
+      asnPrefix: pick('asnPrefix', d.asnPrefix),
     );
   }
 }

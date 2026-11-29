@@ -10,6 +10,7 @@ import 'package:workmanager/workmanager.dart';
 
 import '../core/constants.dart';
 import '../core/logging/app_logger.dart';
+import '../data/api/tls.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/file_store.dart';
 import '../data/repositories/profile_repository.dart';
@@ -106,6 +107,7 @@ abstract final class BackgroundRunner {
     if (!settings.anyBackgroundWork) return;
 
     final supportDir = await getApplicationSupportDirectory();
+    TlsTunnelInfo.supportDir = supportDir;
     final db = database ?? AppDatabase();
     final notifications = NotificationService();
     await notifications.initialize();
@@ -126,6 +128,7 @@ abstract final class BackgroundRunner {
           db: db,
           profile: profile,
           token: token,
+          tls: await profiles.tls(profile.id),
           files: files,
           storageDir: supportDir,
           onUploadFinished: settings.notifyUploads

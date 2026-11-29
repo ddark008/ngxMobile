@@ -164,6 +164,26 @@ class DocumentRepository {
     return row.read(count) ?? 0;
   }
 
+  /// Finds the document with an archive serial number: local mirror first
+  /// (works offline), then the server.
+  Future<PaperlessDocument?> findByAsn(int asn) async {
+    final row =
+        await (db.select(db.cachedDocuments)
+              ..where((t) => t.profileId.equals(profileId) & t.archiveSerialNumber.equals(asn))
+              ..limit(1))
+            .getSingleOrNull();
+    if (row != null) return row.toDomain();
+    try {
+      final page = await api.getDocuments(extraParams: {'archive_serial_number': '$asn'}, pageSize: 1);
+      final doc = page.results.where((d) => d.archiveSerialNumber == asn).firstOrNull;
+      if (doc != null) await cacheDocuments([doc], withContent: false);
+      return doc;
+    } on AppException catch (e) {
+      if (e.isConnectivityProblem) return null;
+      rethrow;
+    }
+  }
+
   Stream<PaperlessDocument?> watchDocument(int id) => (db.select(
     db.cachedDocuments,
   )..where((t) => t.profileId.equals(profileId) & t.id.equals(id))).watchSingleOrNull().map((row) => row?.toDomain());

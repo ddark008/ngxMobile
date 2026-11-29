@@ -249,8 +249,11 @@ class FileStore {
     });
   }
 
+  /// Where the thumbnail of a document is cached on disk.
+  String thumbnailPath(int profileId, int documentId) => p.join(_thumbDir(profileId).path, '$documentId.webp');
+
   Future<Uint8List?> _loadThumbnail(PaperlessApi api, int profileId, int documentId, DateTime? modified) async {
-    final file = File(p.join(_thumbDir(profileId).path, '$documentId.webp'));
+    final file = File(thumbnailPath(profileId, documentId));
     final exists = file.existsSync();
     if (exists) {
       final stale = modified != null && file.lastModifiedSync().isBefore(modified);

@@ -38,7 +38,7 @@ void main() {
         loggedIn: false,
         overrides: [
           ssoDiscoveryProvider.overrideWithValue(
-            (_) async => const LoginOptions(
+            (_, _) async => const LoginOptions(
               ssoProviders: [SsoProvider(type: 'oidc', id: 'dex', name: 'Dex SSO')],
             ),
           ),
@@ -59,7 +59,7 @@ void main() {
         loggedIn: false,
         overrides: [
           ssoDiscoveryProvider.overrideWithValue(
-            (_) async => const LoginOptions(
+            (_, _) async => const LoginOptions(
               ssoProviders: [SsoProvider(type: 'oidc', id: 'sso', name: 'Company SSO')],
               passwordLoginEnabled: false,
             ),
@@ -79,7 +79,7 @@ void main() {
       final app = AppHarness(tester);
       await app.start(
         loggedIn: false,
-        overrides: [ssoDiscoveryProvider.overrideWithValue((_) async => const LoginOptions())],
+        overrides: [ssoDiscoveryProvider.overrideWithValue((_, _) async => const LoginOptions())],
       );
       await tester.enterText(find.byType(TextFormField).first, 'https://paperless.example.com');
       await tester.pump(const Duration(seconds: 1));
@@ -234,6 +234,40 @@ void main() {
         await tester.pageBack();
         await app.settle();
       }
+    });
+
+    testWidgets('file picker switch, changelog and recommendation', (tester) async {
+      final app = AppHarness(tester);
+      await app.start();
+      await app.tap(find.byTooltip('Settings').first);
+      await app.tap(find.text('General'));
+      expect(find.text('Show in file picker'), findsOneWidget);
+      expect(app.container.read(settingsProvider).showInFilePicker, isTrue, reason: 'enabled by default');
+      await app.tap(find.text('Show in file picker'));
+      expect(app.container.read(settingsProvider).showInFilePicker, isFalse);
+      await tester.pageBack();
+      await app.settle();
+
+      expect(find.text('Recommend ngxMobile'), findsOneWidget);
+      await app.tap(find.text("What's new"));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await app.settle();
+      expect(find.text('Upcoming'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Version 1.0.0'), 400, scrollable: find.byType(Scrollable).last);
+      await app.settle();
+      expect(find.text('Version 1.0.0'), findsOneWidget);
+      expect(find.text('Installed'), findsOneWidget, reason: 'the harness runs as version 1.0.0');
+    });
+
+    testWidgets('server profile certificates page', (tester) async {
+      final app = AppHarness(tester);
+      await app.start();
+      await app.tap(find.byTooltip('Settings').first);
+      await app.tap(find.text('Servers'));
+      await app.tap(find.text('Certificates'));
+      expect(find.text('Client certificate (mTLS)'), findsWidgets);
+      expect(find.text('Own CA certificate'), findsWidgets);
+      expect(find.text('Trusted server certificates'), findsWidgets);
     });
 
     testWidgets('PIN dialog validates input', (tester) async {

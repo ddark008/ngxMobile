@@ -9,6 +9,7 @@ import '../../core/logging/app_logger.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api/sso_discovery.dart';
 import '../../domain/models/sso.dart';
+import '../../domain/models/tls_config.dart';
 
 /// Signs in through the server's own single-sign-on page and returns the
 /// user's Paperless-ngx API token (via `Navigator.pop`).
@@ -20,10 +21,14 @@ import '../../domain/models/sso.dart';
 /// user has none yet) and hands it to the app. The app never sees the SSO
 /// password. Cookies and web storage are wiped afterwards.
 class SsoLoginPage extends StatefulWidget {
-  const SsoLoginPage({super.key, required this.baseUrl, required this.provider});
+  const SsoLoginPage({super.key, required this.baseUrl, required this.provider, this.tls = TlsConfig.none});
 
   final String baseUrl;
   final SsoProvider provider;
+
+  /// Certificates explicitly trusted by the user are accepted here as well.
+  /// (Client certificates need the native sign-in, see `SsoActivity.kt`.)
+  final TlsConfig tls;
 
   @override
   State<SsoLoginPage> createState() => _SsoLoginPageState();
@@ -54,6 +59,16 @@ class _SsoLoginPageState extends State<SsoLoginPage> {
             if (uri != null && mounted) setState(() => _host = uri.host);
           },
           onPageFinished: _onPageFinished,
+          onSslAuthError: (error) {
+            final der = error.certificate?.data;
+            if (der != null && widget.tls.trusts(sha256Fingerprint(der))) {
+              unawaited(error.proceed());
+            } else {
+              AppLogger.warning('SSO', 'Untrusted certificate');
+              unawaited(error.cancel());
+              if (mounted && !_done) setState(() => _error = 'certificate');
+            }
+          },
           onWebResourceError: (e) {
             if (e.isForMainFrame ?? false) {
               AppLogger.warning('SSO', 'Page load failed (${e.errorCode})');

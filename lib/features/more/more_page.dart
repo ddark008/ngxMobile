@@ -40,6 +40,11 @@ class MorePage extends ConsumerWidget {
               onTap: () => showProfileSwitcher(context),
             ),
           SectionHeader(title: l.organize),
+          ListTile(
+            leading: const Icon(Icons.mail_outline),
+            title: Text(l.letters),
+            onTap: () => context.push(Routes.letters),
+          ),
           for (final kind in LabelKind.values)
             ListTile(
               leading: Icon(labelKindIcon(kind)),

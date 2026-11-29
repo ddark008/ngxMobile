@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/l10n.dart';
 import '../../shared/widgets/states.dart';
+import 'about_page.dart';
 import 'update_controller.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -48,6 +49,8 @@ class SettingsPage extends ConsumerWidget {
             settings.notifyNewDocuments ? l.newDocumentNotificationsOn : l.newDocumentNotificationsOff,
             'notifications',
           ),
+          tile(Icons.mail_outline, l.letters, l.letterDefaultsHint, 'letters'),
+          tile(Icons.receipt_long_outlined, l.receiptsAndAsn, l.receiptsAndAsnSubtitle, 'scanner'),
           tile(Icons.tune, l.general, l.generalSubtitle, 'general'),
           SectionHeader(title: l.info),
           tile(
@@ -56,6 +59,15 @@ class SettingsPage extends ConsumerWidget {
             l.versionLabel(ref.watch(appVersionProvider)),
             'about',
             trailing: update?.updateAvailable ?? false ? Badge(label: Text(l.updateBadge)) : null,
+          ),
+          tile(Icons.new_releases_outlined, l.changelog, l.changelogSubtitle, 'changelog'),
+          Builder(
+            builder: (context) => ListTile(
+              leading: const Icon(Icons.favorite_outline),
+              title: Text(l.recommendApp),
+              subtitle: Text(l.recommendAppSubtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+              onTap: () => recommendApp(context, ref),
+            ),
           ),
         ],
       ),

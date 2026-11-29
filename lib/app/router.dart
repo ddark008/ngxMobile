@@ -13,13 +13,16 @@ import '../features/documents/documents_page.dart';
 import '../features/favorites/favorites_page.dart';
 import '../features/labels/label_documents_page.dart';
 import '../features/labels/labels_page.dart';
+import '../features/letters/letters_page.dart';
 import '../features/more/more_page.dart';
 import '../features/onboarding/login_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/appearance_settings_page.dart';
+import '../features/settings/changelog_page.dart';
 import '../features/settings/diagnostics_page.dart';
 import '../features/settings/general_settings_page.dart';
+import '../features/settings/letter_settings_page.dart';
 import '../features/settings/notification_settings_page.dart';
 import '../features/settings/security_settings_page.dart';
 import '../features/settings/server_profiles_page.dart';
@@ -48,6 +51,7 @@ abstract final class Routes {
   static const sync = '/sync';
   static const storage = '/storage';
   static const trash = '/trash';
+  static const letters = '/letters';
   static const settings = '/settings';
 
   static String document(int id) => '/document/$id';
@@ -167,9 +171,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.upload,
         builder: (c, s) => UploadPage(
           initialFiles: s.extra is List<SharedFile> ? s.extra! as List<SharedFile> : const [],
+          request: s.extra is UploadRequest ? s.extra! as UploadRequest : null,
           startScan: s.uri.queryParameters['scan'] == '1',
         ),
       ),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: Routes.letters, builder: (c, s) => const LettersPage()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: Routes.uploads, builder: (c, s) => const UploadQueuePage()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: Routes.sync, builder: (c, s) => const SyncPage()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: Routes.storage, builder: (c, s) => const StoragePage()),
@@ -201,7 +207,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'general',
             builder: (c, s) => const GeneralSettingsPage(),
           ),
+          GoRoute(
+            parentNavigatorKey: rootNavigatorKey,
+            path: 'letters',
+            builder: (c, s) => const LetterSettingsPage(),
+          ),
+          GoRoute(
+            parentNavigatorKey: rootNavigatorKey,
+            path: 'scanner',
+            builder: (c, s) => const ScannerSettingsPage(),
+          ),
           GoRoute(parentNavigatorKey: rootNavigatorKey, path: 'about', builder: (c, s) => const AboutPage()),
+          GoRoute(parentNavigatorKey: rootNavigatorKey, path: 'changelog', builder: (c, s) => const ChangelogPage()),
           GoRoute(
             parentNavigatorKey: rootNavigatorKey,
             path: 'diagnostics',

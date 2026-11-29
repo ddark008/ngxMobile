@@ -33,10 +33,24 @@ class SharedFile {
 
 /// Select files, set optional metadata and queue them for upload. Paperless
 /// applies matching rules and OCR on the server; everything here is optional.
+/// Files plus prefilled metadata for the upload form (receipts, ASN stickers).
+class UploadRequest {
+  const UploadRequest({this.files = const [], this.title, this.asn, this.tagIds = const {}, this.documentTypeId});
+
+  final List<SharedFile> files;
+  final String? title;
+  final int? asn;
+  final Set<int> tagIds;
+  final int? documentTypeId;
+}
+
 class UploadPage extends ConsumerStatefulWidget {
-  const UploadPage({super.key, this.initialFiles = const [], this.startScan = false});
+  const UploadPage({super.key, this.initialFiles = const [], this.startScan = false, this.request});
 
   final List<SharedFile> initialFiles;
+
+  /// Prefilled metadata.
+  final UploadRequest? request;
 
   /// Opens the scanner immediately (app shortcut "Scan document").
   final bool startScan;
@@ -46,14 +60,14 @@ class UploadPage extends ConsumerStatefulWidget {
 }
 
 class _UploadPageState extends ConsumerState<UploadPage> {
-  late final List<SharedFile> _files = [...widget.initialFiles];
-  final _title = TextEditingController();
-  final _asn = TextEditingController();
+  late final List<SharedFile> _files = [...widget.initialFiles, ...?widget.request?.files];
+  late final _title = TextEditingController(text: widget.request?.title ?? '');
+  late final _asn = TextEditingController(text: widget.request?.asn?.toString() ?? '');
   DateTime? _created;
   int? _correspondent;
-  int? _type;
+  late int? _type = widget.request?.documentTypeId;
   int? _storagePath;
-  Set<int> _tags = {};
+  late Set<int> _tags = {...?widget.request?.tagIds};
   bool _queueing = false;
 
   @override

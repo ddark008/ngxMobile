@@ -10,9 +10,15 @@ import '../../core/errors/app_exception.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api/paperless_api.dart';
+import '../../data/api/sso_discovery.dart';
+import '../../data/api/tls.dart';
 import '../../domain/models/server.dart';
 import '../../domain/models/sso.dart';
+import '../../domain/models/tls_config.dart';
+import '../../services/platform_integration.dart';
 import '../../shared/widgets/states.dart';
+import '../lock/app_lock_controller.dart';
+import '../settings/tls_settings.dart';
 import 'sso_login_page.dart';
 
 enum _AuthMethod { token, password }
@@ -45,8 +51,50 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _busy = false;
   ServerInfo? _tested;
   Object? _error;
+  TlsConfig _tls = TlsConfig.none;
+  bool _tlsExpanded = false;
 
   bool get _editing => widget.editing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final editing = widget.editing;
+    if (editing != null) {
+      ref.read(profileRepositoryProvider).tls(editing.id).then((tls) {
+        if (mounted && _tls.isEmpty) {
+          setState(() {
+            _tls = tls;
+            _tlsExpanded = !tls.isEmpty;
+          });
+        }
+      });
+    }
+  }
+
+  /// Runs [action] with the current TLS settings. When the server's
+  /// certificate is not trusted, asks the user whether to trust it (showing
+  /// its fingerprint) and retries.
+  Future<T> _withTrust<T>(Future<T> Function(TlsConfig tls, CertificateCapture capture) action) async {
+    while (true) {
+      final capture = CertificateCapture();
+      try {
+        return await action(_tls, capture);
+      } catch (e) {
+        final cert = capture.last;
+        if (cert == null || !mounted) rethrow;
+        setState(() => _busy = false);
+        final trusted = await showTrustCertificateDialog(context, cert);
+        if (!trusted || !mounted) rethrow;
+        setState(() {
+          _busy = true;
+          _tls = _tls.withTrusted(cert.fingerprint);
+          _tlsExpanded = true;
+        });
+        _scheduleDiscovery();
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -72,7 +120,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     _discoverTimer = Timer(const Duration(milliseconds: 800), () async {
       if (!mounted) return;
       setState(() => _discovering = true);
-      final options = await ref.read(ssoDiscoveryProvider)(_url.text);
+      final options = await ref.read(ssoDiscoveryProvider)(_url.text, _tls);
       if (!mounted || seq != _discoverSeq) return;
       setState(() {
         _options = options;
@@ -83,10 +131,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _signInWithSso(SsoProvider provider) async {
+    final baseUrl = normalizeServerUrl(_url.text);
+    // The Flutter WebView cannot present client certificates or check an
+    // own CA, so those servers use the native sign-in.
+    if (PlatformIntegration.isAndroid &&
+        (_tls.hasAnyClientCertificate || _tls.hasCaCertificate || !_tls.trustSystemCertificates)) {
+      final message = await ref
+          .read(appLockProvider.notifier)
+          .withoutLocking(
+            () => PlatformIntegration.ssoLogin(baseUrl: baseUrl, loginPath: provider.loginPath, tls: _tls),
+          );
+      if (message == null || !mounted) return;
+      final result = parseSsoMessage(message);
+      if (result.token != null) {
+        await _connect(tokenOverride: result.token);
+      } else if (result.error != 'cancelled') {
+        showSnack(context, context.l10n.ssoFailed(result.error ?? '?'));
+      }
+      return;
+    }
     final token = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => SsoLoginPage(baseUrl: normalizeServerUrl(_url.text), provider: provider),
+        builder: (_) => SsoLoginPage(baseUrl: normalizeServerUrl(_url.text), provider: provider, tls: _tls),
       ),
     );
     if (token != null && mounted) await _connect(tokenOverride: token);
@@ -94,13 +161,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   Future<(String, ServerInfo)> _authenticate({String? tokenOverride}) async {
     final url = normalizeServerUrl(_url.text);
-    final token =
-        tokenOverride ??
-        (_method == _AuthMethod.token
-            ? _token.text.trim()
-            : await PaperlessApi.obtainToken(url, username: _username.text.trim(), password: _password.text));
-    final info = await PaperlessApi.probe(url, token: token);
-    return (token, info);
+    return _withTrust((tls, capture) async {
+      final token =
+          tokenOverride ??
+          (_method == _AuthMethod.token
+              ? _token.text.trim()
+              : await PaperlessApi.obtainToken(
+                  url,
+                  username: _username.text.trim(),
+                  password: _password.text,
+                  tls: tls,
+                  capture: capture,
+                ));
+      final info = await PaperlessApi.probe(url, token: token, tls: tls, capture: capture);
+      return (token, info);
+    });
   }
 
   Future<void> _test() async {
@@ -134,10 +209,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final repo = ref.read(profileRepositoryProvider);
       final session = ref.read(sessionProvider.notifier);
       if (_editing) {
-        await repo.update(widget.editing!.id, name: name, baseUrl: url, token: token, info: info);
+        await repo.update(widget.editing!.id, name: name, baseUrl: url, token: token, info: info, tls: _tls);
         if (ref.read(sessionProvider)?.profileId == widget.editing!.id) await session.reload();
       } else {
-        final profile = await repo.create(name: name, baseUrl: url, token: token, info: info);
+        final profile = await repo.create(name: name, baseUrl: url, token: token, info: info, tls: _tls);
         await session.activate(profile);
       }
       if (!mounted) return;
@@ -312,6 +387,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           prefixIcon: const Icon(Icons.label_outline),
                         ),
                       ),
+                      const SizedBox(height: Insets.sm),
+                      _CertificatesSection(
+                        expanded: _tlsExpanded,
+                        onExpand: (v) => setState(() => _tlsExpanded = v),
+                        tls: _tls,
+                        serverUrl: _url.text,
+                        onChanged: (v) {
+                          setState(() {
+                            _tls = v;
+                            _tested = null;
+                          });
+                          _scheduleDiscovery();
+                        },
+                      ),
                       const SizedBox(height: Insets.lg),
                       AnimatedSwitcher(
                         duration: Motion.of(context, Motion.medium),
@@ -370,6 +459,51 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
     if (e.kind == AppErrorKind.notFound) return l.errorNotPaperless;
     return errorMessage(l, e);
+  }
+}
+
+/// Collapsible certificate settings (mutual TLS, own CA, trusted
+/// certificates) on the setup screen.
+class _CertificatesSection extends StatelessWidget {
+  const _CertificatesSection({
+    required this.expanded,
+    required this.onExpand,
+    required this.tls,
+    required this.onChanged,
+    required this.serverUrl,
+  });
+
+  final String serverUrl;
+  final bool expanded;
+  final ValueChanged<bool> onExpand;
+  final TlsConfig tls;
+  final ValueChanged<TlsConfig> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final count =
+        (tls.hasAnyClientCertificate ? 1 : 0) + (tls.hasCaCertificate ? 1 : 0) + tls.trustedFingerprints.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.verified_user_outlined),
+          title: Text(l.certificates),
+          subtitle: Text(count == 0 ? l.certificatesSubtitle : l.certificatesConfigured(count)),
+          trailing: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+          onTap: () => onExpand(!expanded),
+        ),
+        AnimatedSize(
+          duration: Motion.of(context, Motion.medium),
+          alignment: Alignment.topCenter,
+          child: expanded
+              ? TlsEditor(value: tls, onChanged: onChanged, dense: true, serverUrl: serverUrl)
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
   }
 }
 

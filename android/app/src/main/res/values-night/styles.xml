@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:forceDarkAllowed">false</item>
@@ -9,6 +9,12 @@
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/splash_background</item>
+    </style>
+    <!-- Native SSO sign-in (SsoActivity): action bar with the current host. -->
+    <style name="SsoTheme" parent="@android:style/Theme.Material">
+        <item name="android:colorPrimary">#FF17845C</item>
+        <item name="android:colorAccent">#FF17845C</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>
     <color name="splash_background">#FF0F1512</color>
 </resources>

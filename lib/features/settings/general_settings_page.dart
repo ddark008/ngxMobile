@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,6 +49,20 @@ class GeneralSettingsPage extends ConsumerWidget {
           ],
           onChanged: (v) => updateSettings(ref, (x) => x.copyWith(startPage: v)),
         ),
+        if (defaultTargetPlatform == TargetPlatform.android) ...[
+          SectionHeader(title: l.integration),
+          SwitchListTile(
+            secondary: const Icon(Icons.folder_open_outlined),
+            title: Text(l.showInFilePicker),
+            subtitle: Text(
+              s.lockEnabled
+                  ? '${l.showInFilePickerSubtitle} ${l.showInFilePickerLockHint}'
+                  : l.showInFilePickerSubtitle,
+            ),
+            value: s.showInFilePicker,
+            onChanged: (v) => updateSettings(ref, (x) => x.copyWith(showInFilePicker: v)),
+          ),
+        ],
         SectionHeader(title: l.documentList),
         ChoiceTile<SortField>(
           icon: Icons.sort,

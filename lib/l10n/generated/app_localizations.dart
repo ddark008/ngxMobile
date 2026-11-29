@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Added'**
   String get added;
 
+  /// No description provided for @allDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'All documents'**
+  String get allDocuments;
+
   /// No description provided for @allow.
   ///
   /// In en, this message translates to:
@@ -374,6 +380,24 @@ abstract class AppLocalizations {
   /// **'Prevents screenshots and screen recording of the app'**
   String get blockScreenshotsSubtitle;
 
+  /// No description provided for @caCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Own CA certificate'**
+  String get caCertificate;
+
+  /// No description provided for @caCertificateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Server certificates issued by this certificate authority are trusted for this server.'**
+  String get caCertificateHint;
+
+  /// No description provided for @caCertificateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None – tap to import a PEM or DER file'**
+  String get caCertificateNone;
+
   /// No description provided for @cacheCleared.
   ///
   /// In en, this message translates to:
@@ -404,6 +428,84 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @certificateExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get certificateExpired;
+
+  /// No description provided for @certificateFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 fingerprint'**
+  String get certificateFingerprint;
+
+  /// No description provided for @certificateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate could not be read. Check the password and the format (PKCS#12 or PEM with private key).'**
+  String get certificateInvalid;
+
+  /// No description provided for @certificateIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued by'**
+  String get certificateIssuer;
+
+  /// No description provided for @certificatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate password'**
+  String get certificatePassword;
+
+  /// No description provided for @certificatePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for {name}'**
+  String certificatePasswordTitle(String name);
+
+  /// No description provided for @certificateSelfSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-signed'**
+  String get certificateSelfSigned;
+
+  /// No description provided for @certificateSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued to'**
+  String get certificateSubject;
+
+  /// No description provided for @certificateValidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get certificateValidity;
+
+  /// No description provided for @certificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get certificates;
+
+  /// No description provided for @certificatesConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 certificate configured} other{{count} certificates configured}}'**
+  String certificatesConfigured(int count);
+
+  /// No description provided for @certificatesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates saved'**
+  String get certificatesSaved;
+
+  /// No description provided for @certificatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client certificate (mTLS), own CA, self-signed certificates'**
+  String get certificatesSubtitle;
+
   /// No description provided for @changeDelete.
   ///
   /// In en, this message translates to:
@@ -421,6 +523,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change PIN'**
   String get changePin;
+
+  /// No description provided for @changelog.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get changelog;
+
+  /// No description provided for @changelogInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get changelogInstalled;
+
+  /// No description provided for @changelogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes in every version'**
+  String get changelogSubtitle;
+
+  /// No description provided for @changelogUnreleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get changelogUnreleased;
 
   /// No description provided for @channelNewDocuments.
   ///
@@ -524,11 +650,65 @@ abstract class AppLocalizations {
   /// **'Clear selection'**
   String get clearSelection;
 
+  /// No description provided for @clientCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Client certificate (mTLS)'**
+  String get clientCertificate;
+
+  /// No description provided for @clientCertificateFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import file'**
+  String get clientCertificateFromFile;
+
+  /// No description provided for @clientCertificateFromFileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.p12 / .pfx or PEM – stored encrypted in the app'**
+  String get clientCertificateFromFileSubtitle;
+
+  /// No description provided for @clientCertificateFromSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'From Android certificate store'**
+  String get clientCertificateFromSystem;
+
+  /// No description provided for @clientCertificateFromSystemSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a certificate installed on the device. The key stays in Android and is only used, never exported.'**
+  String get clientCertificateFromSystemSubtitle;
+
+  /// No description provided for @clientCertificateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Presented when the server or its reverse proxy requires mutual TLS – for the API, uploads, downloads, background sync and single sign-on. Stored encrypted on this device only.'**
+  String get clientCertificateHint;
+
+  /// No description provided for @clientCertificateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None – tap to import a .p12/.pfx or PEM file'**
+  String get clientCertificateNone;
+
+  /// No description provided for @clientCertificateSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Android certificate store: {alias}'**
+  String clientCertificateSystem(String alias);
+
   /// No description provided for @color.
   ///
   /// In en, this message translates to:
   /// **'Color'**
   String get color;
+
+  /// No description provided for @configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get configured;
 
   /// No description provided for @confirmBiometric.
   ///
@@ -980,6 +1160,12 @@ abstract class AppLocalizations {
   /// **'Enter your PIN'**
   String get enterPin;
 
+  /// No description provided for @errorCaCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'The CA certificate could not be read (PEM or DER expected).'**
+  String get errorCaCertificate;
+
   /// No description provided for @errorCancelled.
   ///
   /// In en, this message translates to:
@@ -989,8 +1175,20 @@ abstract class AppLocalizations {
   /// No description provided for @errorCertificate.
   ///
   /// In en, this message translates to:
-  /// **'The server certificate is not trusted. Use a valid certificate or install your CA on the device.'**
+  /// **'The server certificate is not trusted. Import your CA certificate or trust the server certificate under Certificates.'**
   String get errorCertificate;
+
+  /// No description provided for @errorClientCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'The server requires a client certificate or rejected the configured one. Import a valid client certificate under Certificates.'**
+  String get errorClientCertificate;
+
+  /// No description provided for @errorClientCertificateDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'The server requires a client certificate or rejected the configured one. Import a valid client certificate under Certificates. ({details})'**
+  String errorClientCertificateDetails(String details);
 
   /// No description provided for @errorForbidden.
   ///
@@ -1111,6 +1309,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file is not available offline.'**
   String get fileNotOffline;
+
+  /// No description provided for @filePickerLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'ngxMobile is locked. Open the app and unlock it to pick documents.'**
+  String get filePickerLocked;
 
   /// No description provided for @filterDate.
   ///
@@ -1267,6 +1471,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Information'**
   String get info;
+
+  /// No description provided for @integration.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration'**
+  String get integration;
 
   /// No description provided for @invalidUrl.
   ///
@@ -1820,6 +2030,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Available offline} other{{count} documents available offline}}'**
   String offlineAdded(int count);
 
+  /// No description provided for @offlineAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available offline'**
+  String get offlineAvailable;
+
   /// No description provided for @offlineBanner.
   ///
   /// In en, this message translates to:
@@ -2107,6 +2323,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recently opened'**
   String get recentlyOpened;
+
+  /// No description provided for @recommendApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommend ngxMobile'**
+  String get recommendApp;
+
+  /// No description provided for @recommendAppSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the app with friends and colleagues'**
+  String get recommendAppSubtitle;
+
+  /// No description provided for @recommendSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'ngxMobile – the app for Paperless-ngx'**
+  String get recommendSubject;
+
+  /// No description provided for @recommendText.
+  ///
+  /// In en, this message translates to:
+  /// **'I manage my documents with ngxMobile, the app for Paperless-ngx: {url}'**
+  String recommendText(String url);
 
   /// No description provided for @reduceMotion.
   ///
@@ -2492,6 +2732,24 @@ abstract class AppLocalizations {
   /// **'Show all'**
   String get showAll;
 
+  /// No description provided for @showInFilePicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in file picker'**
+  String get showInFilePicker;
+
+  /// No description provided for @showInFilePickerLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With the app lock enabled, documents are available for a few minutes after unlocking.'**
+  String get showInFilePickerLockHint;
+
+  /// No description provided for @showInFilePickerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps can pick your documents directly from ngxMobile – for example for an upload or an e-mail attachment – without saving them first.'**
+  String get showInFilePickerSubtitle;
+
   /// No description provided for @showingOfflineCopy.
   ///
   /// In en, this message translates to:
@@ -2852,6 +3110,60 @@ abstract class AppLocalizations {
   /// **'This server has no trash (Paperless-ngx 2.10 or newer required).'**
   String get trashUnsupported;
 
+  /// No description provided for @trustCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust'**
+  String get trustCertificate;
+
+  /// No description provided for @trustCertificateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate of {host} could not be verified. Only trust it if it is your server\'s certificate (for example a self-signed one) – compare the fingerprint with the certificate on your server.'**
+  String trustCertificateMessage(String host);
+
+  /// No description provided for @trustCertificateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Untrusted certificate'**
+  String get trustCertificateTitle;
+
+  /// No description provided for @trustSystemCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust system certificate authorities'**
+  String get trustSystemCertificates;
+
+  /// No description provided for @trustSystemCertificatesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the own CA and trusted (pinned) certificates are accepted. On the next connection you are asked to trust the server certificate.'**
+  String get trustSystemCertificatesOff;
+
+  /// No description provided for @trustSystemCertificatesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates from publicly trusted CAs are accepted.'**
+  String get trustSystemCertificatesOn;
+
+  /// No description provided for @trustedCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted server certificates'**
+  String get trustedCertificates;
+
+  /// No description provided for @trustedCertificatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-signed or otherwise untrusted certificates you accepted. Exactly these certificates (by SHA-256 fingerprint) are accepted – validation is never switched off.'**
+  String get trustedCertificatesHint;
+
+  /// No description provided for @trustedCertificatesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get trustedCertificatesNone;
+
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:
@@ -3067,6 +3379,936 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your change'**
   String get yourChange;
+
+  /// No description provided for @letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters'**
+  String get letters;
+
+  /// No description provided for @newLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'New letter'**
+  String get newLetter;
+
+  /// No description provided for @editLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit letter'**
+  String get editLetter;
+
+  /// No description provided for @untitledLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled letter'**
+  String get untitledLetter;
+
+  /// No description provided for @lettersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No letters yet'**
+  String get lettersEmpty;
+
+  /// No description provided for @lettersEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a letter, or start from a template.'**
+  String get lettersEmptyHint;
+
+  /// No description provided for @letterDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get letterDrafts;
+
+  /// No description provided for @lettersFiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filed letters'**
+  String get lettersFiled;
+
+  /// No description provided for @duplicateLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate letter'**
+  String get duplicateLetter;
+
+  /// No description provided for @deleteLetterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete letter?'**
+  String get deleteLetterTitle;
+
+  /// No description provided for @deleteLetterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The local draft and its PDF preview will be deleted.'**
+  String get deleteLetterMessage;
+
+  /// No description provided for @deleteLetterFiledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The local letter and its filed copy on the server will be deleted.'**
+  String get deleteLetterFiledMessage;
+
+  /// No description provided for @letterSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender'**
+  String get letterSender;
+
+  /// No description provided for @letterSenderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a sender'**
+  String get letterSenderEmpty;
+
+  /// No description provided for @letterRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get letterRecipient;
+
+  /// No description provided for @letterRecipientEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a recipient'**
+  String get letterRecipientEmpty;
+
+  /// No description provided for @letterContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get letterContent;
+
+  /// No description provided for @letterTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get letterTemplate;
+
+  /// No description provided for @noTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'No template'**
+  String get noTemplate;
+
+  /// No description provided for @letterSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get letterSubject;
+
+  /// No description provided for @letterText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get letterText;
+
+  /// No description provided for @letterTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an empty line for a new paragraph. Start a line with \"- \" for a list.'**
+  String get letterTextHint;
+
+  /// No description provided for @letterMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get letterMoreOptions;
+
+  /// No description provided for @letterMoreOptionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date, references, salutation, closing, enclosures and footer'**
+  String get letterMoreOptionsSubtitle;
+
+  /// No description provided for @letterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get letterDate;
+
+  /// No description provided for @letterPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place (optional)'**
+  String get letterPlace;
+
+  /// No description provided for @letterYourReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reference'**
+  String get letterYourReference;
+
+  /// No description provided for @letterYourMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Our reference'**
+  String get letterYourMessage;
+
+  /// No description provided for @letterOurReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Our reference'**
+  String get letterOurReference;
+
+  /// No description provided for @letterSalutationLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Salutation'**
+  String get letterSalutationLine;
+
+  /// No description provided for @letterClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing'**
+  String get letterClosing;
+
+  /// No description provided for @letterSignatureName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name under signature'**
+  String get letterSignatureName;
+
+  /// No description provided for @letterEnclosures.
+  ///
+  /// In en, this message translates to:
+  /// **'Enclosures'**
+  String get letterEnclosures;
+
+  /// No description provided for @letterEnclosuresHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One enclosure per line'**
+  String get letterEnclosuresHint;
+
+  /// No description provided for @letterFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer'**
+  String get letterFooter;
+
+  /// No description provided for @letterFooterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example bank details, up to three lines'**
+  String get letterFooterHint;
+
+  /// No description provided for @letterLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter layout'**
+  String get letterLayout;
+
+  /// No description provided for @letterFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get letterFormat;
+
+  /// No description provided for @letterFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get letterFont;
+
+  /// No description provided for @letterFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get letterFontSize;
+
+  /// No description provided for @letterFormatDinA.
+  ///
+  /// In en, this message translates to:
+  /// **'DIN 5008 Form A'**
+  String get letterFormatDinA;
+
+  /// No description provided for @letterFormatDinB.
+  ///
+  /// In en, this message translates to:
+  /// **'DIN 5008 Form B'**
+  String get letterFormatDinB;
+
+  /// No description provided for @letterFormatAustria.
+  ///
+  /// In en, this message translates to:
+  /// **'Austria'**
+  String get letterFormatAustria;
+
+  /// No description provided for @letterFormatSwitzerland.
+  ///
+  /// In en, this message translates to:
+  /// **'Switzerland'**
+  String get letterFormatSwitzerland;
+
+  /// No description provided for @letterFormatFrance.
+  ///
+  /// In en, this message translates to:
+  /// **'France'**
+  String get letterFormatFrance;
+
+  /// No description provided for @letterFormatUk.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom'**
+  String get letterFormatUk;
+
+  /// No description provided for @letterFormatUs.
+  ///
+  /// In en, this message translates to:
+  /// **'US Letter'**
+  String get letterFormatUs;
+
+  /// No description provided for @letterFontSans.
+  ///
+  /// In en, this message translates to:
+  /// **'Sans serif'**
+  String get letterFontSans;
+
+  /// No description provided for @letterFontSerif.
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get letterFontSerif;
+
+  /// No description provided for @letterStyleModern.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern'**
+  String get letterStyleModern;
+
+  /// No description provided for @letterStyleClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get letterStyleClassic;
+
+  /// No description provided for @letterDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter defaults'**
+  String get letterDefaults;
+
+  /// No description provided for @letterDefaultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Default format, font and style for new letters'**
+  String get letterDefaultsHint;
+
+  /// No description provided for @letterFiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Filing on {name}'**
+  String letterFiling(String name);
+
+  /// No description provided for @lettersToInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new letters to the inbox'**
+  String get lettersToInbox;
+
+  /// No description provided for @lettersToInboxSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default is off'**
+  String get lettersToInboxSubtitle;
+
+  /// No description provided for @letterTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get letterTemplates;
+
+  /// No description provided for @letterTemplatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in and custom letter templates'**
+  String get letterTemplatesSubtitle;
+
+  /// No description provided for @newTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'New template'**
+  String get newTemplate;
+
+  /// No description provided for @editTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit template'**
+  String get editTemplate;
+
+  /// No description provided for @duplicateTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate template'**
+  String get duplicateTemplate;
+
+  /// No description provided for @defaultTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Default templates'**
+  String get defaultTemplates;
+
+  /// No description provided for @ownTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'My templates'**
+  String get ownTemplates;
+
+  /// No description provided for @templateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get templateName;
+
+  /// No description provided for @templatePlaceholderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use [square brackets] for values you want to replace.'**
+  String get templatePlaceholderHint;
+
+  /// No description provided for @templateDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbinding samples without warranty. They do not replace legal advice. Check deadlines and formal requirements yourself.'**
+  String get templateDisclaimer;
+
+  /// No description provided for @applyTemplateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply {name}?'**
+  String applyTemplateTitle(String name);
+
+  /// No description provided for @applyTemplateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces the subject and text of the current letter.'**
+  String get applyTemplateMessage;
+
+  /// No description provided for @saveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get saveDraft;
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @fileLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'File in Paperless'**
+  String get fileLetter;
+
+  /// No description provided for @fileLetterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File letter?'**
+  String get fileLetterTitle;
+
+  /// No description provided for @fileLetterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The finished letter will be uploaded to {name}.'**
+  String fileLetterMessage(String name);
+
+  /// No description provided for @letterAlreadyFiled.
+  ///
+  /// In en, this message translates to:
+  /// **'This letter is already filed'**
+  String get letterAlreadyFiled;
+
+  /// No description provided for @letterFiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter filed'**
+  String get letterFiled;
+
+  /// No description provided for @letterQueuedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter queued for filing'**
+  String get letterQueuedOffline;
+
+  /// No description provided for @letterIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender, recipient and text are required'**
+  String get letterIncomplete;
+
+  /// No description provided for @letterPaperless.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperless'**
+  String get letterPaperless;
+
+  /// No description provided for @letterPaperlessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF is uploaded as a document.'**
+  String get letterPaperlessHint;
+
+  /// No description provided for @addressBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Address book'**
+  String get addressBook;
+
+  /// No description provided for @addressBookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sender and recipient addresses'**
+  String get addressBookSubtitle;
+
+  /// No description provided for @addressBookEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts'**
+  String get addressBookEmpty;
+
+  /// No description provided for @addressBookEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an address to use it repeatedly.'**
+  String get addressBookEmptyHint;
+
+  /// No description provided for @newContact.
+  ///
+  /// In en, this message translates to:
+  /// **'New contact'**
+  String get newContact;
+
+  /// No description provided for @editContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit contact'**
+  String get editContact;
+
+  /// No description provided for @newSenderAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'New sender address'**
+  String get newSenderAddress;
+
+  /// No description provided for @chooseSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sender'**
+  String get chooseSender;
+
+  /// No description provided for @chooseRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose recipient'**
+  String get chooseRecipient;
+
+  /// No description provided for @searchContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search contacts'**
+  String get searchContacts;
+
+  /// No description provided for @ownAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Own address'**
+  String get ownAddress;
+
+  /// No description provided for @ownAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be used as sender'**
+  String get ownAddressHint;
+
+  /// No description provided for @deleteContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete contact?'**
+  String get deleteContactTitle;
+
+  /// No description provided for @saveToAddressBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to address book'**
+  String get saveToAddressBook;
+
+  /// No description provided for @fromAddressBook.
+  ///
+  /// In en, this message translates to:
+  /// **'From address book'**
+  String get fromAddressBook;
+
+  /// No description provided for @countryNotSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get countryNotSpecified;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @salutation.
+  ///
+  /// In en, this message translates to:
+  /// **'Salutation'**
+  String get salutation;
+
+  /// No description provided for @salutationMr.
+  ///
+  /// In en, this message translates to:
+  /// **'Mr'**
+  String get salutationMr;
+
+  /// No description provided for @salutationMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ms'**
+  String get salutationMs;
+
+  /// No description provided for @salutationMx.
+  ///
+  /// In en, this message translates to:
+  /// **'Mx'**
+  String get salutationMx;
+
+  /// No description provided for @salutationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get salutationNone;
+
+  /// No description provided for @addressCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get addressCompany;
+
+  /// No description provided for @addressCompanyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Company (optional)'**
+  String get addressCompanyOptional;
+
+  /// No description provided for @addressSalutation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal salutation'**
+  String get addressSalutation;
+
+  /// No description provided for @addressFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get addressFirstName;
+
+  /// No description provided for @addressLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get addressLastName;
+
+  /// No description provided for @addressStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street and house number'**
+  String get addressStreet;
+
+  /// No description provided for @addressPostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get addressPostalCode;
+
+  /// No description provided for @addressCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get addressCity;
+
+  /// No description provided for @addressFurtherDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Further details'**
+  String get addressFurtherDetails;
+
+  /// No description provided for @addressDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get addressDepartment;
+
+  /// No description provided for @addressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get addressTitle;
+
+  /// No description provided for @addressExtraLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Address supplement'**
+  String get addressExtraLine;
+
+  /// No description provided for @addressCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get addressCountry;
+
+  /// No description provided for @addressState.
+  ///
+  /// In en, this message translates to:
+  /// **'State / province'**
+  String get addressState;
+
+  /// No description provided for @addressPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get addressPhone;
+
+  /// No description provided for @addressEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get addressEmail;
+
+  /// No description provided for @scanAsn.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan ASN sticker'**
+  String get scanAsn;
+
+  /// No description provided for @scanAsnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the ASN sticker in the frame'**
+  String get scanAsnHint;
+
+  /// No description provided for @enterAsn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter ASN'**
+  String get enterAsn;
+
+  /// No description provided for @asnInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid ASN: {value}'**
+  String asnInvalid(String value);
+
+  /// No description provided for @asnNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No document for ASN {asn}'**
+  String asnNotFoundTitle(int asn);
+
+  /// No description provided for @asnNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching document was found.'**
+  String get asnNotFoundMessage;
+
+  /// No description provided for @asnNotFoundOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching document is available in the offline mirror.'**
+  String get asnNotFoundOffline;
+
+  /// No description provided for @asnUploadWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload with this ASN'**
+  String get asnUploadWith;
+
+  /// No description provided for @scanAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get scanAgain;
+
+  /// No description provided for @asnPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'ASN prefix'**
+  String get asnPrefix;
+
+  /// No description provided for @asnPrefixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix used before the numeric archive serial number'**
+  String get asnPrefixHint;
+
+  /// No description provided for @asnStickers.
+  ///
+  /// In en, this message translates to:
+  /// **'ASN stickers'**
+  String get asnStickers;
+
+  /// No description provided for @scanReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get scanReceipt;
+
+  /// No description provided for @scanReceiptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the receipt QR code in the frame'**
+  String get scanReceiptHint;
+
+  /// No description provided for @receiptTseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TSE signature'**
+  String get receiptTseTitle;
+
+  /// No description provided for @receiptTseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code contains a digital TSE signature, not a downloadable receipt.'**
+  String get receiptTseMessage;
+
+  /// No description provided for @receiptNoLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipt link'**
+  String get receiptNoLinkTitle;
+
+  /// No description provided for @receiptNoLinkMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This code could not be identified as a receipt link: {value}'**
+  String receiptNoLinkMessage(String value);
+
+  /// No description provided for @receiptDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading receipt from {host}…'**
+  String receiptDownloading(String host);
+
+  /// No description provided for @receiptDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt could not be downloaded'**
+  String get receiptDownloadFailed;
+
+  /// No description provided for @receiptNoDocumentFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No PDF or image was found on this page.'**
+  String get receiptNoDocumentFound;
+
+  /// No description provided for @receiptQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt queued'**
+  String get receiptQueued;
+
+  /// No description provided for @receiptsAndAsn.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts & ASN'**
+  String get receiptsAndAsn;
+
+  /// No description provided for @receiptsAndAsnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt filing and ASN sticker settings'**
+  String get receiptsAndAsnSubtitle;
+
+  /// No description provided for @receiptFiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt filing on {name}'**
+  String receiptFiling(String name);
+
+  /// No description provided for @receiptAutoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload automatically'**
+  String get receiptAutoUpload;
+
+  /// No description provided for @receiptAutoUploadSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File downloaded receipts immediately; otherwise open the upload form'**
+  String get receiptAutoUploadSubtitle;
+
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission denied'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable'**
+  String get cameraUnavailable;
+
+  /// No description provided for @flashlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get flashlight;
+
+  /// No description provided for @formatBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get formatBold;
+
+  /// No description provided for @formatItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get formatItalic;
+
+  /// No description provided for @formatUnderline.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline'**
+  String get formatUnderline;
+
+  /// No description provided for @formatBullet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bullet list'**
+  String get formatBullet;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @addressIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least a name and address'**
+  String get addressIncomplete;
+
+  /// No description provided for @letterSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter saved'**
+  String get letterSaved;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

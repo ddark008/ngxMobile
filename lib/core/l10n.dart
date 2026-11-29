@@ -31,6 +31,9 @@ String errorMessage(AppLocalizations l, Object error) {
     AppErrorKind.unsupportedServer =>
       e.message?.isNotEmpty ?? false ? l.errorUnsupportedServer(e.message!) : l.errorUnsupportedServerGeneric,
     AppErrorKind.certificate => l.errorCertificate,
+    AppErrorKind.clientCertificate =>
+      e.message?.isNotEmpty ?? false ? l.errorClientCertificateDetails(e.message!) : l.errorClientCertificate,
+    AppErrorKind.caCertificate => l.errorCaCertificate,
     AppErrorKind.server => l.errorServer(e.statusCode?.toString() ?? '?'),
     AppErrorKind.local => l.errorLocal,
     AppErrorKind.cancelled => l.errorCancelled,

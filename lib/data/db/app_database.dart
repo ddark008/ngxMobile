@@ -198,6 +198,61 @@ class SyncState extends Table {
   Set<Column<Object>> get primaryKey => {profileId, key};
 }
 
+/// Address book for letters (shared by all server profiles). `isOwn` marks
+/// the user's own sender addresses.
+@DataClassName('ContactRow')
+class Contacts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get company => text().withDefault(const Constant(''))();
+  TextColumn get salutation => text().withDefault(const Constant(''))();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get firstName => text().withDefault(const Constant(''))();
+  TextColumn get lastName => text().withDefault(const Constant(''))();
+  TextColumn get department => text().withDefault(const Constant(''))();
+  TextColumn get street => text().withDefault(const Constant(''))();
+  TextColumn get addressExtra => text().withDefault(const Constant(''))();
+  TextColumn get postalCode => text().withDefault(const Constant(''))();
+  TextColumn get city => text().withDefault(const Constant(''))();
+  TextColumn get state => text().withDefault(const Constant(''))();
+
+  /// ISO 3166-1 alpha-2, empty = not specified.
+  TextColumn get country => text().withDefault(const Constant(''))();
+  TextColumn get extra => text().withDefault(const Constant(''))();
+  TextColumn get phone => text().withDefault(const Constant(''))();
+  TextColumn get email => text().withDefault(const Constant(''))();
+  BoolColumn get favorite => boolean().withDefault(const Constant(false))();
+  BoolColumn get isOwn => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Letters (drafts and filed ones). The complete letter is stored as JSON
+/// ([LetterData]) so it can be edited again later.
+@DataClassName('LetterRow')
+class Letters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get subject => text().withDefault(const Constant(''))();
+  TextColumn get recipient => text().withDefault(const Constant(''))();
+  TextColumn get data => text()();
+
+  /// Server profile and upload job once the letter was filed in Paperless.
+  IntColumn get profileId => integer().nullable()();
+  IntColumn get uploadJobId => integer().nullable()();
+  DateTimeColumn get filedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// User-defined letter templates (the built-in ones live in code).
+@DataClassName('LetterTemplateRow')
+class LetterTemplates extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get subject => text().withDefault(const Constant(''))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  TextColumn get enclosures => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 @DriftDatabase(
   tables: [
     ServerProfiles,
@@ -212,6 +267,9 @@ class SyncState extends Table {
     SavedSearches,
     NotifiedDocuments,
     SyncState,
+    Contacts,
+    Letters,
+    LetterTemplates,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -220,7 +278,7 @@ class AppDatabase extends _$AppDatabase {
   static const databaseName = 'ngxmobile';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -231,6 +289,14 @@ class AppDatabase extends _$AppDatabase {
       );
       await customStatement('CREATE INDEX IF NOT EXISTS idx_docs_added ON cached_documents (profile_id, added DESC)');
       await customStatement('CREATE INDEX IF NOT EXISTS idx_pending_profile ON pending_changes (profile_id, state)');
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // 1.2: letters, address book, letter templates.
+        await m.createTable(contacts);
+        await m.createTable(letters);
+        await m.createTable(letterTemplates);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

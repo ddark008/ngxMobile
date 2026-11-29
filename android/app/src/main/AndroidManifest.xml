@@ -77,6 +77,39 @@
             </intent-filter>
         </activity>
 
+        <!-- Native single sign-on for servers that need a client certificate
+             (mutual TLS); the Flutter WebView cannot answer client
+             certificate requests. Not exported. -->
+        <activity
+            android:name=".SsoActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/SsoTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|density|uiMode" />
+
+        <!-- Starts the local TLS tunnel for client certificates from the Android
+             credential store (TlsTunnel.kt) at process start. Not exported. -->
+        <provider
+            android:name=".TlsTunnelInitProvider"
+            android:authorities="${applicationId}.tlstunnel"
+            android:exported="false"
+            android:initOrder="100" />
+
+        <!-- "Show in file picker": other apps can pick documents directly from
+             ngxMobile (Storage Access Framework). Only the system's documents
+             UI may bind to it (MANAGE_DOCUMENTS). Toggled in the settings. -->
+        <provider
+            android:name=".NgxDocumentsProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:enabled="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

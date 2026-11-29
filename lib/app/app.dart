@@ -16,6 +16,8 @@ import '../features/settings/update_controller.dart';
 import '../features/upload/upload_page.dart';
 import '../services/app_lock_service.dart';
 import '../services/background_service.dart';
+import '../services/documents_provider_host.dart';
+import '../services/platform_integration.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'sync_controller.dart';
@@ -43,6 +45,8 @@ class _NgxMobileAppState extends ConsumerState<NgxMobileApp> {
       onHide: () {
         _setObscured(true);
         ref.read(appLockProvider.notifier).onBackgrounded();
+        // The file-picker grace period starts when the unlocked app is left.
+        unawaited(PlatformIntegration.reportLockState(locked: ref.read(appLockProvider)));
       },
       onResume: () {
         ref.read(appLockProvider.notifier).onResumed();
@@ -61,11 +65,20 @@ class _NgxMobileAppState extends ConsumerState<NgxMobileApp> {
       hidePreview: settings.hideInAppSwitcher,
     );
     unawaited(BackgroundScheduler.configure(settings));
+    unawaited(_configureFilePicker());
+    unawaited(PlatformIntegration.reportLockState(locked: ref.read(appLockProvider)));
     // Keep the foreground sync controller alive for the app lifetime.
     ref.read(syncControllerProvider);
     if (widget.launchPayload != null) unawaited(_openPayload(widget.launchPayload!));
     unawaited(ref.read(updateControllerProvider.notifier).autoCheck());
     _listenForSharedFiles();
+  }
+
+  /// Hands roots and lock settings to the Android documents provider.
+  Future<void> _configureFilePicker() async {
+    if (!PlatformIntegration.isAndroid) return;
+    final profiles = await ref.read(profileRepositoryProvider).all();
+    await PlatformIntegration.configureFilePicker(filePickerConfig(ref.read(settingsProvider), profiles));
   }
 
   void _listenForSharedFiles() {
@@ -155,7 +168,15 @@ class _NgxMobileAppState extends ConsumerState<NgxMobileApp> {
           previous.wifiOnly != next.wifiOnly) {
         BackgroundScheduler.configure(next);
       }
+      if (previous.showInFilePicker != next.showInFilePicker ||
+          previous.lockEnabled != next.lockEnabled ||
+          previous.lockTimeoutSeconds != next.lockTimeoutSeconds ||
+          previous.localeCode != next.localeCode) {
+        _configureFilePicker();
+      }
     });
+    ref.listen(appLockProvider, (_, locked) => PlatformIntegration.reportLockState(locked: locked));
+    ref.listen(profilesProvider, (_, _) => _configureFilePicker());
 
     return DynamicColorBuilder(
       builder: (lightDynamic, darkDynamic) {

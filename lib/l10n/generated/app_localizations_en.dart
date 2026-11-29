@@ -37,6 +37,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get added => 'Added';
 
   @override
+  String get allDocuments => 'All documents';
+
+  @override
   String get allow => 'Allow';
 
   @override
@@ -162,6 +165,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockScreenshotsSubtitle => 'Prevents screenshots and screen recording of the app';
 
   @override
+  String get caCertificate => 'Own CA certificate';
+
+  @override
+  String get caCertificateHint =>
+      'Server certificates issued by this certificate authority are trusted for this server.';
+
+  @override
+  String get caCertificateNone => 'None – tap to import a PEM or DER file';
+
+  @override
   String get cacheCleared => 'Cache cleared';
 
   @override
@@ -177,6 +190,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get certificateExpired => 'Expired';
+
+  @override
+  String get certificateFingerprint => 'SHA-256 fingerprint';
+
+  @override
+  String get certificateInvalid =>
+      'The certificate could not be read. Check the password and the format (PKCS#12 or PEM with private key).';
+
+  @override
+  String get certificateIssuer => 'Issued by';
+
+  @override
+  String get certificatePassword => 'Certificate password';
+
+  @override
+  String certificatePasswordTitle(String name) {
+    return 'Password for $name';
+  }
+
+  @override
+  String get certificateSelfSigned => 'Self-signed';
+
+  @override
+  String get certificateSubject => 'Issued to';
+
+  @override
+  String get certificateValidity => 'Valid';
+
+  @override
+  String get certificates => 'Certificates';
+
+  @override
+  String certificatesConfigured(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count certificates configured',
+      one: '1 certificate configured',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificatesSaved => 'Certificates saved';
+
+  @override
+  String get certificatesSubtitle => 'Client certificate (mTLS), own CA, self-signed certificates';
+
+  @override
   String get changeDelete => 'Delete';
 
   @override
@@ -184,6 +247,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changePin => 'Change PIN';
+
+  @override
+  String get changelog => 'What\'s new';
+
+  @override
+  String get changelogInstalled => 'Installed';
+
+  @override
+  String get changelogSubtitle => 'Changes in every version';
+
+  @override
+  String get changelogUnreleased => 'Upcoming';
 
   @override
   String get channelNewDocuments => 'New documents';
@@ -237,7 +312,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearSelection => 'Clear selection';
 
   @override
+  String get clientCertificate => 'Client certificate (mTLS)';
+
+  @override
+  String get clientCertificateFromFile => 'Import file';
+
+  @override
+  String get clientCertificateFromFileSubtitle => '.p12 / .pfx or PEM – stored encrypted in the app';
+
+  @override
+  String get clientCertificateFromSystem => 'From Android certificate store';
+
+  @override
+  String get clientCertificateFromSystemSubtitle =>
+      'Use a certificate installed on the device. The key stays in Android and is only used, never exported.';
+
+  @override
+  String get clientCertificateHint =>
+      'Presented when the server or its reverse proxy requires mutual TLS – for the API, uploads, downloads, background sync and single sign-on. Stored encrypted on this device only.';
+
+  @override
+  String get clientCertificateNone => 'None – tap to import a .p12/.pfx or PEM file';
+
+  @override
+  String clientCertificateSystem(String alias) {
+    return 'Android certificate store: $alias';
+  }
+
+  @override
   String get color => 'Color';
+
+  @override
+  String get configured => 'Configured';
 
   @override
   String get confirmBiometric => 'Confirm to enable biometric unlock';
@@ -551,11 +657,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterPin => 'Enter your PIN';
 
   @override
+  String get errorCaCertificate => 'The CA certificate could not be read (PEM or DER expected).';
+
+  @override
   String get errorCancelled => 'Cancelled.';
 
   @override
   String get errorCertificate =>
-      'The server certificate is not trusted. Use a valid certificate or install your CA on the device.';
+      'The server certificate is not trusted. Import your CA certificate or trust the server certificate under Certificates.';
+
+  @override
+  String get errorClientCertificate =>
+      'The server requires a client certificate or rejected the configured one. Import a valid client certificate under Certificates.';
+
+  @override
+  String errorClientCertificateDetails(String details) {
+    return 'The server requires a client certificate or rejected the configured one. Import a valid client certificate under Certificates. ($details)';
+  }
 
   @override
   String get errorForbidden => 'You do not have permission for this action.';
@@ -622,6 +740,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileNotOffline => 'The file is not available offline.';
+
+  @override
+  String get filePickerLocked => 'ngxMobile is locked. Open the app and unlock it to pick documents.';
 
   @override
   String get filterDate => 'Date';
@@ -707,6 +828,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info => 'Information';
+
+  @override
+  String get integration => 'Integration';
 
   @override
   String get invalidUrl => 'Enter a valid http(s) address';
@@ -1020,6 +1144,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get offlineAvailable => 'Available offline';
+
+  @override
   String get offlineBanner => 'Offline – showing locally stored data. Changes are synced later.';
 
   @override
@@ -1182,6 +1309,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentlyOpened => 'Recently opened';
+
+  @override
+  String get recommendApp => 'Recommend ngxMobile';
+
+  @override
+  String get recommendAppSubtitle => 'Share the app with friends and colleagues';
+
+  @override
+  String get recommendSubject => 'ngxMobile – the app for Paperless-ngx';
+
+  @override
+  String recommendText(String url) {
+    return 'I manage my documents with ngxMobile, the app for Paperless-ngx: $url';
+  }
 
   @override
   String get reduceMotion => 'Reduce animations';
@@ -1399,6 +1540,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showAll => 'Show all';
 
   @override
+  String get showInFilePicker => 'Show in file picker';
+
+  @override
+  String get showInFilePickerLockHint =>
+      'With the app lock enabled, documents are available for a few minutes after unlocking.';
+
+  @override
+  String get showInFilePickerSubtitle =>
+      'Other apps can pick your documents directly from ngxMobile – for example for an upload or an e-mail attachment – without saving them first.';
+
+  @override
   String get showingOfflineCopy => 'Server not reachable – showing the offline copy.';
 
   @override
@@ -1593,6 +1745,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trashUnsupported => 'This server has no trash (Paperless-ngx 2.10 or newer required).';
 
   @override
+  String get trustCertificate => 'Trust';
+
+  @override
+  String trustCertificateMessage(String host) {
+    return 'The certificate of $host could not be verified. Only trust it if it is your server\'s certificate (for example a self-signed one) – compare the fingerprint with the certificate on your server.';
+  }
+
+  @override
+  String get trustCertificateTitle => 'Untrusted certificate';
+
+  @override
+  String get trustSystemCertificates => 'Trust system certificate authorities';
+
+  @override
+  String get trustSystemCertificatesOff =>
+      'Only the own CA and trusted (pinned) certificates are accepted. On the next connection you are asked to trust the server certificate.';
+
+  @override
+  String get trustSystemCertificatesOn => 'Certificates from publicly trusted CAs are accepted.';
+
+  @override
+  String get trustedCertificates => 'Trusted server certificates';
+
+  @override
+  String get trustedCertificatesHint =>
+      'Self-signed or otherwise untrusted certificates you accepted. Exactly these certificates (by SHA-256 fingerprint) are accepted – validation is never switched off.';
+
+  @override
+  String get trustedCertificatesNone => 'None';
+
+  @override
   String get undo => 'Undo';
 
   @override
@@ -1743,4 +1926,486 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourChange => 'Your change';
+
+  @override
+  String get letters => 'Letters';
+
+  @override
+  String get newLetter => 'New letter';
+
+  @override
+  String get editLetter => 'Edit letter';
+
+  @override
+  String get untitledLetter => 'Untitled letter';
+
+  @override
+  String get lettersEmpty => 'No letters yet';
+
+  @override
+  String get lettersEmptyHint => 'Create a letter, or start from a template.';
+
+  @override
+  String get letterDrafts => 'Drafts';
+
+  @override
+  String get lettersFiled => 'Filed letters';
+
+  @override
+  String get duplicateLetter => 'Duplicate letter';
+
+  @override
+  String get deleteLetterTitle => 'Delete letter?';
+
+  @override
+  String get deleteLetterMessage => 'The local draft and its PDF preview will be deleted.';
+
+  @override
+  String get deleteLetterFiledMessage => 'The local letter and its filed copy on the server will be deleted.';
+
+  @override
+  String get letterSender => 'Sender';
+
+  @override
+  String get letterSenderEmpty => 'Choose a sender';
+
+  @override
+  String get letterRecipient => 'Recipient';
+
+  @override
+  String get letterRecipientEmpty => 'Choose a recipient';
+
+  @override
+  String get letterContent => 'Content';
+
+  @override
+  String get letterTemplate => 'Template';
+
+  @override
+  String get noTemplate => 'No template';
+
+  @override
+  String get letterSubject => 'Subject';
+
+  @override
+  String get letterText => 'Text';
+
+  @override
+  String get letterTextHint => 'Use an empty line for a new paragraph. Start a line with \"- \" for a list.';
+
+  @override
+  String get letterMoreOptions => 'More options';
+
+  @override
+  String get letterMoreOptionsSubtitle => 'Date, references, salutation, closing, enclosures and footer';
+
+  @override
+  String get letterDate => 'Date';
+
+  @override
+  String get letterPlace => 'Place (optional)';
+
+  @override
+  String get letterYourReference => 'Your reference';
+
+  @override
+  String get letterYourMessage => 'Our reference';
+
+  @override
+  String get letterOurReference => 'Our reference';
+
+  @override
+  String get letterSalutationLine => 'Salutation';
+
+  @override
+  String get letterClosing => 'Closing';
+
+  @override
+  String get letterSignatureName => 'Name under signature';
+
+  @override
+  String get letterEnclosures => 'Enclosures';
+
+  @override
+  String get letterEnclosuresHint => 'One enclosure per line';
+
+  @override
+  String get letterFooter => 'Footer';
+
+  @override
+  String get letterFooterHint => 'For example bank details, up to three lines';
+
+  @override
+  String get letterLayout => 'Letter layout';
+
+  @override
+  String get letterFormat => 'Format';
+
+  @override
+  String get letterFont => 'Font';
+
+  @override
+  String get letterFontSize => 'Font size';
+
+  @override
+  String get letterFormatDinA => 'DIN 5008 Form A';
+
+  @override
+  String get letterFormatDinB => 'DIN 5008 Form B';
+
+  @override
+  String get letterFormatAustria => 'Austria';
+
+  @override
+  String get letterFormatSwitzerland => 'Switzerland';
+
+  @override
+  String get letterFormatFrance => 'France';
+
+  @override
+  String get letterFormatUk => 'United Kingdom';
+
+  @override
+  String get letterFormatUs => 'US Letter';
+
+  @override
+  String get letterFontSans => 'Sans serif';
+
+  @override
+  String get letterFontSerif => 'Serif';
+
+  @override
+  String get letterStyleModern => 'Modern';
+
+  @override
+  String get letterStyleClassic => 'Classic';
+
+  @override
+  String get letterDefaults => 'Letter defaults';
+
+  @override
+  String get letterDefaultsHint => 'Default format, font and style for new letters';
+
+  @override
+  String letterFiling(String name) {
+    return 'Filing on $name';
+  }
+
+  @override
+  String get lettersToInbox => 'Add new letters to the inbox';
+
+  @override
+  String get lettersToInboxSubtitle => 'Default is off';
+
+  @override
+  String get letterTemplates => 'Templates';
+
+  @override
+  String get letterTemplatesSubtitle => 'Built-in and custom letter templates';
+
+  @override
+  String get newTemplate => 'New template';
+
+  @override
+  String get editTemplate => 'Edit template';
+
+  @override
+  String get duplicateTemplate => 'Duplicate template';
+
+  @override
+  String get defaultTemplates => 'Default templates';
+
+  @override
+  String get ownTemplates => 'My templates';
+
+  @override
+  String get templateName => 'Template name';
+
+  @override
+  String get templatePlaceholderHint => 'Use [square brackets] for values you want to replace.';
+
+  @override
+  String get templateDisclaimer =>
+      'Unbinding samples without warranty. They do not replace legal advice. Check deadlines and formal requirements yourself.';
+
+  @override
+  String applyTemplateTitle(String name) {
+    return 'Apply $name?';
+  }
+
+  @override
+  String get applyTemplateMessage => 'This replaces the subject and text of the current letter.';
+
+  @override
+  String get saveDraft => 'Save draft';
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String get fileLetter => 'File in Paperless';
+
+  @override
+  String get fileLetterTitle => 'File letter?';
+
+  @override
+  String fileLetterMessage(String name) {
+    return 'The finished letter will be uploaded to $name.';
+  }
+
+  @override
+  String get letterAlreadyFiled => 'This letter is already filed';
+
+  @override
+  String get letterFiled => 'Letter filed';
+
+  @override
+  String get letterQueuedOffline => 'Letter queued for filing';
+
+  @override
+  String get letterIncomplete => 'Sender, recipient and text are required';
+
+  @override
+  String get letterPaperless => 'Paperless';
+
+  @override
+  String get letterPaperlessHint => 'The PDF is uploaded as a document.';
+
+  @override
+  String get addressBook => 'Address book';
+
+  @override
+  String get addressBookSubtitle => 'Manage sender and recipient addresses';
+
+  @override
+  String get addressBookEmpty => 'No contacts';
+
+  @override
+  String get addressBookEmptyHint => 'Add an address to use it repeatedly.';
+
+  @override
+  String get newContact => 'New contact';
+
+  @override
+  String get editContact => 'Edit contact';
+
+  @override
+  String get newSenderAddress => 'New sender address';
+
+  @override
+  String get chooseSender => 'Choose sender';
+
+  @override
+  String get chooseRecipient => 'Choose recipient';
+
+  @override
+  String get searchContacts => 'Search contacts';
+
+  @override
+  String get ownAddress => 'Own address';
+
+  @override
+  String get ownAddressHint => 'Can be used as sender';
+
+  @override
+  String get deleteContactTitle => 'Delete contact?';
+
+  @override
+  String get saveToAddressBook => 'Save to address book';
+
+  @override
+  String get fromAddressBook => 'From address book';
+
+  @override
+  String get countryNotSpecified => 'Not specified';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get salutation => 'Salutation';
+
+  @override
+  String get salutationMr => 'Mr';
+
+  @override
+  String get salutationMs => 'Ms';
+
+  @override
+  String get salutationMx => 'Mx';
+
+  @override
+  String get salutationNone => 'None';
+
+  @override
+  String get addressCompany => 'Company';
+
+  @override
+  String get addressCompanyOptional => 'Company (optional)';
+
+  @override
+  String get addressSalutation => 'Personal salutation';
+
+  @override
+  String get addressFirstName => 'First name';
+
+  @override
+  String get addressLastName => 'Last name';
+
+  @override
+  String get addressStreet => 'Street and house number';
+
+  @override
+  String get addressPostalCode => 'Postal code';
+
+  @override
+  String get addressCity => 'City';
+
+  @override
+  String get addressFurtherDetails => 'Further details';
+
+  @override
+  String get addressDepartment => 'Department';
+
+  @override
+  String get addressTitle => 'Title';
+
+  @override
+  String get addressExtraLine => 'Address supplement';
+
+  @override
+  String get addressCountry => 'Country';
+
+  @override
+  String get addressState => 'State / province';
+
+  @override
+  String get addressPhone => 'Phone';
+
+  @override
+  String get addressEmail => 'Email';
+
+  @override
+  String get scanAsn => 'Scan ASN sticker';
+
+  @override
+  String get scanAsnHint => 'Place the ASN sticker in the frame';
+
+  @override
+  String get enterAsn => 'Enter ASN';
+
+  @override
+  String asnInvalid(String value) {
+    return 'Invalid ASN: $value';
+  }
+
+  @override
+  String asnNotFoundTitle(int asn) {
+    return 'No document for ASN $asn';
+  }
+
+  @override
+  String get asnNotFoundMessage => 'No matching document was found.';
+
+  @override
+  String get asnNotFoundOffline => 'No matching document is available in the offline mirror.';
+
+  @override
+  String get asnUploadWith => 'Upload with this ASN';
+
+  @override
+  String get scanAgain => 'Scan again';
+
+  @override
+  String get asnPrefix => 'ASN prefix';
+
+  @override
+  String get asnPrefixHint => 'Prefix used before the numeric archive serial number';
+
+  @override
+  String get asnStickers => 'ASN stickers';
+
+  @override
+  String get scanReceipt => 'Scan receipt';
+
+  @override
+  String get scanReceiptHint => 'Place the receipt QR code in the frame';
+
+  @override
+  String get receiptTseTitle => 'TSE signature';
+
+  @override
+  String get receiptTseMessage => 'This QR code contains a digital TSE signature, not a downloadable receipt.';
+
+  @override
+  String get receiptNoLinkTitle => 'No receipt link';
+
+  @override
+  String receiptNoLinkMessage(String value) {
+    return 'This code could not be identified as a receipt link: $value';
+  }
+
+  @override
+  String receiptDownloading(String host) {
+    return 'Downloading receipt from $host…';
+  }
+
+  @override
+  String get receiptDownloadFailed => 'Receipt could not be downloaded';
+
+  @override
+  String get receiptNoDocumentFound => 'No PDF or image was found on this page.';
+
+  @override
+  String get receiptQueued => 'Receipt queued';
+
+  @override
+  String get receiptsAndAsn => 'Receipts & ASN';
+
+  @override
+  String get receiptsAndAsnSubtitle => 'Receipt filing and ASN sticker settings';
+
+  @override
+  String receiptFiling(String name) {
+    return 'Receipt filing on $name';
+  }
+
+  @override
+  String get receiptAutoUpload => 'Upload automatically';
+
+  @override
+  String get receiptAutoUploadSubtitle => 'File downloaded receipts immediately; otherwise open the upload form';
+
+  @override
+  String get cameraPermissionDenied => 'Camera permission denied';
+
+  @override
+  String get cameraUnavailable => 'Camera unavailable';
+
+  @override
+  String get flashlight => 'Flashlight';
+
+  @override
+  String get formatBold => 'Bold';
+
+  @override
+  String get formatItalic => 'Italic';
+
+  @override
+  String get formatUnderline => 'Underline';
+
+  @override
+  String get formatBullet => 'Bullet list';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get addressIncomplete => 'Please enter at least a name and address';
+
+  @override
+  String get letterSaved => 'Letter saved';
 }

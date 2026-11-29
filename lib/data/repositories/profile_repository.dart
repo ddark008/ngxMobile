@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/models/server.dart';
+import '../../domain/models/tls_config.dart';
 import '../api/paperless_api.dart';
 import '../db/app_database.dart';
 import '../db/mappers.dart';
@@ -29,11 +30,17 @@ class ProfileRepository {
 
   Future<String?> token(int profileId) => secure.readToken(profileId);
 
+  Future<TlsConfig> tls(int profileId) async => TlsConfig.tryDecode(await secure.readTls(profileId)) ?? TlsConfig.none;
+
+  Future<void> setTls(int profileId, TlsConfig tls) =>
+      tls.isEmpty ? secure.deleteTls(profileId) : secure.writeTls(profileId, tls.encode());
+
   Future<ServerProfile> create({
     required String name,
     required String baseUrl,
     required String token,
     required ServerInfo info,
+    TlsConfig tls = TlsConfig.none,
   }) async {
     final id = await db
         .into(db.serverProfiles)
@@ -48,10 +55,11 @@ class ProfileRepository {
           ),
         );
     await secure.writeToken(id, token);
+    await setTls(id, tls);
     return (await byId(id))!;
   }
 
-  Future<void> update(int id, {String? name, String? baseUrl, String? token, ServerInfo? info}) async {
+  Future<void> update(int id, {String? name, String? baseUrl, String? token, ServerInfo? info, TlsConfig? tls}) async {
     await (db.update(db.serverProfiles)..where((t) => t.id.equals(id))).write(
       ServerProfilesCompanion(
         name: name == null ? const Value.absent() : Value(name.trim()),
@@ -62,6 +70,7 @@ class ProfileRepository {
       ),
     );
     if (token != null) await secure.writeToken(id, token);
+    if (tls != null) await setTls(id, tls);
   }
 
   Future<void> touch(int id) => (db.update(
@@ -71,6 +80,7 @@ class ProfileRepository {
   /// Deletes the profile, its token and all locally stored data.
   Future<void> delete(int id) async {
     await secure.deleteToken(id);
+    await secure.deleteTls(id);
     await db.deleteProfileData(id);
   }
 }

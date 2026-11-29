@@ -18,6 +18,7 @@ import '../../shared/widgets/document_thumbnail.dart';
 import '../../shared/widgets/document_tile.dart';
 import '../../shared/widgets/states.dart';
 import '../documents/document_list_controller.dart';
+import '../scan/scan_actions.dart';
 import '../settings/profile_switcher.dart';
 import '../upload/upload_actions.dart';
 
@@ -231,6 +232,9 @@ class _QuickActions extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(Insets.page, Insets.md, Insets.page, Insets.xs),
         children: [
           action(Icons.document_scanner_outlined, l.scan, () => scanAndUpload(context, ref)),
+          action(Icons.qr_code_scanner, l.scanReceipt, () => scanReceipt(context, ref)),
+          action(Icons.sell_outlined, l.scanAsn, () => scanAsnSticker(context, ref)),
+          action(Icons.mail_outline, l.letters, () => context.push(Routes.letters)),
           action(Icons.upload_file_outlined, l.upload, () => context.push(Routes.upload)),
           action(Icons.inbox_outlined, l.inbox, () => context.go(Routes.documents, extra: _inboxFilter)),
           action(Icons.sell_outlined, l.tags, () => context.push(Routes.labels(LabelKind.tag))),

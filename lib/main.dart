@@ -11,12 +11,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'core/logging/app_logger.dart';
+import 'data/api/tls.dart';
 import 'data/db/app_database.dart';
 import 'data/repositories/profile_repository.dart';
 import 'data/repositories/secure_store.dart';
 import 'data/repositories/settings_store.dart';
 import 'services/background_service.dart';
+import 'services/documents_provider_host.dart';
 import 'services/notification_service.dart';
+
+/// Entry point of the headless engine behind the Android documents provider
+/// ("Show in file picker"). Lives in the main library so the engine can
+/// always resolve it (also in debug builds).
+@pragma('vm:entry-point')
+Future<void> documentsProvider() => documentsProviderMain();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +47,7 @@ Future<void> main() async {
 Future<Widget> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   final supportDir = await getApplicationSupportDirectory();
+  TlsTunnelInfo.supportDir = supportDir;
   final prefs = SharedPreferencesAsync();
   final settingsStore = SettingsStore(prefs);
   final settings = await settingsStore.load();
@@ -55,6 +64,7 @@ Future<Widget> bootstrap() async {
   final activeId = await settingsStore.activeProfileId();
   final active = all.where((pr) => pr.id == activeId).firstOrNull ?? all.firstOrNull;
   final token = active == null ? null : await profiles.token(active.id);
+  final tls = active == null ? null : await profiles.tls(active.id);
 
   return ProviderScope(
     // Failed providers surface their error in the UI instead of retrying
@@ -70,6 +80,7 @@ Future<Widget> bootstrap() async {
       initialSettingsProvider.overrideWithValue(settings),
       appVersionProvider.overrideWithValue(packageInfo.version),
       if (active != null && token != null) initialCredentialsProvider.overrideWithValue((active, token)),
+      if (tls != null) initialTlsProvider.overrideWithValue(tls),
     ],
     child: NgxMobileApp(launchPayload: await notifications.launchPayload()),
   );

@@ -52,7 +52,9 @@ _Real screenshots of the app (Android 15 emulator) running against a Paperless-n
 - **Notifications** – new documents, finished uploads, sync errors (local, no push service).
 - **Security** – PIN + biometrics app lock, tokens in Keystore/Keychain, app-switcher cover, optional screenshot blocking, no telemetry, backups disabled.
 - **Single sign-on** – if your Paperless-ngx offers OIDC (or another SSO provider) the login screen shows a *Sign in with …* button; you authenticate on your server's own login page and ngxMobile only receives your API token.
-- **Multiple servers**, German & English, update check via GitHub Releases, tablet layout (navigation rail).
+- **Certificates** – mutual TLS with client certificates (`.p12`/`.pfx`/PEM), own CA certificates and explicitly trusted self-signed certificates (SHA-256 pinning, validation is never switched off) – for the API, background sync, the file picker and SSO.
+- **Show in file picker** (Android) – other apps can pick your Paperless documents directly in the system file picker, e.g. to upload or attach them, without saving them first.
+- **Multiple servers**, German & English, in-app changelog, "recommend" sharing, update check via GitHub Releases, tablet layout (navigation rail).
 
 ## Design
 

@@ -25,8 +25,16 @@ enum AppErrorKind {
   /// The server version or API version is not supported.
   unsupportedServer,
 
-  /// TLS/certificate problems.
+  /// The server certificate is not trusted (self-signed, unknown CA,
+  /// expired, wrong host name).
   certificate,
+
+  /// The server requires a client certificate (mutual TLS) or rejected the
+  /// configured one, or the certificate file cannot be read.
+  clientCertificate,
+
+  /// The configured CA certificate cannot be read.
+  caCertificate,
 
   /// 5xx and unexpected server responses.
   server,
@@ -61,9 +69,7 @@ class AppException implements Exception {
     if (error is SocketException || error is HttpException) {
       return AppException(AppErrorKind.network, message: '$error');
     }
-    if (error is HandshakeException || error is TlsException) {
-      return AppException(AppErrorKind.certificate, message: '$error');
-    }
+    if (error is TlsException) return _fromTls(error);
     if (error is FileSystemException) {
       return AppException(AppErrorKind.local, message: error.message);
     }
@@ -83,8 +89,10 @@ class AppException implements Exception {
         return const AppException(AppErrorKind.certificate);
       case DioExceptionType.connectionError:
         final inner = e.error;
-        if (inner is HandshakeException || inner is TlsException) {
-          return AppException(AppErrorKind.certificate, message: '$inner');
+        if (inner is TlsException) return _fromTls(inner);
+        if (inner is AppException) return inner;
+        if (inner is SocketException && _looksLikeClientCertRejection('$inner')) {
+          return AppException(AppErrorKind.clientCertificate, message: '$inner');
         }
         return AppException(AppErrorKind.network, message: e.message);
       case DioExceptionType.badResponse:
@@ -96,16 +104,45 @@ class AppException implements Exception {
         if (inner is SocketException || inner is HttpException) {
           return AppException(AppErrorKind.network, message: '$inner');
         }
-        if (inner is HandshakeException || inner is TlsException) {
-          return AppException(AppErrorKind.certificate, message: '$inner');
-        }
+        if (inner is TlsException) return _fromTls(inner);
         if (inner is AppException) return inner;
         return AppException(AppErrorKind.unknown, message: e.message);
     }
   }
 
+  /// Handshake failures caused by the *client* certificate (missing or
+  /// rejected) versus an untrusted *server* certificate.
+  static AppException _fromTls(TlsException e) {
+    final text = '$e';
+    if (_looksLikeClientCertRejection(text)) return AppException(AppErrorKind.clientCertificate, message: text);
+    return AppException(AppErrorKind.certificate, message: text);
+  }
+
+  static bool _looksLikeClientCertRejection(String text) {
+    final t = text.toUpperCase();
+    return t.contains('CERTIFICATE_REQUIRED') ||
+        t.contains('ALERT_BAD_CERTIFICATE') ||
+        t.contains('ALERT_CERTIFICATE_UNKNOWN') ||
+        t.contains('ALERT_UNKNOWN_CA') ||
+        t.contains('ALERT_HANDSHAKE_FAILURE') ||
+        t.contains('ALERT_ACCESS_DENIED') ||
+        t.contains('UNSUPPORTED_CERTIFICATE') ||
+        t.contains('CERTIFICATE_REVOKED') ||
+        t.contains('CERTIFICATE_EXPIRED');
+  }
+
   static AppException _fromStatus(Response<dynamic>? response) {
     final code = response?.statusCode;
+    // Reverse proxies (nginx `ssl_verify_client`, Traefik, Caddy) answer
+    // with 400/403/495/496 and an HTML page when no or a bad client
+    // certificate was sent over TLS 1.3.
+    final raw = response?.data;
+    if (code == 495 || code == 496) return AppException(AppErrorKind.clientCertificate, statusCode: code);
+    if ((code == 400 || code == 403) &&
+        raw is String &&
+        RegExp('SSL certificate', caseSensitive: false).hasMatch(raw)) {
+      return AppException(AppErrorKind.clientCertificate, statusCode: code);
+    }
     final details = _parseDetails(response?.data);
     final detailText = details?.values.expand((v) => v).join(' ');
     return switch (code) {
