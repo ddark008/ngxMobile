@@ -296,7 +296,7 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
     final session = ref.read(sessionProvider);
     if (session == null) return;
     final data = _current;
-    if (data.recipient.isEmpty || data.subject.trim().isEmpty) {
+    if (data.sender.isEmpty || data.recipient.isEmpty || data.subject.trim().isEmpty || data.body.trim().isEmpty) {
       showSnack(context, l.letterIncomplete);
       return;
     }
