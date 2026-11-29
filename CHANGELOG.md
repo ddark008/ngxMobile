@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
 ### Added
 - Single sign-on (OIDC and other django-allauth providers): the app detects SSO providers on the
   server's login page, signs in through the server's own login page in a WebView and retrieves the
