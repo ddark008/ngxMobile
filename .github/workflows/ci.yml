@@ -47,7 +47,7 @@ jobs:
         run: flutter test --coverage --exclude-tags live --file-reporter json:build/test-results.json
       - name: Publish test results
         if: always()
-        uses: dorny/test-reporter@v2
+        uses: dorny/test-reporter@v3
         with:
           name: Flutter tests
           path: build/test-results.json
