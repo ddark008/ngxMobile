@@ -756,10 +756,33 @@
       }
     }
   },
+  "offlineAllDocuments": "Keep all documents offline",
+  "offlineAllDocumentsConfirm": "Download",
+  "offlineAllDocumentsConfirmMessage": "The files of all {count} documents are downloaded and kept on this device. This may need a lot of storage and data volume. With \"Wi-Fi only\" the download only runs on Wi-Fi; an interrupted download continues with the next sync.",
+  "@offlineAllDocumentsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineAllDocumentsConfirmTitle": "Download all documents?",
+  "offlineAllDocumentsSubtitle": "Downloads the files of all documents during sync and keeps them up to date – no cache limit.",
   "offlineAvailable": "Available offline",
   "offlineBanner": "Offline – showing locally stored data. Changes are synced later.",
   "offlineContent": "Include OCR text",
   "offlineContentSubtitle": "Enables offline content search; needs more storage",
+  "offlineCoverage": "{offline} of {total} documents on this device",
+  "@offlineCoverage": {
+    "placeholders": {
+      "offline": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "offlineData": "Offline data",
   "offlineDocuments": "Files on this device",
   "offlineMirror": "Keep all document metadata offline",
@@ -1111,6 +1134,17 @@
   "syncInterval": "Sync interval",
   "syncNow": "Sync now",
   "syncSettings": "Sync settings",
+  "syncStepDownload": "Downloading documents: {current} of {total}…",
+  "@syncStepDownload": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "syncStepFiles": "Updating offline files…",
   "syncStepLabels": "Updating tags and correspondents…",
   "syncStepMirror": "Updating offline data…",

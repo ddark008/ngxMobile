@@ -115,6 +115,16 @@ class AppException implements Exception {
   static AppException _fromTls(TlsException e) {
     final text = '$e';
     if (_looksLikeClientCertRejection(text)) return AppException(AppErrorKind.clientCertificate, message: text);
+    // The connection broke off during the handshake (server down, proxy or
+    // VPN gone): a connectivity problem, not an untrusted certificate.
+    final t = text.toUpperCase();
+    if (t.contains('CONNECTION TERMINATED DURING HANDSHAKE') ||
+        t.contains('CONNECTION RESET') ||
+        t.contains('CONNECTION CLOSED') ||
+        t.contains('UNEXPECTED_EOF') ||
+        t.contains('BROKEN PIPE')) {
+      return AppException(AppErrorKind.network, message: text);
+    }
     return AppException(AppErrorKind.certificate, message: text);
   }
 

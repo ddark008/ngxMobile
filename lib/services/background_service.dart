@@ -149,6 +149,7 @@ abstract final class BackgroundRunner {
                 mirror: settings.offlineMirror,
                 withContent: settings.offlineContent,
                 autoOfflineFavorites: settings.autoOfflineFavorites,
+                offlineAll: settings.offlineAllDocuments,
                 cacheLimitBytes: settings.cacheLimitMb * 1024 * 1024,
               ),
             );

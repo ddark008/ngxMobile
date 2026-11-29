@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- "Keep all documents offline" (Settings → Sync & offline): the sync downloads the files of all
+  documents (newest first), keeps them up to date and exempts them from the cache limit. Respects
+  "Wi-Fi only", continues interrupted downloads with the next sync and shows the progress
+  ("12 of 340") and how many documents are on the device.
+
 ## [1.2.0] - 2026-11-29
 
 ### Added

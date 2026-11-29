@@ -266,6 +266,49 @@ void main() {
       expect(File(pinned.single.filePath).existsSync(), isTrue);
     });
 
+    test('"all documents offline" downloads every file and never evicts them', () async {
+      final steps = <String>[];
+      final report = await session.sync.syncAll(
+        const SyncOptions(autoOfflineFavorites: false, offlineAll: true, cacheLimitBytes: 1),
+        onStep: steps.add,
+      );
+      expect(report.error, isNull);
+      expect(report.filesDownloaded, mock.documents.length);
+      expect(await session.files.idsWithoutCurrentFile(session.profileId), isEmpty);
+      final coverage = await session.files.watchCoverage(session.profileId).first;
+      expect(coverage.offline, coverage.total);
+      expect(
+        steps.where((s) => s.startsWith('download:')).last,
+        'download:${mock.documents.length}/${mock.documents.length}',
+      );
+
+      // A second run downloads nothing again; the 1-byte cache limit is ignored.
+      final again = await session.sync.syncAll(
+        const SyncOptions(autoOfflineFavorites: false, offlineAll: true, cacheLimitBytes: 1),
+      );
+      expect(again.filesDownloaded, 0);
+      expect((await session.files.watchCoverage(session.profileId).first).offline, coverage.total);
+
+      // Switched off again: the normal cache limit applies.
+      await session.sync.syncAll(const SyncOptions(autoOfflineFavorites: false, cacheLimitBytes: 1));
+      expect((await session.files.watchCoverage(session.profileId).first).offline, 0);
+    });
+
+    test('changed documents are downloaded again; no bulk download when not allowed', () async {
+      final blocked = await session.sync.syncAll(
+        const SyncOptions(autoOfflineFavorites: false, offlineAll: true, allowBulkDownload: false),
+      );
+      expect(blocked.filesDownloaded, 0);
+      await session.sync.syncAll(const SyncOptions(autoOfflineFavorites: false, offlineAll: true));
+      mock.documents[data.policy]!['title'] = 'Changed on server';
+      mock.documents[data.policy]!['modified'] = DateTime.now().add(const Duration(days: 1)).toUtc().toIso8601String();
+      final report = await session.sync.syncAll(
+        const SyncOptions(autoOfflineFavorites: false, offlineAll: true, forceFullReconcile: true),
+      );
+      expect(await session.files.idsWithoutCurrentFile(session.profileId), isEmpty);
+      expect(report.filesDownloaded, 1);
+    });
+
     test('offline bulk edits fall back to queued per-document changes', () async {
       final docs = [
         await session.documents.refreshDocument(data.policy),

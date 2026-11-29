@@ -2786,6 +2786,36 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Available offline} other{{count} documents available offline}}'**
   String offlineAdded(int count);
 
+  /// No description provided for @offlineAllDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all documents offline'**
+  String get offlineAllDocuments;
+
+  /// No description provided for @offlineAllDocumentsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get offlineAllDocumentsConfirm;
+
+  /// No description provided for @offlineAllDocumentsConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The files of all {count} documents are downloaded and kept on this device. This may need a lot of storage and data volume. With \"Wi-Fi only\" the download only runs on Wi-Fi; an interrupted download continues with the next sync.'**
+  String offlineAllDocumentsConfirmMessage(int count);
+
+  /// No description provided for @offlineAllDocumentsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all documents?'**
+  String get offlineAllDocumentsConfirmTitle;
+
+  /// No description provided for @offlineAllDocumentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads the files of all documents during sync and keeps them up to date – no cache limit.'**
+  String get offlineAllDocumentsSubtitle;
+
   /// No description provided for @offlineAvailable.
   ///
   /// In en, this message translates to:
@@ -2809,6 +2839,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enables offline content search; needs more storage'**
   String get offlineContentSubtitle;
+
+  /// No description provided for @offlineCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{offline} of {total} documents on this device'**
+  String offlineCoverage(int offline, int total);
 
   /// No description provided for @offlineData.
   ///
@@ -3901,6 +3937,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync settings'**
   String get syncSettings;
+
+  /// No description provided for @syncStepDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading documents: {current} of {total}…'**
+  String syncStepDownload(int current, int total);
 
   /// No description provided for @syncStepFiles.
   ///

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +21,7 @@ class SyncSettingsPage extends ConsumerWidget {
     final l = context.l10n;
     final s = ref.watch(settingsProvider);
     final status = ref.watch(syncControllerProvider);
+    final coverage = ref.watch(offlineCoverageProvider).value;
 
     return SettingsScaffold(
       title: l.syncAndOffline,
@@ -71,6 +74,34 @@ class SyncSettingsPage extends ConsumerWidget {
           onChanged: s.offlineMirror ? (v) => updateSettings(ref, (x) => x.copyWith(offlineContent: v)) : null,
         ),
         SwitchListTile(
+          secondary: const Icon(Icons.download_for_offline_outlined),
+          title: Text(l.offlineAllDocuments),
+          subtitle: Text(
+            [
+              l.offlineAllDocumentsSubtitle,
+              if (s.offlineAllDocuments && coverage != null) l.offlineCoverage(coverage.offline, coverage.total),
+            ].join('\n'),
+          ),
+          isThreeLine: true,
+          value: s.offlineAllDocuments && s.offlineMirror,
+          onChanged: (v) async {
+            if (v) {
+              final ok = await confirm(
+                context,
+                title: l.offlineAllDocumentsConfirmTitle,
+                message: l.offlineAllDocumentsConfirmMessage(coverage?.total ?? 0),
+                confirmLabel: l.offlineAllDocumentsConfirm,
+                icon: Icons.download_for_offline_outlined,
+              );
+              if (!ok) return;
+            }
+            await ref
+                .read(settingsProvider.notifier)
+                .update((x) => x.copyWith(offlineAllDocuments: v, offlineMirror: v ? true : x.offlineMirror));
+            if (v) unawaited(ref.read(syncControllerProvider.notifier).sync(manual: true));
+          },
+        ),
+        SwitchListTile(
           secondary: const Icon(Icons.star_outline_rounded),
           title: Text(l.autoOfflineFavorites),
           subtitle: Text(l.autoOfflineFavoritesSubtitle),
@@ -79,6 +110,7 @@ class SyncSettingsPage extends ConsumerWidget {
         ),
         ChoiceTile<int>(
           icon: Icons.data_usage,
+          enabled: !s.offlineAllDocuments,
           title: l.cacheLimit,
           value: s.cacheLimitMb,
           options: [

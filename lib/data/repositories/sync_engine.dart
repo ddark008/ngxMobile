@@ -20,6 +20,8 @@ class SyncOptions {
     this.mirror = true,
     this.withContent = true,
     this.autoOfflineFavorites = true,
+    this.offlineAll = false,
+    this.allowBulkDownload = true,
     this.cacheLimitBytes = 500 * 1024 * 1024,
     this.forceFullReconcile = false,
   });
@@ -27,6 +29,12 @@ class SyncOptions {
   final bool mirror;
   final bool withContent;
   final bool autoOfflineFavorites;
+
+  /// Keep the files of all mirrored documents on the device.
+  final bool offlineAll;
+
+  /// False on mobile data with "Wi-Fi only": the bulk download waits.
+  final bool allowBulkDownload;
   final int cacheLimitBytes;
   final bool forceFullReconcile;
 }
@@ -40,6 +48,7 @@ class SyncReport {
   int mirrored = 0;
   int removed = 0;
   int filesRefreshed = 0;
+  int filesDownloaded = 0;
   AppException? error;
 
   bool get ok => error == null;
@@ -99,7 +108,7 @@ class SyncEngine {
         await _reconcile(report, force: options.forceFullReconcile);
       }
       onStep?.call('files');
-      await _refreshOfflineFiles(report, options);
+      await _refreshOfflineFiles(report, options, onStep: onStep);
       await db.writeState(profileId, _kLastSuccess, DateTime.now().toIso8601String());
     } on AppException catch (e) {
       report.error = e;
@@ -326,7 +335,11 @@ class SyncEngine {
     return rows.map((r) => r.documentId).toSet();
   }
 
-  Future<void> _refreshOfflineFiles(SyncReport report, SyncOptions options) async {
+  Future<void> _refreshOfflineFiles(
+    SyncReport report,
+    SyncOptions options, {
+    void Function(String step)? onStep,
+  }) async {
     if (options.autoOfflineFavorites) {
       for (final id in await documents.favoriteIds()) {
         final doc = await documents.getCached(id);
@@ -342,7 +355,32 @@ class SyncEngine {
         report.filesRefreshed++;
       }
     }
+    if (options.offlineAll && options.mirror) {
+      if (options.allowBulkDownload) await _downloadAll(report, onStep: onStep);
+      // All files are meant to stay: no eviction while "all offline" is on.
+      return;
+    }
     await files.enforceCacheLimit(options.cacheLimitBytes);
+  }
+
+  /// Downloads missing and outdated files of all mirrored documents, newest
+  /// first. Each finished file is kept, so an interrupted run (background
+  /// time limit, connection lost) continues where it stopped next time.
+  Future<void> _downloadAll(SyncReport report, {void Function(String step)? onStep}) async {
+    final ids = await files.idsWithoutCurrentFile(profileId);
+    for (final (i, id) in ids.indexed) {
+      onStep?.call('download:${i + 1}/${ids.length}');
+      final doc = await documents.getCached(id);
+      if (doc == null) continue;
+      try {
+        await files.obtain(api, profileId, doc);
+        report.filesDownloaded++;
+      } on AppException catch (e) {
+        // Offline or out of space: stop and continue during the next sync.
+        if (e.isConnectivityProblem || e.kind == AppErrorKind.local) rethrow;
+        AppLogger.warning(_tag, 'Document $id not downloaded', e.kind.name);
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------

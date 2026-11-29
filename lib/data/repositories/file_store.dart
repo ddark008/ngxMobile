@@ -191,6 +191,35 @@ class FileStore {
           .watchSingleOrNull()
           .map((row) => row != null && File(row.filePath).existsSync());
 
+  /// Mirrored documents whose file is missing or older than the document,
+  /// newest first.
+  Future<List<int>> idsWithoutCurrentFile(int profileId) async {
+    final rows = await db
+        .customSelect(
+          'SELECT d.id AS id FROM cached_documents d '
+          'LEFT JOIN offline_files f ON f.profile_id = d.profile_id AND f.document_id = d.id '
+          'WHERE d.profile_id = ? AND (f.document_id IS NULL OR '
+          '(d.modified IS NOT NULL AND f.source_modified IS NOT NULL AND d.modified > f.source_modified)) '
+          'ORDER BY d.added DESC, d.id DESC',
+          variables: [Variable.withInt(profileId)],
+          readsFrom: {db.cachedDocuments, db.offlineFiles},
+        )
+        .get();
+    return [for (final r in rows) r.read<int>('id')];
+  }
+
+  /// How many mirrored documents have a file on the device.
+  Stream<({int total, int offline})> watchCoverage(int profileId) => db
+      .customSelect(
+        'SELECT COUNT(*) AS total, COUNT(f.document_id) AS offline FROM cached_documents d '
+        'LEFT JOIN offline_files f ON f.profile_id = d.profile_id AND f.document_id = d.id '
+        'WHERE d.profile_id = ?',
+        variables: [Variable.withInt(profileId)],
+        readsFrom: {db.cachedDocuments, db.offlineFiles},
+      )
+      .watchSingle()
+      .map((r) => (total: r.read<int>('total'), offline: r.read<int>('offline')));
+
   Future<List<OfflineFileRow>> pinnedFiles(int profileId) =>
       (db.select(db.offlineFiles)..where((t) => t.profileId.equals(profileId) & t.pinned.equals(true))).get();
 

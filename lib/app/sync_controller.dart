@@ -109,6 +109,8 @@ class SyncController extends Notifier<SyncStatus> {
           mirror: settings.offlineMirror,
           withContent: settings.offlineContent,
           autoOfflineFavorites: settings.autoOfflineFavorites,
+          offlineAll: settings.offlineAllDocuments,
+          allowBulkDownload: _allowedOnCurrentNetwork,
           cacheLimitBytes: settings.cacheLimitMb * 1024 * 1024,
           forceFullReconcile: fullReconcile,
         ),

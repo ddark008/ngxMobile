@@ -51,6 +51,7 @@ class AppSettings {
     this.offlineMirror = true,
     this.offlineContent = true,
     this.autoOfflineFavorites = true,
+    this.offlineAllDocuments = false,
     this.cacheLimitMb = 500,
     this.notifyNewDocuments = false,
     this.notifyUploads = true,
@@ -99,6 +100,10 @@ class AppSettings {
   /// Also store OCR text locally (enables offline full-text search).
   final bool offlineContent;
   final bool autoOfflineFavorites;
+
+  /// Download the files of all documents (needs the offline mirror). They
+  /// are exempt from the cache limit while this is on.
+  final bool offlineAllDocuments;
   final int cacheLimitMb;
 
   final bool notifyNewDocuments;
@@ -161,6 +166,7 @@ class AppSettings {
     bool? offlineMirror,
     bool? offlineContent,
     bool? autoOfflineFavorites,
+    bool? offlineAllDocuments,
     int? cacheLimitMb,
     bool? notifyNewDocuments,
     bool? notifyUploads,
@@ -199,6 +205,7 @@ class AppSettings {
     offlineMirror: offlineMirror ?? this.offlineMirror,
     offlineContent: offlineContent ?? this.offlineContent,
     autoOfflineFavorites: autoOfflineFavorites ?? this.autoOfflineFavorites,
+    offlineAllDocuments: offlineAllDocuments ?? this.offlineAllDocuments,
     cacheLimitMb: cacheLimitMb ?? this.cacheLimitMb,
     notifyNewDocuments: notifyNewDocuments ?? this.notifyNewDocuments,
     notifyUploads: notifyUploads ?? this.notifyUploads,
@@ -239,6 +246,7 @@ class AppSettings {
     'offlineMirror': offlineMirror,
     'offlineContent': offlineContent,
     'autoOfflineFavorites': autoOfflineFavorites,
+    'offlineAllDocuments': offlineAllDocuments,
     'cacheLimitMb': cacheLimitMb,
     'notifyNewDocuments': notifyNewDocuments,
     'notifyUploads': notifyUploads,
@@ -291,6 +299,7 @@ class AppSettings {
       offlineMirror: pick('offlineMirror', d.offlineMirror),
       offlineContent: pick('offlineContent', d.offlineContent),
       autoOfflineFavorites: pick('autoOfflineFavorites', d.autoOfflineFavorites),
+      offlineAllDocuments: pick('offlineAllDocuments', d.offlineAllDocuments),
       cacheLimitMb: pick('cacheLimitMb', d.cacheLimitMb),
       notifyNewDocuments: pick('notifyNewDocuments', d.notifyNewDocuments),
       notifyUploads: pick('notifyUploads', d.notifyUploads),

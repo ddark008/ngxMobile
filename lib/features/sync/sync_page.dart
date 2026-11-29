@@ -175,7 +175,15 @@ class SyncPage extends ConsumerWidget {
     );
   }
 
-  static String _stepLabel(AppLocalizations l, String? step) => switch (step) {
+  static String _stepLabel(AppLocalizations l, String? step) {
+    final download = RegExp(r'^download:(\d+)/(\d+)$').firstMatch(step ?? '');
+    if (download != null) {
+      return l.syncStepDownload(int.parse(download.group(1)!), int.parse(download.group(2)!));
+    }
+    return _fixedStepLabel(l, step);
+  }
+
+  static String _fixedStepLabel(AppLocalizations l, String? step) => switch (step) {
     'push' => l.syncStepPush,
     'labels' => l.syncStepLabels,
     'mirror' => l.syncStepMirror,

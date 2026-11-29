@@ -1544,6 +1544,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get offlineAllDocuments => 'Alle Dokumente offline verfügbar';
+
+  @override
+  String get offlineAllDocumentsConfirm => 'Herunterladen';
+
+  @override
+  String offlineAllDocumentsConfirmMessage(int count) {
+    return 'Die Dateien aller $count Dokumente werden heruntergeladen und auf diesem Gerät behalten. Das kann viel Speicherplatz und Datenvolumen brauchen. Mit „Nur über WLAN“ läuft der Download nur im WLAN; ein unterbrochener Download wird beim nächsten Sync fortgesetzt.';
+  }
+
+  @override
+  String get offlineAllDocumentsConfirmTitle => 'Alle Dokumente herunterladen?';
+
+  @override
+  String get offlineAllDocumentsSubtitle =>
+      'Lädt beim Synchronisieren die Dateien aller Dokumente herunter und hält sie aktuell – ohne Cache-Grenze.';
+
+  @override
   String get offlineAvailable => 'Offline verfügbar';
 
   @override
@@ -1555,6 +1573,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offlineContentSubtitle => 'Ermöglicht Offline-Inhaltssuche; benötigt mehr Speicher';
+
+  @override
+  String offlineCoverage(int offline, int total) {
+    return '$offline von $total Dokumenten auf diesem Gerät';
+  }
 
   @override
   String get offlineData => 'Offline-Daten';
@@ -2171,6 +2194,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncSettings => 'Synchronisierungseinstellungen';
+
+  @override
+  String syncStepDownload(int current, int total) {
+    return 'Dokumente werden heruntergeladen: $current von $total…';
+  }
 
   @override
   String get syncStepFiles => 'Offline-Dateien werden aktualisiert…';

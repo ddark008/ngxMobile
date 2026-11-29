@@ -311,6 +311,13 @@ final recentDocumentsProvider = StreamProvider<List<PaperlessDocument>>((ref) {
   return session.documents.watchRecent();
 });
 
+/// How many mirrored documents have their file on the device.
+final offlineCoverageProvider = StreamProvider<({int total, int offline})>((ref) {
+  final session = ref.watch(sessionProvider);
+  if (session == null) return Stream.value((total: 0, offline: 0));
+  return ref.watch(fileStoreProvider).watchCoverage(session.profileId);
+});
+
 final pinnedIdsProvider = StreamProvider<Set<int>>((ref) {
   final session = ref.watch(sessionProvider);
   if (session == null) return Stream.value(const {});

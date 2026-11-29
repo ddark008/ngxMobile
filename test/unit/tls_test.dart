@@ -103,6 +103,11 @@ void main() {
         AppException.from(const HandshakeException('CERTIFICATE_VERIFY_FAILED: self signed certificate')).kind,
         AppErrorKind.certificate,
       );
+      expect(
+        AppException.from(const HandshakeException('Connection terminated during handshake')).kind,
+        AppErrorKind.network,
+        reason: 'a server that is down is a connectivity problem',
+      );
       Response<String> response(int code, String body) =>
           Response(requestOptions: RequestOptions(), statusCode: code, data: body);
       DioException bad(int code, String body) =>

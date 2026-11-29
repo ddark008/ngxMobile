@@ -48,7 +48,7 @@ _Real screenshots of the app (Android 15 emulator) running against a Paperless-n
 - **PDF viewer** – zoom, page jump, thumbnails overview, fullscreen, works offline.
 - **Search** – Paperless full-text index (ranked, highlighted), title/content mode, autocomplete, history, saved searches.
 - **Upload** – files, gallery, camera, edge-detecting document scanner, "Share to ngxMobile" (Android), persistent queue with progress, retry and status. OCR is done by Paperless-ngx.
-- **Offline-first** – local mirror of all metadata (optionally OCR text), offline PDFs, favourites kept offline, edits queued and synced later with **conflict detection** – newer server data is never silently overwritten.
+- **Offline-first** – local mirror of all metadata (optionally OCR text), offline PDFs (single documents, favourites or all documents), edits queued and synced later with **conflict detection** – newer server data is never silently overwritten.
 - **Notifications** – new documents, finished uploads, sync errors (local, no push service).
 - **Security** – PIN + biometrics app lock, tokens in Keystore/Keychain, app-switcher cover, optional screenshot blocking, no telemetry, backups disabled.
 - **Single sign-on** – if your Paperless-ngx offers OIDC (or another SSO provider) the login screen shows a *Sign in with …* button; you authenticate on your server's own login page and ngxMobile only receives your API token.
