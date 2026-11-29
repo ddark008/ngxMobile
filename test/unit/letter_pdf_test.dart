@@ -41,7 +41,7 @@ void main() {
       expect(formatAddress(_recipient, texts: de, senderCountry: 'DE'), [
         'Stadtwerke Musterstadt GmbH',
         'Kundenservice',
-        'Herr Dr. Max Müller',
+        'Herrn Dr. Max Müller',
         'Hauptstraße 1',
         '12345 Musterstadt',
       ]);

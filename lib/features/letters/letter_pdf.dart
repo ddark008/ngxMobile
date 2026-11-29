@@ -23,6 +23,7 @@ class LetterLayout {
     this.marginRight = 20,
     this.dateRightAligned = true,
     this.subjectAfterSalutation = false,
+    this.addressInset = 0,
   });
 
   final PdfPageFormat pageFormat;
@@ -57,6 +58,13 @@ class LetterLayout {
   /// UK/US: salutation first, then the subject line.
   final bool subjectAfterSalutation;
 
+  /// Blank margin inside the address field before the text (DIN 5008:
+  /// field from 20 mm, text from 25 mm – aligned with the body text).
+  final double addressInset;
+
+  /// DIN 5008 address zone: at most 6 lines.
+  static const addressZoneLines = 6;
+
   static const mm = PdfPageFormat.mm;
 
   static LetterLayout of(LetterFormat format) => switch (format) {
@@ -75,6 +83,7 @@ class LetterLayout {
       foldMarks: [105, 210],
       punchMark: 148.5,
       infoBlock: (left: 125, top: 50, width: 75),
+      addressInset: 5,
     ),
     // DIN 5008 Form A: letterhead 27 mm, address field 20/27, information
     // block 125/32, fold marks 87/192 mm.
@@ -90,6 +99,7 @@ class LetterLayout {
       foldMarks: [87, 192],
       punchMark: 148.5,
       infoBlock: (left: 125, top: 32, width: 75),
+      addressInset: 5,
     ),
     // ÖNORM A 1080: window left, address field from 20/45 mm, fold marks
     // for C5/6 and DL envelopes at 105/210 mm.
@@ -105,6 +115,7 @@ class LetterLayout {
       foldMarks: [105, 210],
       punchMark: 148.5,
       infoBlock: (left: 125, top: 50, width: 75),
+      addressInset: 5,
     ),
     // SN 010130: window on the right, address from 118 mm.
     LetterFormat.switzerland => const LetterLayout(
@@ -185,6 +196,11 @@ class LetterTexts {
   String get phone => _de ? 'Telefon' : 'Phone';
   String get email => _de ? 'E-Mail' : 'Email';
   String get date => _de ? 'Datum' : 'Date';
+
+  /// Column headings of the DIN 5008 reference line.
+  String get refYours => _de ? 'Ihr Zeichen, Ihre Nachricht vom' : 'Your ref., your letter of';
+  String get refOurs => _de ? 'Unser Zeichen, unsere Nachricht vom' : 'Our ref., our letter of';
+  String get refPhone => _de ? 'Telefon, Name' : 'Phone, name';
   String get enclosure => _de ? 'Anlage' : 'Enclosure';
   String get enclosures => _de ? 'Anlagen' : 'Enclosures';
   String page(int n, int total) => _de ? 'Seite $n von $total' : 'Page $n of $total';
@@ -209,7 +225,8 @@ class LetterTexts {
       !_de && a.lastName.trim().isNotEmpty && a.salutation.isNotEmpty ? 'Yours sincerely' : defaultClosing;
 
   String salutationWord(String key) => switch (key) {
-    'mr' => _de ? 'Herr' : 'Mr',
+    // DIN 5008: "Herrn" (an Herrn …) in the address.
+    'mr' => _de ? 'Herrn' : 'Mr',
     'ms' => _de ? 'Frau' : 'Ms',
     _ => '',
   };
@@ -472,6 +489,9 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
   const mm = LetterLayout.mm;
   final size = letter.fontSize.toDouble();
   final small = size - 2.5;
+  // Height of one (blank) line at single spacing (ascent + descent of the
+  // bundled fonts: Lato 1.2 em, PT Serif 1.32 em).
+  final blank = size * (letter.font == LetterFont.serif ? 1.32 : 1.2);
   // Modern: DIN 5008 information block next to the address. Classic: the
   // traditional reference line (Bezugszeichenzeile) above the subject.
   final useInfoBlock = layout.infoBlock != null && letter.style == LetterStyle.modern;
@@ -489,7 +509,7 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
         italic: fonts.italic,
         boldItalic: fonts.boldItalic,
       ).copyWith(
-        defaultTextStyle: pw.TextStyle(font: fonts.regular, fontSize: size, lineSpacing: size * 0.25),
+        defaultTextStyle: pw.TextStyle(font: fonts.regular, fontSize: size, lineSpacing: 0),
       );
 
   pw.TextStyle runStyle(BodyRun r) => pw.TextStyle(
@@ -511,6 +531,7 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
 
   // --- Sender ---------------------------------------------------------------
   final senderName = sender.personName.trim().isNotEmpty ? sender.personName : sender.company;
+  final signatureName = letter.signatureName.trim().isNotEmpty ? letter.signatureName.trim() : senderName;
 
   /// Plain sender address for formats without an information block
   /// (CH, FR, UK, US): no letterhead design, just the address as usual
@@ -542,32 +563,34 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
     (texts.date, dateText),
   ];
 
-  /// Reference line: columns at 25/75/125/175 mm from the left edge.
+  /// DIN 5008 reference line: four fixed columns at 25/75/125/175 mm
+  /// from the left edge (empty columns keep their place), followed by two
+  /// blank lines.
   pw.Widget referenceLine() {
+    String join(List<String> parts) => parts.map((e) => e.trim()).where((e) => e.isNotEmpty).join(', ');
     final cells = <(String, String)>[
-      if (letter.yourReference.trim().isNotEmpty) (texts.yourReference, letter.yourReference),
-      if (letter.yourMessageDate.trim().isNotEmpty) (texts.yourMessage, letter.yourMessageDate),
-      if (letter.ourReference.trim().isNotEmpty) (texts.ourReference, letter.ourReference),
-      if (sender.phone.trim().isNotEmpty) (texts.phone, sender.phone),
-    ].take(3).toList()..add((texts.date, [letter.place.trim(), dateText].where((s) => s.isNotEmpty).join(', ')));
+      (texts.refYours, join([letter.yourReference, letter.yourMessageDate])),
+      (texts.refOurs, join([letter.ourReference])),
+      (texts.refPhone, [sender.phone.trim(), if (sender.phone.trim().isNotEmpty) signatureName].join('\n').trim()),
+      (texts.date, dateText),
+    ];
     return pw.Padding(
-      padding: pw.EdgeInsets.only(bottom: size * 1.6),
+      padding: pw.EdgeInsets.only(bottom: 2 * blank),
       child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           for (final (i, (label, value)) in cells.indexed)
             pw.SizedBox(
               width: i == cells.length - 1 ? null : 50 * mm,
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    label,
-                    style: pw.TextStyle(fontSize: small, color: grey),
-                  ),
-                  pw.Text(value, style: pw.TextStyle(fontSize: size - 1)),
-                ],
-              ),
+              child: value.isEmpty
+                  ? pw.SizedBox()
+                  : pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(label, maxLines: 1, style: pw.TextStyle(fontSize: 7, color: grey)),
+                        pw.Text(value, style: pw.TextStyle(fontSize: size - 2)),
+                      ],
+                    ),
             ),
         ],
       ),
@@ -603,28 +626,36 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
   final returnLine = returnAddressLine(sender, texts: texts);
   final addressLines = formatAddress(letter.recipient, texts: texts, senderCountry: senderCountry);
 
+  // Address zone: 6 lines at a fixed pitch so they always fit the window.
+  final addressPitch = (layout.addressHeight - layout.noteZoneHeight) / LetterLayout.addressZoneLines;
+  final addressFontSize = size > 10.5 ? 10.5 : size;
+
   pw.Widget addressField() => pw.SizedBox(
     width: layout.addressWidth * mm,
     height: layout.addressHeight * mm,
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.SizedBox(
-          height: layout.noteZoneHeight > 0 ? layout.noteZoneHeight * mm : 5 * mm,
-          child: pw.Align(
-            alignment: pw.Alignment.bottomLeft,
-            child: pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 2),
-              child: pw.Text(
-                returnLine,
-                maxLines: 1,
-                style: pw.TextStyle(fontSize: 7, color: grey, decoration: pw.TextDecoration.underline),
+    child: pw.Padding(
+      padding: pw.EdgeInsets.only(left: layout.addressInset * mm),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          // Additional and note zone: the return address is its last line.
+          pw.SizedBox(
+            height: layout.noteZoneHeight > 0 ? layout.noteZoneHeight * mm : 5 * mm,
+            child: pw.Align(
+              alignment: pw.Alignment.bottomLeft,
+              child: pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 2),
+                child: pw.Text(returnLine, maxLines: 1, style: pw.TextStyle(fontSize: 7, color: grey)),
               ),
             ),
           ),
-        ),
-        for (final line in addressLines.take(9)) pw.Text(line, maxLines: 1),
-      ],
+          for (final line in addressLines.take(LetterLayout.addressZoneLines))
+            pw.SizedBox(
+              height: (layout.noteZoneHeight > 0 ? addressPitch : 4.6) * mm,
+              child: pw.Text(line, maxLines: 1, style: pw.TextStyle(fontSize: addressFontSize, lineSpacing: 0)),
+            ),
+        ],
+      ),
     ),
   );
 
@@ -677,13 +708,14 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
       ? letter.salutationLine.trim()
       : texts.salutationFor(letter.recipient);
   final closing = letter.closing.trim().isNotEmpty ? letter.closing.trim() : texts.closingFor(letter.recipient);
-  final signature = letter.signatureName.trim().isNotEmpty ? letter.signatureName.trim() : senderName;
-  final paragraphGap = size * 0.9;
+  // One blank line (single line spacing).
+  final paragraphGap = blank;
 
   final subject = letter.subject.trim().isEmpty
       ? null
       : pw.Padding(
-          padding: pw.EdgeInsets.only(bottom: size * 1.6),
+          // Subject, two blank lines, salutation.
+          padding: pw.EdgeInsets.only(bottom: 2 * blank),
           child: pw.Text(letter.subject.trim(), style: pw.TextStyle(font: fonts.bold)),
         );
 
@@ -695,7 +727,7 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
     pw.SizedBox(height: (layout.contentTop - topMargin) * mm),
     if (layout.infoBlock == null)
       pw.Padding(
-        padding: pw.EdgeInsets.only(bottom: size * 1.6),
+        padding: pw.EdgeInsets.only(bottom: 2 * blank),
         child: pw.Align(
           alignment: layout.dateRightAligned ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
           child: pw.Text(datePlace),
@@ -712,10 +744,7 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
       block.bullet
           ? pw.Padding(
               // The last item of a list gets the paragraph gap.
-              padding: pw.EdgeInsets.only(
-                bottom: i + 1 < blocks.length && blocks[i + 1].bullet ? size * 0.35 : paragraphGap,
-                left: 2 * mm,
-              ),
+              padding: pw.EdgeInsets.only(bottom: i + 1 < blocks.length && blocks[i + 1].bullet ? 0 : paragraphGap),
               child: pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
@@ -728,12 +757,12 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
               padding: pw.EdgeInsets.only(bottom: paragraphGap, top: 0),
               child: rich(block.runs),
             ),
-    pw.SizedBox(height: paragraphGap * 0.4),
+    // Closing, three blank lines for the signature, name.
     pw.Text(closing),
-    pw.SizedBox(height: 14 * mm),
-    pw.Text(signature),
+    pw.SizedBox(height: 3 * blank),
+    pw.Text(signatureName),
     if (letter.enclosureList.isNotEmpty) ...[
-      pw.SizedBox(height: size * 2),
+      pw.SizedBox(height: blank),
       pw.Text(
         letter.enclosureList.length == 1 ? texts.enclosure : texts.enclosures,
         style: pw.TextStyle(font: fonts.bold),
