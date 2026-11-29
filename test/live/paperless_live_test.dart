@@ -1,0 +1,164 @@
+@Tags(['live'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ngx_mobile/data/api/paperless_api.dart';
+import 'package:ngx_mobile/data/db/app_database.dart';
+import 'package:ngx_mobile/data/repositories/file_store.dart';
+import 'package:ngx_mobile/data/repositories/sync_engine.dart';
+import 'package:ngx_mobile/domain/models/document_filter.dart';
+import 'package:ngx_mobile/domain/models/label.dart';
+import 'package:ngx_mobile/domain/models/server.dart';
+import 'package:ngx_mobile/domain/models/sync_models.dart';
+import 'package:ngx_mobile/services/profile_session.dart';
+
+import '../helpers/fixtures.dart';
+
+/// Tests against a *real* Paperless-ngx instance. Skipped unless
+/// PAPERLESS_URL is set, e.g.:
+///
+/// ```
+/// PAPERLESS_URL=http://localhost:8000 PAPERLESS_USER=admin PAPERLESS_PASSWORD=admin \
+///   flutter test test/live
+/// ```
+///
+/// CI starts Paperless-ngx as a service container (see .github/workflows/ci.yml).
+/// The tests create their own data and clean up after themselves.
+void main() {
+  final url = Platform.environment['PAPERLESS_URL'];
+  final user = Platform.environment['PAPERLESS_USER'] ?? 'admin';
+  final password = Platform.environment['PAPERLESS_PASSWORD'] ?? 'admin';
+  final skip = url == null ? 'PAPERLESS_URL not set' : null;
+
+  late PaperlessApi api;
+  late ServerInfo info;
+  late String token;
+
+  setUpAll(() async {
+    if (url == null) return;
+    token = await PaperlessApi.obtainToken(url, username: user, password: password);
+    info = await PaperlessApi.probe(url, token: token);
+    api = PaperlessApi(baseUrl: url, token: token, apiVersion: info.negotiatedApiVersion);
+  });
+
+  Future<PaperlessTask> waitForTask(String taskId) async {
+    for (var i = 0; i < 120; i++) {
+      final task = await api.getTask(taskId);
+      if (task != null && task.isFinished) return task;
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    throw StateError('Task $taskId did not finish');
+  }
+
+  test('negotiates a supported API version', () {
+    expect(info.apiVersion, greaterThanOrEqualTo(5));
+    expect(info.username, user);
+  }, skip: skip);
+
+  test(
+    'upload → consume → edit → bulk edit → sync → delete',
+    () async {
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final tag = await api.createLabel(LabelKind.tag, {'name': 'ngx-live-$stamp', 'color': '#123456'});
+      final correspondent = await api.createLabel(LabelKind.correspondent, {'name': 'ngx-live-corr-$stamp'});
+      addTearDown(() async {
+        await api.deleteLabel(LabelKind.tag, tag.id);
+        await api.deleteLabel(LabelKind.correspondent, correspondent.id);
+      });
+
+      // A unique PDF so Paperless' duplicate detection does not reject it.
+      final dir = await Directory.systemTemp.createTemp('ngx_live');
+      addTearDown(() => dir.delete(recursive: true));
+      final pdf = File('${dir.path}/live.pdf')..writeAsStringSync(_pdf('ngxMobile live test $stamp'));
+
+      final taskId = await api.uploadDocument(
+        pdf.path,
+        fileName: 'live-$stamp.pdf',
+        metadata: UploadMetadata(title: 'Live test $stamp', tagIds: [tag.id], created: DateTime(2026, 2, 3)),
+      );
+      final task = await waitForTask(taskId);
+      expect(task.state, TaskState.success, reason: task.message);
+      final id = task.documentId!;
+      addTearDown(() async {
+        try {
+          await api.deleteDocument(id);
+        } catch (_) {}
+      });
+
+      final doc = await api.getDocument(id);
+      expect(doc.title, 'Live test $stamp');
+      expect(doc.tagIds, contains(tag.id));
+      expect(doc.created, DateTime(2026, 2, 3));
+
+      final filtered = await api.getDocuments(filter: DocumentFilter(tagIds: {tag.id}));
+      expect(filtered.results.map((d) => d.id), [id]);
+
+      final updated = await api.updateDocument(id, {'title': 'Live test $stamp edited'});
+      expect(updated.title, endsWith('edited'));
+
+      final bulkTask = await api.bulkEdit([id], BulkMethod.setCorrespondent, {'correspondent': correspondent.id});
+      if (bulkTask != null) expect((await api.waitForTask(bulkTask))?.state, TaskState.success);
+      expect((await api.getDocument(id)).correspondentId, correspondent.id);
+
+      final notes = await api.addNote(id, 'note from ngxMobile');
+      expect(notes.map((n) => n.note), contains('note from ngxMobile'));
+      expect(await api.getThumbnail(id), isNotEmpty);
+      expect((await api.getMetadata(id)).originalMimeType, 'application/pdf');
+      final target = '${dir.path}/download.pdf';
+      await api.downloadDocument(id, target);
+      expect(File(target).lengthSync(), greaterThan(0));
+
+      // Sync engine against the real server, including conflict detection.
+      final db = memoryDatabase();
+      addTearDown(db.close);
+      await db.into(db.serverProfiles).insert(ServerProfilesCompanion.insert(name: 'live', baseUrl: url!));
+      final session = ProfileSession.create(
+        db: db,
+        profile: ServerProfile(id: 1, name: 'live', baseUrl: url, apiVersion: info.negotiatedApiVersion),
+        token: token,
+        files: FileStore(db: db, rootDir: dir, databasePath: null),
+        storageDir: dir,
+      );
+      addTearDown(session.dispose);
+      final report = await session.sync.syncAll(const SyncOptions(autoOfflineFavorites: false));
+      expect(report.ok, isTrue, reason: '${report.error}');
+      final cached = (await session.documents.getCached(id))!;
+      await session.documents.queueUpdate(cached, {'title': 'local edit'});
+      await api.updateDocument(id, {'title': 'server edit'});
+      final push = SyncReport();
+      await session.sync.pushPending(push);
+      expect(push.conflicts, 1);
+      expect((await api.getDocument(id)).title, 'server edit', reason: 'never overwrites newer server data');
+
+      await api.deleteDocument(id);
+    },
+    skip: skip,
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
+}
+
+String _pdf(String text) {
+  final stream = 'BT /F1 18 Tf 40 700 Td ($text) Tj ET';
+  final objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    '<< /Length ${stream.length} >>\nstream\n$stream\nendstream',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  final buffer = StringBuffer('%PDF-1.4\n');
+  final offsets = <int>[];
+  for (var i = 0; i < objects.length; i++) {
+    offsets.add(buffer.length);
+    buffer.write('${i + 1} 0 obj\n${objects[i]}\nendobj\n');
+  }
+  final xref = buffer.length;
+  buffer.write('xref\n0 ${objects.length + 1}\n0000000000 65535 f \n');
+  for (final o in offsets) {
+    buffer.write('${o.toString().padLeft(10, '0')} 00000 n \n');
+  }
+  buffer.write('trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF');
+  return buffer.toString();
+}

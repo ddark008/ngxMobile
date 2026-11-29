@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Self-hosted Paperless-ngx servers frequently run on a local network with
+  plain HTTP or with certificates from a private CA.
+  * Cleartext is permitted because the user chooses the server; the app shows
+    a prominent warning for http:// addresses.
+  * User-installed CAs are trusted so private PKIs work without disabling
+    certificate validation (which the app never does).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

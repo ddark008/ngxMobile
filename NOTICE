@@ -1,0 +1,11 @@
+ngxMobile
+Copyright 2026 The ngxMobile contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+ngxMobile is an independent project and is not affiliated with or endorsed by
+the Paperless-ngx project. "Paperless-ngx" is referenced solely to describe
+compatibility.
+
+Third-party packages used by ngxMobile are listed with their licenses in the
+app (Settings → About → Open-source licenses) and in docs/dependencies.md.

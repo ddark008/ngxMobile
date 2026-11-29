@@ -1,0 +1,16 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: What happened?, description: Include steps to reproduce}
+    validations: {required: true}
+  - type: input
+    attributes: {label: ngxMobile version}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Platform (Android/iOS + version)}
+  - type: input
+    attributes: {label: Paperless-ngx version}
+  - type: markdown
+    attributes: {value: "Never paste API tokens, passwords or document contents."}

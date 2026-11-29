@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-29
+
+### Added
+- Native Flutter client for Paperless-ngx (Android, iOS) with Material 3 Expressive design,
+  dynamic colour, light/dark mode, adaptive navigation (bar on phones, rail on tablets).
+- Dashboard (counts, inbox, recently added/opened, favourites, saved searches, sync status),
+  configurable sections.
+- Documents: infinite scrolling list, sorting, combinable filters, multi-selection with bulk edit,
+  detail view (metadata, OCR text, notes, history), editing, archiving, deleting, trash, share links.
+- PDF viewer with zoom, page jump, page overview, fullscreen, offline viewing.
+- Search: Paperless full-text index with highlights, title/content search, autocomplete,
+  history and saved searches.
+- Upload: files, gallery, camera, document scanner, Android share target, persistent queue with retry.
+- Offline-first: local database mirror, offline files, favourites kept offline, sync outbox with
+  three-way conflict detection and user-facing conflict resolution.
+- Local notifications for new documents, finished uploads and sync errors (WorkManager / BGTaskScheduler).
+- App lock (PIN with PBKDF2, biometrics), app-switcher cover, optional screenshot blocking.
+- Multiple server profiles, token or password login (password is never stored).
+- Update checker based on GitHub Releases with changelog display.
+- German and English localisation.
+- CI/CD: formatting, analysis, tests, live API tests, Android builds, CodeQL, Dependabot,
+  signed release workflow with SHA-256 checksums, iOS/TestFlight workflow.

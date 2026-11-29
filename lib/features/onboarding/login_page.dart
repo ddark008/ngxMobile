@@ -1,0 +1,399 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../core/errors/app_exception.dart';
+import '../../core/l10n.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/api/paperless_api.dart';
+import '../../domain/models/server.dart';
+import '../../shared/widgets/states.dart';
+
+enum _AuthMethod { token, password }
+
+/// Connects a Paperless-ngx server: first-run setup, adding another profile,
+/// and editing an existing profile (URL / credentials).
+class LoginPage extends ConsumerStatefulWidget {
+  const LoginPage({super.key, this.addingProfile = false, this.editing});
+
+  final bool addingProfile;
+  final ServerProfile? editing;
+
+  @override
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends ConsumerState<LoginPage> {
+  final _formKey = GlobalKey<FormState>();
+  late final _url = TextEditingController(text: widget.editing?.baseUrl ?? '');
+  late final _name = TextEditingController(text: widget.editing?.name ?? '');
+  final _token = TextEditingController();
+  late final _username = TextEditingController(text: widget.editing?.username ?? '');
+  final _password = TextEditingController();
+  _AuthMethod _method = _AuthMethod.password;
+  bool _obscure = true;
+  bool _busy = false;
+  ServerInfo? _tested;
+  Object? _error;
+
+  bool get _editing => widget.editing != null;
+
+  @override
+  void dispose() {
+    for (final c in [_url, _name, _token, _username, _password]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<(String, ServerInfo)> _authenticate() async {
+    final url = normalizeServerUrl(_url.text);
+    final token = _method == _AuthMethod.token
+        ? _token.text.trim()
+        : await PaperlessApi.obtainToken(url, username: _username.text.trim(), password: _password.text);
+    final info = await PaperlessApi.probe(url, token: token);
+    return (token, info);
+  }
+
+  Future<void> _test() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _tested = null;
+    });
+    try {
+      final (_, info) = await _authenticate();
+      if (mounted) setState(() => _tested = info);
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _connect() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final (token, info) = await _authenticate();
+      final url = normalizeServerUrl(_url.text);
+      final name = _name.text.trim().isEmpty ? Uri.parse(url).host : _name.text.trim();
+      final repo = ref.read(profileRepositoryProvider);
+      final session = ref.read(sessionProvider.notifier);
+      if (_editing) {
+        await repo.update(widget.editing!.id, name: name, baseUrl: url, token: token, info: info);
+        if (ref.read(sessionProvider)?.profileId == widget.editing!.id) await session.reload();
+      } else {
+        final profile = await repo.create(name: name, baseUrl: url, token: token, info: info);
+        await session.activate(profile);
+      }
+      if (!mounted) return;
+      _password.clear();
+      if (_editing || widget.addingProfile) {
+        context.pop();
+      }
+      // First run: the router redirects to the start page automatically.
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String? _validateUrl(String? value) {
+    final l = context.l10n;
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return l.fieldRequired;
+    final uri = Uri.tryParse(normalizeServerUrl(text));
+    if (uri == null || uri.host.isEmpty || !(uri.scheme == 'http' || uri.scheme == 'https')) return l.invalidUrl;
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final insecure = normalizeServerUrl(_url.text).startsWith('http://');
+    final showBack = widget.addingProfile || _editing;
+
+    return Scaffold(
+      appBar: showBack ? AppBar(title: Text(_editing ? l.editServer : l.addServer)) : null,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.xl, vertical: Insets.xl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!showBack) ...[
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            padding: const EdgeInsets.all(Insets.md),
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: Radii.all(Radii.lg),
+                            ),
+                            child: Icon(Icons.description_outlined, size: 32, color: scheme.onPrimaryContainer),
+                          ),
+                        ),
+                        const SizedBox(height: Insets.xl),
+                        Text(l.welcomeTitle, style: theme.textTheme.headlineMedium),
+                        const SizedBox(height: Insets.sm),
+                        Text(
+                          l.welcomeMessage,
+                          style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: Insets.xxl),
+                      ],
+                      TextFormField(
+                        controller: _url,
+                        keyboardType: TextInputType.url,
+                        autocorrect: false,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.url],
+                        decoration: InputDecoration(
+                          labelText: l.serverUrl,
+                          hintText: 'https://paperless.example.com',
+                          prefixIcon: const Icon(Icons.dns_outlined),
+                        ),
+                        validator: _validateUrl,
+                        onChanged: (_) => setState(() => _tested = null),
+                      ),
+                      if (insecure) ...[
+                        const SizedBox(height: Insets.sm),
+                        _Hint(icon: Icons.warning_amber_rounded, text: l.httpWarning, color: scheme.error),
+                      ],
+                      const SizedBox(height: Insets.lg),
+                      SegmentedButton<_AuthMethod>(
+                        segments: [
+                          ButtonSegment(
+                            value: _AuthMethod.password,
+                            label: Text(l.authPassword),
+                            icon: const Icon(Icons.person_outline),
+                          ),
+                          ButtonSegment(
+                            value: _AuthMethod.token,
+                            label: Text(l.authToken),
+                            icon: const Icon(Icons.key),
+                          ),
+                        ],
+                        selected: {_method},
+                        onSelectionChanged: (s) => setState(() {
+                          _method = s.first;
+                          _tested = null;
+                        }),
+                      ),
+                      const SizedBox(height: Insets.lg),
+                      if (_method == _AuthMethod.token) ...[
+                        TextFormField(
+                          controller: _token,
+                          obscureText: _obscure,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          decoration: InputDecoration(
+                            labelText: l.apiToken,
+                            prefixIcon: const Icon(Icons.key_outlined),
+                            suffixIcon: IconButton(
+                              tooltip: _obscure ? l.show : l.hide,
+                              icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
+                        ),
+                        const SizedBox(height: Insets.sm),
+                        _Hint(icon: Icons.info_outline, text: l.apiTokenHint),
+                      ] else ...[
+                        TextFormField(
+                          controller: _username,
+                          autocorrect: false,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.username],
+                          decoration: InputDecoration(
+                            labelText: l.username,
+                            prefixIcon: const Icon(Icons.person_outline),
+                          ),
+                          validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
+                        ),
+                        const SizedBox(height: Insets.lg),
+                        TextFormField(
+                          controller: _password,
+                          obscureText: _obscure,
+                          autofillHints: const [AutofillHints.password],
+                          onFieldSubmitted: (_) => _connect(),
+                          decoration: InputDecoration(
+                            labelText: l.password,
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              tooltip: _obscure ? l.show : l.hide,
+                              icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (v) => (v?.isEmpty ?? true) ? l.fieldRequired : null,
+                        ),
+                        const SizedBox(height: Insets.sm),
+                        _Hint(icon: Icons.shield_outlined, text: l.passwordNotStoredHint),
+                      ],
+                      const SizedBox(height: Insets.lg),
+                      TextFormField(
+                        controller: _name,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: l.profileNameOptional,
+                          prefixIcon: const Icon(Icons.label_outline),
+                        ),
+                      ),
+                      const SizedBox(height: Insets.lg),
+                      AnimatedSwitcher(
+                        duration: Motion.of(context, Motion.medium),
+                        child: _error != null
+                            ? _ResultBox(
+                                key: const ValueKey('error'),
+                                icon: Icons.error_outline,
+                                color: scheme.errorContainer,
+                                onColor: scheme.onErrorContainer,
+                                title: l.connectionFailed,
+                                message: _errorText(l, _error!),
+                              )
+                            : _tested != null
+                            ? _ResultBox(
+                                key: const ValueKey('ok'),
+                                icon: Icons.check_circle_outline,
+                                color: scheme.primaryContainer,
+                                onColor: scheme.onPrimaryContainer,
+                                title: l.connectionOk,
+                                message: l.connectionDetails(
+                                  _tested!.serverVersion ?? '?',
+                                  _tested!.negotiatedApiVersion,
+                                  _tested!.username ?? '?',
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      const SizedBox(height: Insets.lg),
+                      FilledButton(
+                        onPressed: _busy ? null : _connect,
+                        child: _busy
+                            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+                            : Text(_editing ? l.save : l.connect),
+                      ),
+                      const SizedBox(height: Insets.sm),
+                      OutlinedButton.icon(
+                        onPressed: _busy ? null : _test,
+                        icon: const Icon(Icons.network_check),
+                        label: Text(l.testConnection),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _errorText(AppLocalizations l, Object error) {
+    final e = AppException.from(error);
+    if (e.kind == AppErrorKind.unauthorized) {
+      return _method == _AuthMethod.password ? l.errorWrongCredentials : l.errorUnauthorized;
+    }
+    if (e.kind == AppErrorKind.notFound) return l.errorNotPaperless;
+    return errorMessage(l, e);
+  }
+}
+
+class _Hint extends StatelessWidget {
+  const _Hint({required this.icon, required this.text, this.color});
+
+  final IconData icon;
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, size: 16, color: c),
+        ),
+        const SizedBox(width: Insets.sm),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c)),
+        ),
+      ],
+    );
+  }
+}
+
+class _ResultBox extends StatelessWidget {
+  const _ResultBox({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.onColor,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color onColor;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(Insets.lg),
+        decoration: BoxDecoration(color: color, borderRadius: Radii.all(Radii.md)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: onColor),
+            const SizedBox(width: Insets.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall?.copyWith(color: onColor)),
+                  const SizedBox(height: 2),
+                  SelectableText(message, style: theme.textTheme.bodySmall?.copyWith(color: onColor)),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: context.l10n.copy,
+              icon: Icon(Icons.copy, size: 18, color: onColor),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: message));
+                showSnack(context, context.l10n.copied);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,927 @@
+{
+  "@@locale": "en",
+  "aboutApp": "About ngxMobile",
+  "aboutSync": "How synchronization works",
+  "accentColor": "Accent color",
+  "account": "Account",
+  "active": "Active",
+  "addFavorite": "Add to favorites",
+  "addNote": "Add a note",
+  "addServer": "Add server",
+  "added": "Added",
+  "allow": "Allow",
+  "alreadyArchived": "Not in the inbox.",
+  "apiToken": "API token",
+  "apiTokenHint": "Find your token in Paperless-ngx under “My Profile” → “API Auth Token”.",
+  "app": "App",
+  "appLock": "App lock",
+  "appLockEnabled": "App lock enabled",
+  "appLockOff": "App lock is off",
+  "appLockOn": "App lock is on",
+  "appLockSubtitle": "Require a PIN to open the app",
+  "appLocked": "ngxMobile is locked",
+  "appTagline": "Native mobile client for Paperless-ngx",
+  "appTitle": "ngxMobile",
+  "appearance": "Appearance",
+  "appearanceSubtitle": "Theme, colours, list layout",
+  "apply": "Apply",
+  "archive": "Archive (remove inbox tags)",
+  "archived": "{count, plural, =1{Document archived} other{{count} documents archived}}",
+  "@archived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivedFile": "Archived version",
+  "asn": "Archive serial number",
+  "authPassword": "Password",
+  "authToken": "API token",
+  "autoOfflineFavorites": "Keep favorites offline",
+  "autoOfflineFavoritesSubtitle": "Downloads the files of favorite documents automatically",
+  "autoSync": "Automatic synchronization",
+  "autoSyncEvery": "Automatic sync every {minutes} min",
+  "@autoSyncEvery": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "autoSyncOff": "Automatic sync is off",
+  "autoSyncSubtitle": "While the app is open and periodically in the background",
+  "autoUpdateCheck": "Check for updates automatically",
+  "autoUpdateCheckSubtitle": "At most once a day; only contacts api.github.com",
+  "automatic": "Automatic",
+  "backgroundLimitations": "Background sync uses Android WorkManager and iOS Background App Refresh. The operating system decides when it runs (at most every 15 minutes, often less in battery saver or Doze mode; on iOS typically a few times per day). It is therefore not real-time.",
+  "biometricNotEnrolled": "No fingerprint or face registered on this device",
+  "biometricUnlock": "Unlock with biometrics",
+  "biometricUnlockSubtitle": "Fingerprint or Face ID; the PIN remains as fallback",
+  "biometricUnsupported": "Not supported on this device",
+  "blockScreenshots": "Block screenshots",
+  "blockScreenshotsSubtitle": "Prevents screenshots and screen recording of the app",
+  "cacheCleared": "Cache cleared",
+  "cacheLimit": "Cache limit",
+  "cached": "Cache",
+  "camera": "Camera",
+  "cancel": "Cancel",
+  "changeDelete": "Delete",
+  "changeLayout": "Change layout",
+  "changePin": "Change PIN",
+  "channelNewDocuments": "New documents",
+  "channelSync": "Synchronization",
+  "channelUpdates": "App updates",
+  "channelUploads": "Uploads",
+  "checkForUpdates": "Check for updates",
+  "checkInterval": "Check interval",
+  "checkingForUpdates": "Checking for updates…",
+  "checksum": "Checksum (MD5)",
+  "chooseFiles": "Files",
+  "clear": "Clear",
+  "clearCache": "Clear cache",
+  "clearCacheMessage": "Removes cached files and thumbnails. Documents marked for offline use are kept.",
+  "clearDateFilter": "Remove date filter",
+  "clearFinished": "Clear finished",
+  "clearHistory": "Clear",
+  "clearLog": "Clear log",
+  "clearSelection": "Clear selection",
+  "color": "Color",
+  "confirmBiometric": "Confirm to enable biometric unlock",
+  "conflictResolved": "Conflict resolved",
+  "conflicts": "Conflicts",
+  "conflictsExplanation": "These documents were changed on the server after you edited them offline. Nothing was overwritten – choose which version to keep.",
+  "conflictsNeedAttention": "{count, plural, =1{1 conflict needs your decision} other{{count} conflicts need your decision}}",
+  "@conflictsNeedAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connect": "Connect",
+  "connectionDetails": "Paperless-ngx {version} · API v{api} · signed in as {user}",
+  "@connectionDetails": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "api": {
+        "type": "int"
+      },
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionFailed": "Connection failed",
+  "connectionOk": "Connection successful",
+  "copied": "Copied to clipboard",
+  "copy": "Copy",
+  "copyContent": "Copy content",
+  "copyReport": "Copy report",
+  "correspondent": "Correspondent",
+  "correspondents": "Correspondents",
+  "createLabel": "Create “{name}”",
+  "@createLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createLabelTitle": "New {kind}",
+  "@createLabelTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "createNew": "Create new",
+  "createShareLink": "Create share link",
+  "created": "Created",
+  "customRange": "Custom range…",
+  "dashboard": "Home screen",
+  "dashboardSectionsHint": "Choose and reorder the sections of the home screen.",
+  "dataAndSync": "Data & sync",
+  "days": "{count, plural, =1{1 day} other{{count} days}}",
+  "@days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "defaultInboxOnly": "Show only inbox by default",
+  "defaultInboxOnlySubtitle": "The documents tab opens with the inbox filter",
+  "defaultSort": "Default sorting",
+  "delete": "Delete",
+  "deleteAnyway": "Delete anyway",
+  "deleteConflictMessage": "This document was modified on the server ({time}) after you deleted it offline.",
+  "@deleteConflictMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDocumentsMessage": "{count, plural, =1{The document is moved to the trash on the server.} other{The documents are moved to the trash on the server.}}",
+  "@deleteDocumentsMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteDocumentsTitle": "{count, plural, =1{Delete document?} other{Delete {count} documents?}}",
+  "@deleteDocumentsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteLabelMessage": "It is removed from all documents. Documents themselves are not deleted.",
+  "deleteLabelTitle": "Delete “{name}”?",
+  "@deleteLabelTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteNote": "Delete note?",
+  "deleteNoteMessage": "This cannot be undone.",
+  "deletePermanently": "Delete permanently",
+  "deletePermanentlyMessage": "{count, plural, =1{The document is deleted permanently. This cannot be undone.} other{{count} documents are deleted permanently. This cannot be undone.}}",
+  "@deletePermanentlyMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleted": "{count, plural, =1{Document deleted} other{{count} documents deleted}}",
+  "@deleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletedOffline": "{count, plural, =1{Will be deleted when online} other{{count} documents will be deleted when online}}",
+  "@deletedOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletedPermanently": "{count, plural, =1{Deleted permanently} other{{count} documents deleted permanently}}",
+  "@deletedPermanently": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnostics": "Diagnostics",
+  "diagnosticsExplanation": "Technical information for troubleshooting. The log only exists in memory, is redacted (no tokens or passwords) and is never sent automatically.",
+  "disable": "Disable",
+  "disableAppLock": "Disable app lock?",
+  "disableAppLockMessage": "Anyone with access to this device can then open your documents.",
+  "discard": "Discard",
+  "discardChange": "Discard this change?",
+  "discardChangeMessage": "The server version is restored on this device.",
+  "discardChanges": "Discard changes?",
+  "discardChangesMessage": "Your edits will be lost.",
+  "documentCount": "{count, plural, =0{No documents} =1{1 document} other{{count} documents}}",
+  "@documentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentId": "Document ID",
+  "documentList": "Document list",
+  "documentNotFound": "Document not found",
+  "documentNotFoundMessage": "It may have been deleted or you lack permission to view it.",
+  "documentType": "Document type",
+  "documentTypes": "Document types",
+  "documents": "Documents",
+  "downloadApk": "Download APK",
+  "downloadProgress": "Downloading… {percent} %",
+  "@downloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloading": "Downloading",
+  "dynamicColor": "Dynamic color",
+  "dynamicColorSubtitle": "Use colors from your wallpaper",
+  "dynamicColorUnsupported": "Requires Android 12 or newer",
+  "edit": "Edit",
+  "editDocument": "Edit document",
+  "editLabelTitle": "Edit",
+  "editOfflineHint": "You are offline. Changes are saved locally and synced automatically; conflicts with newer server data are detected.",
+  "editServer": "Edit server",
+  "editTags": "Edit tags",
+  "emptyTrash": "Empty trash",
+  "enterPin": "Enter your PIN",
+  "errorCancelled": "Cancelled.",
+  "errorCertificate": "The server certificate is not trusted. Use a valid certificate or install your CA on the device.",
+  "errorForbidden": "You do not have permission for this action.",
+  "errorLocal": "A local storage error occurred.",
+  "errorNetwork": "The server could not be reached. Check your connection.",
+  "errorNotFound": "Not found on the server.",
+  "errorNotPaperless": "No Paperless-ngx API found at this address.",
+  "errorServer": "Server error (HTTP {code}).",
+  "@errorServer": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTimeout": "The server took too long to respond.",
+  "errorUnauthorized": "The API token is invalid or has expired.",
+  "errorUnknown": "An unexpected error occurred.",
+  "errorUnsupportedServer": "Unsupported server: {details}",
+  "@errorUnsupportedServer": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnsupportedServerGeneric": "This server version is not supported.",
+  "errorValidation": "The server rejected the input: {details}",
+  "@errorValidation": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "errorValidationGeneric": "The server rejected the input.",
+  "errorWrongCredentials": "Wrong username or password.",
+  "exitFullscreen": "Exit full screen",
+  "failedChanges": "Failed",
+  "favoriteAdded": "Added to favorites",
+  "favoriteRemoved": "Removed from favorites",
+  "fieldRequired": "This field is required",
+  "fileNotOffline": "The file is not available offline.",
+  "filterDate": "Date",
+  "fullSync": "Full resync",
+  "fullscreen": "Full screen",
+  "gallery": "Gallery",
+  "general": "General",
+  "generalSubtitle": "Language, start page, sorting, dashboard",
+  "go": "Go",
+  "goToPage": "Go to page",
+  "hide": "Hide",
+  "hideInAppSwitcher": "Hide content in app switcher",
+  "hideInAppSwitcherSubtitle": "Shows a cover instead of your documents in recent apps",
+  "historyCreated": "Created",
+  "historyDeleted": "Deleted",
+  "historyUnavailable": "History unavailable",
+  "historyUnavailableMessage": "The audit log is disabled on the server or you lack permission to view it.",
+  "historyUpdated": "Changed",
+  "hours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpWarning": "Unencrypted connection: token and documents are transmitted in plain text. Only use HTTP in trusted local networks or via VPN.",
+  "httpWarningShort": "Unencrypted connection (HTTP)",
+  "inbox": "Inbox",
+  "inboxEmpty": "Your inbox is empty.",
+  "inboxTag": "Inbox tag",
+  "inboxTagHint": "New documents receive this tag automatically.",
+  "includePrereleases": "Include pre-releases",
+  "info": "Information",
+  "invalidUrl": "Enter a valid http(s) address",
+  "iosUpdateHint": "On iOS, updates are installed via the App Store or TestFlight.",
+  "justNow": "just now",
+  "keepMine": "Keep my version",
+  "keepServer": "Keep server version",
+  "labelDeleted": "Deleted",
+  "language": "Language",
+  "last30Days": "Last 30 days",
+  "last3Months": "Last 3 months",
+  "lastErrorDetail": "Error: {error}",
+  "@lastErrorDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSynced": "Last synced: {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lastYear": "Last 12 months",
+  "layoutComfortable": "Comfortable (with thumbnails)",
+  "layoutCompact": "Compact",
+  "layoutGrid": "Grid",
+  "legalese": "© 2026 ngxMobile contributors · Apache License 2.0\nPaperless-ngx is an independent project; ngxMobile is not affiliated with it.",
+  "licenses": "Open-source licenses",
+  "listLayout": "Layout",
+  "loading": "Loading…",
+  "loadingDocument": "Loading document…",
+  "lockImmediately": "Immediately when leaving the app",
+  "lockTimeout": "Lock after",
+  "logEntries": "Log ({count} entries)",
+  "@logEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loggedInAs": "Signed in as {name}",
+  "@loggedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "makeAvailableOffline": "Make available offline",
+  "makingOffline": "Downloading for offline use",
+  "manageServers": "Manage servers",
+  "manageStorage": "Manage storage",
+  "mergeChanges": "Apply only non-conflicting changes",
+  "metadataOptional": "Metadata (optional)",
+  "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modified": "Modified",
+  "moreActions": "More actions",
+  "motion": "Motion",
+  "name": "Name",
+  "navDocuments": "Documents",
+  "navFavorites": "Favorites",
+  "navHome": "Home",
+  "navMore": "More",
+  "navSearch": "Search",
+  "never": "Never",
+  "newDocumentNotificationsOff": "New document notifications off",
+  "newDocumentNotificationsOn": "New document notifications on",
+  "newPin": "New PIN (4–8 digits)",
+  "noContent": "No text content",
+  "noContentMessage": "Paperless-ngx did not recognise any text in this document.",
+  "noDocuments": "No documents",
+  "noDocumentsForFilter": "No documents match the current filters.",
+  "noDocumentsMessage": "Upload or scan your first document.",
+  "noFavorites": "No favorites yet",
+  "noFavoritesMessage": "Tap the star on a document to add it. Favorites are stored on this device and can be kept offline automatically.",
+  "noFavoritesShort": "Star documents to find them here.",
+  "noFilesSelected": "Scan a document or choose files, photos or images.",
+  "noHistory": "No history entries",
+  "noInboxTags": "No inbox tag is configured on the server.",
+  "noLabelsFound": "Nothing found",
+  "noNotes": "No notes",
+  "noNotesMessage": "Notes are stored on the server and visible to everyone with access.",
+  "noOfflineDocuments": "No files stored yet.",
+  "noPendingChanges": "No pending changes – everything is on the server.",
+  "noRecentDocuments": "Documents you open appear here.",
+  "noResults": "No results",
+  "noResultsMessage": "Try other terms, another search mode or fewer filters.",
+  "noServer": "No server",
+  "noTags": "No tags",
+  "nonConflictingFields": "Also changed without conflict: {fields}",
+  "@nonConflictingFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "noneSelected": "None",
+  "notAssigned": "Not assigned",
+  "notesOffline": "Notes can only be added online",
+  "notificationLimitations": "ngxMobile has no push service and sends no data to third parties. New documents are detected by periodic background checks scheduled by the operating system, so notifications can be delayed – sometimes by hours on iOS or with aggressive battery optimisation. Exclude ngxMobile from battery optimisation for more reliable checks.",
+  "notificationNewDocument": "New document",
+  "notificationNewDocumentGeneric": "A new document is available in Paperless-ngx",
+  "notificationNewDocuments": "{count} new documents",
+  "@notificationNewDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPermissionDenied": "Notification permission was denied. You can allow it in the system settings.",
+  "notificationPreview": "Show document titles",
+  "notificationPreviewSample": "Sample document",
+  "notificationPreviewSubtitle": "Off: notifications only say that a new document arrived",
+  "notificationSound": "Sound",
+  "notificationSyncFailed": "Synchronization failed",
+  "notificationSyncFailedBody": "Some changes could not be synchronized ({reason}). Open ngxMobile for details.",
+  "@notificationSyncFailedBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationUpdateAvailable": "ngxMobile {version} is available",
+  "@notificationUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationUploadDone": "Upload complete",
+  "notificationUploadFailed": "Upload failed",
+  "notifications": "Notifications",
+  "notificationsBlocked": "Notifications are blocked",
+  "notificationsBlockedSubtitle": "Allow notifications so ngxMobile can inform you.",
+  "notifyNewDocuments": "New documents",
+  "notifyNewDocumentsSubtitle": "Checks the server periodically and notifies you about documents added since",
+  "notifySyncErrors": "Synchronization errors",
+  "notifyUploads": "Upload finished or failed",
+  "offlineAdded": "{count, plural, =1{Available offline} other{{count} documents available offline}}",
+  "@offlineAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineBanner": "Offline – showing locally stored data. Changes are synced later.",
+  "offlineContent": "Include OCR text",
+  "offlineContentSubtitle": "Enables offline content search; needs more storage",
+  "offlineData": "Offline data",
+  "offlineDocuments": "Files on this device",
+  "offlineMirror": "Keep all document metadata offline",
+  "offlineMirrorSubtitle": "Browse, filter and search your whole archive without a connection",
+  "offlineRemoved": "{count, plural, =1{Offline copy is now regular cache} other{{count} offline copies are now regular cache}}",
+  "@offlineRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineSettings": "Offline settings",
+  "offlineStorage": "Offline storage",
+  "ok": "OK",
+  "onDocuments": "On {count} of {total}",
+  "@onDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "open": "Open",
+  "openDocument": "Open document",
+  "openInBrowser": "Open in browser",
+  "openWithOtherApp": "Open with another app",
+  "organize": "Organize",
+  "originalFile": "Original file",
+  "owner": "Owner",
+  "pageOf": "Page {page} of {count}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageOverview": "Page overview",
+  "pageRange": "1 – {count}",
+  "@pageRange": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pages": "Pages",
+  "paperlessDisclaimer": "ngxMobile is an independent open-source project and not affiliated with the Paperless-ngx project. “Paperless-ngx” is used only to describe compatibility.",
+  "password": "Password",
+  "passwordNotStoredHint": "Your password is only used once to obtain an API token and is never stored.",
+  "pathTemplate": "Path template",
+  "pendingChanges": "Pending changes",
+  "pendingConflict": "Conflict: this document was also changed on the server. Tap to resolve.",
+  "pendingFailed": "A change could not be saved. Tap for details.",
+  "pendingSync": "Local changes are waiting to be synced.",
+  "pinChanged": "PIN changed",
+  "pinCooldown": "Too many attempts. Try again in {seconds} s.",
+  "@pinCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pinDigitsEntered": "{count} digits entered",
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pinLength": "The PIN must have 4 to 8 digits.",
+  "pinMismatch": "The PINs do not match.",
+  "pinTooSimple": "This PIN is too easy to guess.",
+  "pinWrong": "Wrong PIN",
+  "pinnedOffline": "Offline",
+  "prerelease": "Pre-release",
+  "previewUnavailable": "No preview available",
+  "previewUnavailableMessage": "This file type cannot be displayed in the app.",
+  "privacy": "Privacy",
+  "privacyText": "ngxMobile communicates only with the Paperless-ngx servers you configure and – if the update check is enabled – with api.github.com to look up new versions.\n\nNo analytics, no telemetry, no advertising, no crash reporting to third parties. Document contents never leave your device except to your own server, or when you explicitly share them.\n\nData stored on the device: server profiles (the API token in the Android Keystore / iOS Keychain), document metadata and optionally OCR text, downloaded files, thumbnails, favorites, search history and pending changes. Removing a server profile deletes all of its local data; uninstalling the app removes everything.\n\nThe document scanner uses the system scanner (Google ML Kit on Android, VisionKit on iOS), which processes images on the device.",
+  "profileNameOptional": "Profile name (optional)",
+  "recentSearches": "Recent searches",
+  "recentlyAdded": "Recently added",
+  "recentlyOpened": "Recently opened",
+  "reduceMotion": "Reduce animations",
+  "reduceMotionSubtitle": "Disables page transitions and decorative animations",
+  "releasedOn": "Released on {date}",
+  "@releasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Remove",
+  "removeFavorite": "Remove from favorites",
+  "removeOffline": "Remove offline copy",
+  "removeServerMessage": "The token and all data stored on this device for this server (offline files, favorites, pending changes) are deleted. Nothing is deleted on the server.",
+  "removeServerTitle": "Remove “{name}”?",
+  "@removeServerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatPin": "Repeat PIN",
+  "reportBug": "Report a bug",
+  "reportBugSubtitle": "Opens GitHub Issues with technical details (no server address or user name)",
+  "reportVulnerability": "Report a security vulnerability",
+  "reportVulnerabilitySubtitle": "Please report privately – see the security policy",
+  "resetFilters": "Reset",
+  "resolve": "Resolve",
+  "resolveConflict": "Resolve conflict",
+  "restore": "Restore",
+  "restored": "{count, plural, =1{Document restored} other{{count} documents restored}}",
+  "@restored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "Retry",
+  "save": "Save",
+  "saveOriginal": "Save original file",
+  "saveSearch": "Save search",
+  "saveToDevice": "Save to device",
+  "saved": "Saved",
+  "savedOffline": "Saved locally – will be synced",
+  "savedSearches": "Saved searches",
+  "savedToDevice": "File saved",
+  "scan": "Scan",
+  "scannerUnavailable": "The document scanner is not available on this device. Use the camera instead.",
+  "searchDocuments": "Search documents",
+  "searchFullTextHint": "Full-text search",
+  "searchLabels": "Search {kind}",
+  "@searchLabels": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMode": "Search mode",
+  "searchModeFullText": "Full text (ranked)",
+  "searchModeTitle": "Title only",
+  "searchModeTitleContent": "Title & content",
+  "searchSaved": "Search saved",
+  "searchTips": "Search tips",
+  "searchTipsBody": "Full-text search supports Paperless query syntax, e.g. “invoice correspondent:utility”, “tag:tax created:[2025 to 2026]”, quoted phrases and wildcards like “insur*”. Offline, title and stored content are searched instead.",
+  "seconds": "{count} seconds",
+  "@seconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionOverview": "Overview & sync status",
+  "sectionQuickActions": "Quick actions",
+  "security": "Security",
+  "securityExplanation": "API tokens are stored in the Android Keystore / iOS Keychain. The PIN is only stored as a salted PBKDF2 hash. Documents and the database are kept in the app’s private storage, protected by the operating system’s file encryption.",
+  "securityUpdateHint": "This update fixes security issues. Please install it soon.",
+  "selectAll": "Select all",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectedFiles": "Selected files",
+  "sendTestNotification": "Send test notification",
+  "serverInfoDetails": "Paperless-ngx {version}\nServer API version: {serverApi}\nUsed API version: {usedApi}\nUser: {user}",
+  "@serverInfoDetails": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "serverApi": {
+        "type": "int"
+      },
+      "usedApi": {
+        "type": "int"
+      },
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "serverRemoved": "Server removed",
+  "serverUrl": "Server address",
+  "serverVersion": "Server",
+  "servers": "Servers",
+  "setCorrespondent": "Set correspondent",
+  "setDocumentType": "Set document type",
+  "setPin": "Set PIN",
+  "setStoragePath": "Set storage path",
+  "settings": "Settings",
+  "share": "Share",
+  "shareLinkCopied": "Share link copied to clipboard",
+  "shareLinkExpiry": "Link expires after",
+  "show": "Show",
+  "showAll": "Show all",
+  "showingOfflineCopy": "Server not reachable – showing the offline copy.",
+  "somethingWentWrong": "Something went wrong",
+  "sort": "Sort",
+  "sortAdded": "Date added",
+  "sortAscending": "Ascending",
+  "sortCreated": "Date created",
+  "sortDescending": "Descending",
+  "sortModified": "Last modified",
+  "sortRelevance": "Relevance",
+  "sortTitle": "Title",
+  "sourceCode": "Source code",
+  "startPage": "Start page",
+  "storageCache": "Document cache",
+  "storageDatabase": "Database",
+  "storageDatabaseCount": "Database ({count} documents)",
+  "@storageDatabaseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storageOffline": "Offline documents ({count})",
+  "@storageOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storagePath": "Storage path",
+  "storagePaths": "Storage paths",
+  "storageThumbnails": "Thumbnails",
+  "storageUsedTotal": "used on this device",
+  "support": "Support",
+  "switchServer": "Switch server",
+  "switchTo": "Switch to",
+  "switchedTo": "Switched to {name}",
+  "@switchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAndOffline": "Sync & offline",
+  "syncExplanation": "Edits are stored locally first and sent to the server as soon as it is reachable. Before sending, the app compares each field with the current server version: fields changed only by you are applied, tag changes are merged, and if the same field was changed differently on the server you decide which value wins. Newer server data is never overwritten silently.",
+  "syncFailedShort": "Last synchronization failed",
+  "syncInterval": "Sync interval",
+  "syncNow": "Sync now",
+  "syncSettings": "Sync settings",
+  "syncStepFiles": "Updating offline files…",
+  "syncStepLabels": "Updating tags and correspondents…",
+  "syncStepMirror": "Updating offline data…",
+  "syncStepPush": "Sending changes…",
+  "synchronization": "Synchronization",
+  "syncing": "Synchronizing…",
+  "systemLanguage": "System language",
+  "tabContent": "Content",
+  "tabDetails": "Details",
+  "tabHistory": "History",
+  "tabNotes": "Notes",
+  "tag": "Tag",
+  "tags": "Tags",
+  "testConnection": "Test connection",
+  "theme": "Theme",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "System",
+  "title": "Title",
+  "titleFromFile": "Taken from the file name",
+  "trash": "Trash",
+  "trashEmpty": "Trash is empty",
+  "trashEmptyMessage": "Deleted documents are kept on the server for a while before they are removed permanently.",
+  "trashUnsupported": "This server has no trash (Paperless-ngx 2.10 or newer required).",
+  "undo": "Undo",
+  "unlock": "Unlock",
+  "unlockReason": "Unlock ngxMobile",
+  "untitled": "Untitled",
+  "upToDate": "Up to date",
+  "upToDateVersion": "ngxMobile {version} is up to date",
+  "@upToDateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableVersion": "Version {version} is available",
+  "@updateAvailableVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBadge": "Update",
+  "updateCheckFailed": "Update check failed: {error}",
+  "@updateCheckFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNotChecked": "Updates are checked via GitHub Releases.",
+  "updatedDocuments": "{count, plural, =1{Document updated} other{{count} documents updated}}",
+  "@updatedDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "upload": "Upload",
+  "uploadDone": "Done",
+  "uploadFailed": "Failed",
+  "uploadFiles": "{count, plural, =1{Upload 1 file} other{Upload {count} files}}",
+  "@uploadFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadOcrHint": "Paperless-ngx performs OCR and applies its matching rules on the server. Empty fields are filled automatically.",
+  "uploadProcessing": "Processing on server (OCR)…",
+  "uploadQueue": "Upload queue",
+  "uploadQueueEmpty": "No uploads",
+  "uploadQueueEmptyMessage": "Uploaded documents and their processing status appear here.",
+  "uploadQueued": "{count, plural, =1{Upload started} other{{count} uploads started}}",
+  "@uploadQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadQueuedOffline": "{count, plural, =1{Queued – uploads when online} other{{count} files queued – uploaded when online}}",
+  "@uploadQueuedOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadQueuedState": "Waiting",
+  "uploadUploading": "Uploading {percent} %",
+  "@uploadUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadWaitingRetry": "Waiting for connection",
+  "uploadsShort": "Uploads",
+  "useBiometrics": "Use biometrics",
+  "username": "Username",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "viewRelease": "View release",
+  "welcomeMessage": "Sign in to your own Paperless-ngx server. Your documents stay on your server and this device.",
+  "welcomeTitle": "Connect to Paperless-ngx",
+  "wifiOnly": "Wi-Fi only",
+  "wifiOnlySubtitle": "Automatic sync does not use mobile data. Manual sync is always possible.",
+  "yesterday": "yesterday",
+  "yourChange": "Your change"
+}

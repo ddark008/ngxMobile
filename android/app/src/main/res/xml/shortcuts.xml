@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/shortcut_scan">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.ngxmobile"
+            android:targetClass="io.github.ngxmobile.MainActivity"
+            android:data="ngxmobile://app/upload?scan=1" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="upload"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_upload"
+        android:shortcutShortLabel="@string/shortcut_upload">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.ngxmobile"
+            android:targetClass="io.github.ngxmobile.MainActivity"
+            android:data="ngxmobile://app/upload" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.ngxmobile"
+            android:targetClass="io.github.ngxmobile.MainActivity"
+            android:data="ngxmobile://app/search" />
+    </shortcut>
+</shortcuts>

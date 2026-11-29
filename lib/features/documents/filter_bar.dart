@@ -1,0 +1,220 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../core/l10n.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/utils/formatters.dart';
+import '../../domain/models/document_filter.dart';
+import '../../domain/models/label.dart';
+import '../../shared/widgets/label_picker.dart';
+
+/// Horizontal row of filter chips. Each chip opens a picker; active chips
+/// show the selection so the current filter is always visible.
+class FilterBar extends ConsumerWidget {
+  const FilterBar({super.key, required this.filter, required this.onChanged, this.showInbox = true});
+
+  final DocumentFilter filter;
+  final ValueChanged<DocumentFilter> onChanged;
+  final bool showInbox;
+
+  String _summary(LabelStore store, LabelKind kind, Set<int> ids, String fallback) {
+    if (ids.isEmpty) return fallback;
+    if (ids.length == 1) return store.find(kind, ids.first)?.name ?? fallback;
+    return '$fallback · ${ids.length}';
+  }
+
+  Future<void> _pick(BuildContext context, LabelKind kind) async {
+    final current = switch (kind) {
+      LabelKind.tag => filter.tagIds,
+      LabelKind.correspondent => filter.correspondentIds,
+      LabelKind.documentType => filter.documentTypeIds,
+      LabelKind.storagePath => filter.storagePathIds,
+    };
+    final result = await pickLabels(context, kind: kind, selected: current, allowCreate: false);
+    if (result == null) return;
+    onChanged(switch (kind) {
+      LabelKind.tag => filter.copyWith(tagIds: result),
+      LabelKind.correspondent => filter.copyWith(correspondentIds: result),
+      LabelKind.documentType => filter.copyWith(documentTypeIds: result),
+      LabelKind.storagePath => filter.copyWith(storagePathIds: result),
+    });
+  }
+
+  Future<void> _pickDate(BuildContext context) async {
+    final l = context.l10n;
+    final now = DateTime.now();
+    final choice = await showModalBottomSheet<Object>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (label, months) in [(l.last30Days, 1), (l.last3Months, 3), (l.lastYear, 12)])
+              ListTile(
+                leading: const Icon(Icons.history),
+                title: Text(label),
+                onTap: () => Navigator.pop(context, months),
+              ),
+            ListTile(
+              leading: const Icon(Icons.date_range),
+              title: Text(l.customRange),
+              onTap: () => Navigator.pop(context, 'custom'),
+            ),
+            if (filter.createdFrom != null || filter.createdTo != null)
+              ListTile(
+                leading: const Icon(Icons.clear),
+                title: Text(l.clearDateFilter),
+                onTap: () => Navigator.pop(context, 'clear'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted || choice == null) return;
+    if (choice == 'clear') {
+      onChanged(filter.copyWith(createdFrom: null, createdTo: null));
+    } else if (choice == 'custom') {
+      final range = await showDateRangePicker(
+        context: context,
+        firstDate: DateTime(1900),
+        lastDate: DateTime(now.year + 1, 12, 31),
+        initialDateRange: filter.createdFrom != null && filter.createdTo != null
+            ? DateTimeRange(start: filter.createdFrom!, end: filter.createdTo!)
+            : null,
+      );
+      if (range != null) onChanged(filter.copyWith(createdFrom: range.start, createdTo: range.end));
+    } else if (choice is int) {
+      onChanged(filter.copyWith(createdFrom: DateTime(now.year, now.month - choice, now.day), createdTo: null));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final store = ref.watch(labelStoreProvider);
+    final hasDate = filter.createdFrom != null || filter.createdTo != null;
+    final dateLabel = !hasDate
+        ? l.filterDate
+        : '${filter.createdFrom == null ? '…' : formatDateShort(context, filter.createdFrom)} – '
+              '${filter.createdTo == null ? '…' : formatDateShort(context, filter.createdTo)}';
+
+    Widget chip({required String label, required bool selected, required VoidCallback onTap, IconData? icon}) =>
+        Padding(
+          padding: const EdgeInsets.only(right: Insets.sm),
+          child: FilterChip(
+            label: Text(label),
+            selected: selected,
+            avatar: selected || icon == null ? null : Icon(icon, size: 18),
+            onSelected: (_) => onTap(),
+          ),
+        );
+
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Insets.page, vertical: Insets.xs),
+        children: [
+          if (filter.activeFilterCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(right: Insets.sm),
+              child: ActionChip(
+                avatar: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                label: Text(l.resetFilters),
+                onPressed: () => onChanged(filter.cleared().copyWith(text: filter.text)),
+              ),
+            ),
+          if (showInbox)
+            chip(
+              label: l.inbox,
+              icon: Icons.inbox_outlined,
+              selected: filter.inboxOnly,
+              onTap: () => onChanged(filter.copyWith(inboxOnly: !filter.inboxOnly)),
+            ),
+          chip(
+            label: _summary(store, LabelKind.tag, filter.tagIds, l.tags),
+            icon: Icons.sell_outlined,
+            selected: filter.tagIds.isNotEmpty,
+            onTap: () => _pick(context, LabelKind.tag),
+          ),
+          chip(
+            label: _summary(store, LabelKind.correspondent, filter.correspondentIds, l.correspondent),
+            icon: Icons.person_outline,
+            selected: filter.correspondentIds.isNotEmpty,
+            onTap: () => _pick(context, LabelKind.correspondent),
+          ),
+          chip(
+            label: _summary(store, LabelKind.documentType, filter.documentTypeIds, l.documentType),
+            icon: Icons.category_outlined,
+            selected: filter.documentTypeIds.isNotEmpty,
+            onTap: () => _pick(context, LabelKind.documentType),
+          ),
+          chip(
+            label: _summary(store, LabelKind.storagePath, filter.storagePathIds, l.storagePath),
+            icon: Icons.folder_outlined,
+            selected: filter.storagePathIds.isNotEmpty,
+            onTap: () => _pick(context, LabelKind.storagePath),
+          ),
+          chip(label: dateLabel, icon: Icons.event_outlined, selected: hasDate, onTap: () => _pickDate(context)),
+        ],
+      ),
+    );
+  }
+}
+
+String sortFieldLabel(AppLocalizations l, SortField field) => switch (field) {
+  SortField.created => l.sortCreated,
+  SortField.added => l.sortAdded,
+  SortField.modified => l.sortModified,
+  SortField.title => l.sortTitle,
+  SortField.correspondent => l.correspondent,
+  SortField.documentType => l.documentType,
+  SortField.archiveSerialNumber => l.asn,
+  SortField.score => l.sortRelevance,
+};
+
+/// Sort menu button with field selection and direction toggle.
+class SortMenuButton extends StatelessWidget {
+  const SortMenuButton({super.key, required this.filter, required this.onChanged, this.includeRelevance = false});
+
+  final DocumentFilter filter;
+  final ValueChanged<DocumentFilter> onChanged;
+  final bool includeRelevance;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fields = [
+      if (includeRelevance) SortField.score,
+      SortField.created,
+      SortField.added,
+      SortField.modified,
+      SortField.title,
+      SortField.correspondent,
+      SortField.documentType,
+      SortField.archiveSerialNumber,
+    ];
+    return MenuAnchor(
+      builder: (context, controller, _) => IconButton(
+        tooltip: l.sort,
+        icon: const Icon(Icons.sort),
+        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+      menuChildren: [
+        for (final f in fields)
+          MenuItemButton(
+            leadingIcon: Icon(filter.sortField == f ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+            onPressed: () => onChanged(filter.copyWith(sortField: f)),
+            child: Text(sortFieldLabel(l, f)),
+          ),
+        const Divider(),
+        MenuItemButton(
+          leadingIcon: Icon(filter.sortDescending ? Icons.arrow_downward : Icons.arrow_upward),
+          onPressed: () => onChanged(filter.copyWith(sortDescending: !filter.sortDescending)),
+          child: Text(filter.sortDescending ? l.sortDescending : l.sortAscending),
+        ),
+      ],
+    );
+  }
+}

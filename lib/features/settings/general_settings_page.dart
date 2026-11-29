@@ -1,0 +1,123 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../core/l10n.dart';
+import '../../domain/models/app_settings.dart';
+import '../../domain/models/document_filter.dart';
+import '../../shared/widgets/states.dart';
+import '../documents/filter_bar.dart';
+import 'settings_widgets.dart';
+
+String dashboardSectionLabel(AppLocalizations l, DashboardSection s) => switch (s) {
+  DashboardSection.overview => l.sectionOverview,
+  DashboardSection.quickActions => l.sectionQuickActions,
+  DashboardSection.inbox => l.inbox,
+  DashboardSection.recentlyAdded => l.recentlyAdded,
+  DashboardSection.recentlyOpened => l.recentlyOpened,
+  DashboardSection.favorites => l.navFavorites,
+  DashboardSection.savedSearches => l.savedSearches,
+};
+
+class GeneralSettingsPage extends ConsumerWidget {
+  const GeneralSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final s = ref.watch(settingsProvider);
+    return SettingsScaffold(
+      title: l.general,
+      children: [
+        ChoiceTile<String?>(
+          icon: Icons.language,
+          title: l.language,
+          value: s.localeCode,
+          options: [(null, l.systemLanguage), ('de', 'Deutsch'), ('en', 'English')],
+          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(localeCode: v)),
+        ),
+        ChoiceTile<StartPage>(
+          icon: Icons.home_outlined,
+          title: l.startPage,
+          value: s.startPage,
+          options: [
+            (StartPage.dashboard, l.navHome),
+            (StartPage.documents, l.navDocuments),
+            (StartPage.search, l.navSearch),
+            (StartPage.favorites, l.navFavorites),
+          ],
+          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(startPage: v)),
+        ),
+        SectionHeader(title: l.documentList),
+        ChoiceTile<SortField>(
+          icon: Icons.sort,
+          title: l.defaultSort,
+          value: s.defaultSort,
+          options: [for (final f in SortField.values.where((f) => f != SortField.score)) (f, sortFieldLabel(l, f))],
+          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultSort: v)),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.swap_vert),
+          title: Text(l.sortDescending),
+          value: s.defaultSortDescending,
+          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultSortDescending: v)),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.inbox_outlined),
+          title: Text(l.defaultInboxOnly),
+          subtitle: Text(l.defaultInboxOnlySubtitle),
+          value: s.defaultInboxOnly,
+          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultInboxOnly: v)),
+        ),
+        SectionHeader(title: l.dashboard),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l.dashboardSectionsHint, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        _DashboardSections(sections: s.dashboardSections),
+      ],
+    );
+  }
+}
+
+/// Reorderable list with visibility toggles for the dashboard sections.
+class _DashboardSections extends ConsumerWidget {
+  const _DashboardSections({required this.sections});
+
+  final List<DashboardSection> sections;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final hidden = DashboardSection.values.where((s) => !sections.contains(s)).toList();
+    final all = [...sections, ...hidden];
+    return ReorderableListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      onReorderItem: (oldIndex, newIndex) {
+        if (oldIndex >= sections.length) return;
+        final list = [...sections];
+        final item = list.removeAt(oldIndex);
+        list.insert(newIndex.clamp(0, list.length), item);
+        updateSettings(ref, (x) => x.copyWith(dashboardSections: list));
+      },
+      children: [
+        for (final (i, section) in all.indexed)
+          CheckboxListTile(
+            key: ValueKey(section),
+            value: sections.contains(section),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(dashboardSectionLabel(l, section)),
+            secondary: i < sections.length
+                ? ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle))
+                : null,
+            onChanged: (v) {
+              final list = v! ? [...sections, section] : sections.where((s) => s != section).toList();
+              updateSettings(ref, (x) => x.copyWith(dashboardSections: list));
+            },
+          ),
+      ],
+    );
+  }
+}

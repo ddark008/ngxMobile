@@ -1,0 +1,1722 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get aboutApp => 'About ngxMobile';
+
+  @override
+  String get aboutSync => 'How synchronization works';
+
+  @override
+  String get accentColor => 'Accent color';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get addFavorite => 'Add to favorites';
+
+  @override
+  String get addNote => 'Add a note';
+
+  @override
+  String get addServer => 'Add server';
+
+  @override
+  String get added => 'Added';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get alreadyArchived => 'Not in the inbox.';
+
+  @override
+  String get apiToken => 'API token';
+
+  @override
+  String get apiTokenHint => 'Find your token in Paperless-ngx under “My Profile” → “API Auth Token”.';
+
+  @override
+  String get app => 'App';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get appLockEnabled => 'App lock enabled';
+
+  @override
+  String get appLockOff => 'App lock is off';
+
+  @override
+  String get appLockOn => 'App lock is on';
+
+  @override
+  String get appLockSubtitle => 'Require a PIN to open the app';
+
+  @override
+  String get appLocked => 'ngxMobile is locked';
+
+  @override
+  String get appTagline => 'Native mobile client for Paperless-ngx';
+
+  @override
+  String get appTitle => 'ngxMobile';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get appearanceSubtitle => 'Theme, colours, list layout';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get archive => 'Archive (remove inbox tags)';
+
+  @override
+  String archived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents archived',
+      one: 'Document archived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get archivedFile => 'Archived version';
+
+  @override
+  String get asn => 'Archive serial number';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authToken => 'API token';
+
+  @override
+  String get autoOfflineFavorites => 'Keep favorites offline';
+
+  @override
+  String get autoOfflineFavoritesSubtitle => 'Downloads the files of favorite documents automatically';
+
+  @override
+  String get autoSync => 'Automatic synchronization';
+
+  @override
+  String autoSyncEvery(int minutes) {
+    return 'Automatic sync every $minutes min';
+  }
+
+  @override
+  String get autoSyncOff => 'Automatic sync is off';
+
+  @override
+  String get autoSyncSubtitle => 'While the app is open and periodically in the background';
+
+  @override
+  String get autoUpdateCheck => 'Check for updates automatically';
+
+  @override
+  String get autoUpdateCheckSubtitle => 'At most once a day; only contacts api.github.com';
+
+  @override
+  String get automatic => 'Automatic';
+
+  @override
+  String get backgroundLimitations =>
+      'Background sync uses Android WorkManager and iOS Background App Refresh. The operating system decides when it runs (at most every 15 minutes, often less in battery saver or Doze mode; on iOS typically a few times per day). It is therefore not real-time.';
+
+  @override
+  String get biometricNotEnrolled => 'No fingerprint or face registered on this device';
+
+  @override
+  String get biometricUnlock => 'Unlock with biometrics';
+
+  @override
+  String get biometricUnlockSubtitle => 'Fingerprint or Face ID; the PIN remains as fallback';
+
+  @override
+  String get biometricUnsupported => 'Not supported on this device';
+
+  @override
+  String get blockScreenshots => 'Block screenshots';
+
+  @override
+  String get blockScreenshotsSubtitle => 'Prevents screenshots and screen recording of the app';
+
+  @override
+  String get cacheCleared => 'Cache cleared';
+
+  @override
+  String get cacheLimit => 'Cache limit';
+
+  @override
+  String get cached => 'Cache';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get changeDelete => 'Delete';
+
+  @override
+  String get changeLayout => 'Change layout';
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get channelNewDocuments => 'New documents';
+
+  @override
+  String get channelSync => 'Synchronization';
+
+  @override
+  String get channelUpdates => 'App updates';
+
+  @override
+  String get channelUploads => 'Uploads';
+
+  @override
+  String get checkForUpdates => 'Check for updates';
+
+  @override
+  String get checkInterval => 'Check interval';
+
+  @override
+  String get checkingForUpdates => 'Checking for updates…';
+
+  @override
+  String get checksum => 'Checksum (MD5)';
+
+  @override
+  String get chooseFiles => 'Files';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get clearCache => 'Clear cache';
+
+  @override
+  String get clearCacheMessage => 'Removes cached files and thumbnails. Documents marked for offline use are kept.';
+
+  @override
+  String get clearDateFilter => 'Remove date filter';
+
+  @override
+  String get clearFinished => 'Clear finished';
+
+  @override
+  String get clearHistory => 'Clear';
+
+  @override
+  String get clearLog => 'Clear log';
+
+  @override
+  String get clearSelection => 'Clear selection';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get confirmBiometric => 'Confirm to enable biometric unlock';
+
+  @override
+  String get conflictResolved => 'Conflict resolved';
+
+  @override
+  String get conflicts => 'Conflicts';
+
+  @override
+  String get conflictsExplanation =>
+      'These documents were changed on the server after you edited them offline. Nothing was overwritten – choose which version to keep.';
+
+  @override
+  String conflictsNeedAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conflicts need your decision',
+      one: '1 conflict needs your decision',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String connectionDetails(String version, int api, String user) {
+    return 'Paperless-ngx $version · API v$api · signed in as $user';
+  }
+
+  @override
+  String get connectionFailed => 'Connection failed';
+
+  @override
+  String get connectionOk => 'Connection successful';
+
+  @override
+  String get copied => 'Copied to clipboard';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copyContent => 'Copy content';
+
+  @override
+  String get copyReport => 'Copy report';
+
+  @override
+  String get correspondent => 'Correspondent';
+
+  @override
+  String get correspondents => 'Correspondents';
+
+  @override
+  String createLabel(String name) {
+    return 'Create “$name”';
+  }
+
+  @override
+  String createLabelTitle(String kind) {
+    return 'New $kind';
+  }
+
+  @override
+  String get createNew => 'Create new';
+
+  @override
+  String get createShareLink => 'Create share link';
+
+  @override
+  String get created => 'Created';
+
+  @override
+  String get customRange => 'Custom range…';
+
+  @override
+  String get dashboard => 'Home screen';
+
+  @override
+  String get dashboardSectionsHint => 'Choose and reorder the sections of the home screen.';
+
+  @override
+  String get dataAndSync => 'Data & sync';
+
+  @override
+  String days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days ago', one: '1 day ago');
+    return '$_temp0';
+  }
+
+  @override
+  String get defaultInboxOnly => 'Show only inbox by default';
+
+  @override
+  String get defaultInboxOnlySubtitle => 'The documents tab opens with the inbox filter';
+
+  @override
+  String get defaultSort => 'Default sorting';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteAnyway => 'Delete anyway';
+
+  @override
+  String deleteConflictMessage(String time) {
+    return 'This document was modified on the server ($time) after you deleted it offline.';
+  }
+
+  @override
+  String deleteDocumentsMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The documents are moved to the trash on the server.',
+      one: 'The document is moved to the trash on the server.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteDocumentsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count documents?',
+      one: 'Delete document?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteLabelMessage => 'It is removed from all documents. Documents themselves are not deleted.';
+
+  @override
+  String deleteLabelTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get deleteNote => 'Delete note?';
+
+  @override
+  String get deleteNoteMessage => 'This cannot be undone.';
+
+  @override
+  String get deletePermanently => 'Delete permanently';
+
+  @override
+  String deletePermanentlyMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents are deleted permanently. This cannot be undone.',
+      one: 'The document is deleted permanently. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents deleted',
+      one: 'Document deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deletedOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents will be deleted when online',
+      one: 'Will be deleted when online',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deletedPermanently(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents deleted permanently',
+      one: 'Deleted permanently',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diagnostics => 'Diagnostics';
+
+  @override
+  String get diagnosticsExplanation =>
+      'Technical information for troubleshooting. The log only exists in memory, is redacted (no tokens or passwords) and is never sent automatically.';
+
+  @override
+  String get disable => 'Disable';
+
+  @override
+  String get disableAppLock => 'Disable app lock?';
+
+  @override
+  String get disableAppLockMessage => 'Anyone with access to this device can then open your documents.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get discardChange => 'Discard this change?';
+
+  @override
+  String get discardChangeMessage => 'The server version is restored on this device.';
+
+  @override
+  String get discardChanges => 'Discard changes?';
+
+  @override
+  String get discardChangesMessage => 'Your edits will be lost.';
+
+  @override
+  String documentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'No documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentId => 'Document ID';
+
+  @override
+  String get documentList => 'Document list';
+
+  @override
+  String get documentNotFound => 'Document not found';
+
+  @override
+  String get documentNotFoundMessage => 'It may have been deleted or you lack permission to view it.';
+
+  @override
+  String get documentType => 'Document type';
+
+  @override
+  String get documentTypes => 'Document types';
+
+  @override
+  String get documents => 'Documents';
+
+  @override
+  String get downloadApk => 'Download APK';
+
+  @override
+  String downloadProgress(int percent) {
+    return 'Downloading… $percent %';
+  }
+
+  @override
+  String get downloading => 'Downloading';
+
+  @override
+  String get dynamicColor => 'Dynamic color';
+
+  @override
+  String get dynamicColorSubtitle => 'Use colors from your wallpaper';
+
+  @override
+  String get dynamicColorUnsupported => 'Requires Android 12 or newer';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editDocument => 'Edit document';
+
+  @override
+  String get editLabelTitle => 'Edit';
+
+  @override
+  String get editOfflineHint =>
+      'You are offline. Changes are saved locally and synced automatically; conflicts with newer server data are detected.';
+
+  @override
+  String get editServer => 'Edit server';
+
+  @override
+  String get editTags => 'Edit tags';
+
+  @override
+  String get emptyTrash => 'Empty trash';
+
+  @override
+  String get enterPin => 'Enter your PIN';
+
+  @override
+  String get errorCancelled => 'Cancelled.';
+
+  @override
+  String get errorCertificate =>
+      'The server certificate is not trusted. Use a valid certificate or install your CA on the device.';
+
+  @override
+  String get errorForbidden => 'You do not have permission for this action.';
+
+  @override
+  String get errorLocal => 'A local storage error occurred.';
+
+  @override
+  String get errorNetwork => 'The server could not be reached. Check your connection.';
+
+  @override
+  String get errorNotFound => 'Not found on the server.';
+
+  @override
+  String get errorNotPaperless => 'No Paperless-ngx API found at this address.';
+
+  @override
+  String errorServer(String code) {
+    return 'Server error (HTTP $code).';
+  }
+
+  @override
+  String get errorTimeout => 'The server took too long to respond.';
+
+  @override
+  String get errorUnauthorized => 'The API token is invalid or has expired.';
+
+  @override
+  String get errorUnknown => 'An unexpected error occurred.';
+
+  @override
+  String errorUnsupportedServer(String details) {
+    return 'Unsupported server: $details';
+  }
+
+  @override
+  String get errorUnsupportedServerGeneric => 'This server version is not supported.';
+
+  @override
+  String errorValidation(String details) {
+    return 'The server rejected the input: $details';
+  }
+
+  @override
+  String get errorValidationGeneric => 'The server rejected the input.';
+
+  @override
+  String get errorWrongCredentials => 'Wrong username or password.';
+
+  @override
+  String get exitFullscreen => 'Exit full screen';
+
+  @override
+  String get failedChanges => 'Failed';
+
+  @override
+  String get favoriteAdded => 'Added to favorites';
+
+  @override
+  String get favoriteRemoved => 'Removed from favorites';
+
+  @override
+  String get fieldRequired => 'This field is required';
+
+  @override
+  String get fileNotOffline => 'The file is not available offline.';
+
+  @override
+  String get filterDate => 'Date';
+
+  @override
+  String get fullSync => 'Full resync';
+
+  @override
+  String get fullscreen => 'Full screen';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get generalSubtitle => 'Language, start page, sorting, dashboard';
+
+  @override
+  String get go => 'Go';
+
+  @override
+  String get goToPage => 'Go to page';
+
+  @override
+  String get hide => 'Hide';
+
+  @override
+  String get hideInAppSwitcher => 'Hide content in app switcher';
+
+  @override
+  String get hideInAppSwitcherSubtitle => 'Shows a cover instead of your documents in recent apps';
+
+  @override
+  String get historyCreated => 'Created';
+
+  @override
+  String get historyDeleted => 'Deleted';
+
+  @override
+  String get historyUnavailable => 'History unavailable';
+
+  @override
+  String get historyUnavailableMessage => 'The audit log is disabled on the server or you lack permission to view it.';
+
+  @override
+  String get historyUpdated => 'Changed';
+
+  @override
+  String hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hours', one: '1 hour');
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hours ago', one: '1 hour ago');
+    return '$_temp0';
+  }
+
+  @override
+  String get httpWarning =>
+      'Unencrypted connection: token and documents are transmitted in plain text. Only use HTTP in trusted local networks or via VPN.';
+
+  @override
+  String get httpWarningShort => 'Unencrypted connection (HTTP)';
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get inboxEmpty => 'Your inbox is empty.';
+
+  @override
+  String get inboxTag => 'Inbox tag';
+
+  @override
+  String get inboxTagHint => 'New documents receive this tag automatically.';
+
+  @override
+  String get includePrereleases => 'Include pre-releases';
+
+  @override
+  String get info => 'Information';
+
+  @override
+  String get invalidUrl => 'Enter a valid http(s) address';
+
+  @override
+  String get iosUpdateHint => 'On iOS, updates are installed via the App Store or TestFlight.';
+
+  @override
+  String get justNow => 'just now';
+
+  @override
+  String get keepMine => 'Keep my version';
+
+  @override
+  String get keepServer => 'Keep server version';
+
+  @override
+  String get labelDeleted => 'Deleted';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get last30Days => 'Last 30 days';
+
+  @override
+  String get last3Months => 'Last 3 months';
+
+  @override
+  String lastErrorDetail(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String lastSynced(String time) {
+    return 'Last synced: $time';
+  }
+
+  @override
+  String get lastYear => 'Last 12 months';
+
+  @override
+  String get layoutComfortable => 'Comfortable (with thumbnails)';
+
+  @override
+  String get layoutCompact => 'Compact';
+
+  @override
+  String get layoutGrid => 'Grid';
+
+  @override
+  String get legalese =>
+      '© 2026 ngxMobile contributors · Apache License 2.0\nPaperless-ngx is an independent project; ngxMobile is not affiliated with it.';
+
+  @override
+  String get licenses => 'Open-source licenses';
+
+  @override
+  String get listLayout => 'Layout';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get loadingDocument => 'Loading document…';
+
+  @override
+  String get lockImmediately => 'Immediately when leaving the app';
+
+  @override
+  String get lockTimeout => 'Lock after';
+
+  @override
+  String logEntries(int count) {
+    return 'Log ($count entries)';
+  }
+
+  @override
+  String loggedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get makeAvailableOffline => 'Make available offline';
+
+  @override
+  String get makingOffline => 'Downloading for offline use';
+
+  @override
+  String get manageServers => 'Manage servers';
+
+  @override
+  String get manageStorage => 'Manage storage';
+
+  @override
+  String get mergeChanges => 'Apply only non-conflicting changes';
+
+  @override
+  String get metadataOptional => 'Metadata (optional)';
+
+  @override
+  String minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes', one: '1 minute');
+    return '$_temp0';
+  }
+
+  @override
+  String minutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes ago', one: '1 minute ago');
+    return '$_temp0';
+  }
+
+  @override
+  String get modified => 'Modified';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get motion => 'Motion';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get navDocuments => 'Documents';
+
+  @override
+  String get navFavorites => 'Favorites';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navSearch => 'Search';
+
+  @override
+  String get never => 'Never';
+
+  @override
+  String get newDocumentNotificationsOff => 'New document notifications off';
+
+  @override
+  String get newDocumentNotificationsOn => 'New document notifications on';
+
+  @override
+  String get newPin => 'New PIN (4–8 digits)';
+
+  @override
+  String get noContent => 'No text content';
+
+  @override
+  String get noContentMessage => 'Paperless-ngx did not recognise any text in this document.';
+
+  @override
+  String get noDocuments => 'No documents';
+
+  @override
+  String get noDocumentsForFilter => 'No documents match the current filters.';
+
+  @override
+  String get noDocumentsMessage => 'Upload or scan your first document.';
+
+  @override
+  String get noFavorites => 'No favorites yet';
+
+  @override
+  String get noFavoritesMessage =>
+      'Tap the star on a document to add it. Favorites are stored on this device and can be kept offline automatically.';
+
+  @override
+  String get noFavoritesShort => 'Star documents to find them here.';
+
+  @override
+  String get noFilesSelected => 'Scan a document or choose files, photos or images.';
+
+  @override
+  String get noHistory => 'No history entries';
+
+  @override
+  String get noInboxTags => 'No inbox tag is configured on the server.';
+
+  @override
+  String get noLabelsFound => 'Nothing found';
+
+  @override
+  String get noNotes => 'No notes';
+
+  @override
+  String get noNotesMessage => 'Notes are stored on the server and visible to everyone with access.';
+
+  @override
+  String get noOfflineDocuments => 'No files stored yet.';
+
+  @override
+  String get noPendingChanges => 'No pending changes – everything is on the server.';
+
+  @override
+  String get noRecentDocuments => 'Documents you open appear here.';
+
+  @override
+  String get noResults => 'No results';
+
+  @override
+  String get noResultsMessage => 'Try other terms, another search mode or fewer filters.';
+
+  @override
+  String get noServer => 'No server';
+
+  @override
+  String get noTags => 'No tags';
+
+  @override
+  String nonConflictingFields(String fields) {
+    return 'Also changed without conflict: $fields';
+  }
+
+  @override
+  String get noneSelected => 'None';
+
+  @override
+  String get notAssigned => 'Not assigned';
+
+  @override
+  String get notesOffline => 'Notes can only be added online';
+
+  @override
+  String get notificationLimitations =>
+      'ngxMobile has no push service and sends no data to third parties. New documents are detected by periodic background checks scheduled by the operating system, so notifications can be delayed – sometimes by hours on iOS or with aggressive battery optimisation. Exclude ngxMobile from battery optimisation for more reliable checks.';
+
+  @override
+  String get notificationNewDocument => 'New document';
+
+  @override
+  String get notificationNewDocumentGeneric => 'A new document is available in Paperless-ngx';
+
+  @override
+  String notificationNewDocuments(String count) {
+    return '$count new documents';
+  }
+
+  @override
+  String get notificationPermissionDenied =>
+      'Notification permission was denied. You can allow it in the system settings.';
+
+  @override
+  String get notificationPreview => 'Show document titles';
+
+  @override
+  String get notificationPreviewSample => 'Sample document';
+
+  @override
+  String get notificationPreviewSubtitle => 'Off: notifications only say that a new document arrived';
+
+  @override
+  String get notificationSound => 'Sound';
+
+  @override
+  String get notificationSyncFailed => 'Synchronization failed';
+
+  @override
+  String notificationSyncFailedBody(String reason) {
+    return 'Some changes could not be synchronized ($reason). Open ngxMobile for details.';
+  }
+
+  @override
+  String notificationUpdateAvailable(String version) {
+    return 'ngxMobile $version is available';
+  }
+
+  @override
+  String get notificationUploadDone => 'Upload complete';
+
+  @override
+  String get notificationUploadFailed => 'Upload failed';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsBlocked => 'Notifications are blocked';
+
+  @override
+  String get notificationsBlockedSubtitle => 'Allow notifications so ngxMobile can inform you.';
+
+  @override
+  String get notifyNewDocuments => 'New documents';
+
+  @override
+  String get notifyNewDocumentsSubtitle =>
+      'Checks the server periodically and notifies you about documents added since';
+
+  @override
+  String get notifySyncErrors => 'Synchronization errors';
+
+  @override
+  String get notifyUploads => 'Upload finished or failed';
+
+  @override
+  String offlineAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents available offline',
+      one: 'Available offline',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineBanner => 'Offline – showing locally stored data. Changes are synced later.';
+
+  @override
+  String get offlineContent => 'Include OCR text';
+
+  @override
+  String get offlineContentSubtitle => 'Enables offline content search; needs more storage';
+
+  @override
+  String get offlineData => 'Offline data';
+
+  @override
+  String get offlineDocuments => 'Files on this device';
+
+  @override
+  String get offlineMirror => 'Keep all document metadata offline';
+
+  @override
+  String get offlineMirrorSubtitle => 'Browse, filter and search your whole archive without a connection';
+
+  @override
+  String offlineRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offline copies are now regular cache',
+      one: 'Offline copy is now regular cache',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineSettings => 'Offline settings';
+
+  @override
+  String get offlineStorage => 'Offline storage';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String onDocuments(int count, int total) {
+    return 'On $count of $total';
+  }
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get openDocument => 'Open document';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get openWithOtherApp => 'Open with another app';
+
+  @override
+  String get organize => 'Organize';
+
+  @override
+  String get originalFile => 'Original file';
+
+  @override
+  String get owner => 'Owner';
+
+  @override
+  String pageOf(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get pageOverview => 'Page overview';
+
+  @override
+  String pageRange(int count) {
+    return '1 – $count';
+  }
+
+  @override
+  String get pages => 'Pages';
+
+  @override
+  String get paperlessDisclaimer =>
+      'ngxMobile is an independent open-source project and not affiliated with the Paperless-ngx project. “Paperless-ngx” is used only to describe compatibility.';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get passwordNotStoredHint => 'Your password is only used once to obtain an API token and is never stored.';
+
+  @override
+  String get pathTemplate => 'Path template';
+
+  @override
+  String get pendingChanges => 'Pending changes';
+
+  @override
+  String get pendingConflict => 'Conflict: this document was also changed on the server. Tap to resolve.';
+
+  @override
+  String get pendingFailed => 'A change could not be saved. Tap for details.';
+
+  @override
+  String get pendingSync => 'Local changes are waiting to be synced.';
+
+  @override
+  String get pinChanged => 'PIN changed';
+
+  @override
+  String pinCooldown(int seconds) {
+    return 'Too many attempts. Try again in $seconds s.';
+  }
+
+  @override
+  String pinDigitsEntered(int count) {
+    return '$count digits entered';
+  }
+
+  @override
+  String get pinLength => 'The PIN must have 4 to 8 digits.';
+
+  @override
+  String get pinMismatch => 'The PINs do not match.';
+
+  @override
+  String get pinTooSimple => 'This PIN is too easy to guess.';
+
+  @override
+  String get pinWrong => 'Wrong PIN';
+
+  @override
+  String get pinnedOffline => 'Offline';
+
+  @override
+  String get prerelease => 'Pre-release';
+
+  @override
+  String get previewUnavailable => 'No preview available';
+
+  @override
+  String get previewUnavailableMessage => 'This file type cannot be displayed in the app.';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyText =>
+      'ngxMobile communicates only with the Paperless-ngx servers you configure and – if the update check is enabled – with api.github.com to look up new versions.\n\nNo analytics, no telemetry, no advertising, no crash reporting to third parties. Document contents never leave your device except to your own server, or when you explicitly share them.\n\nData stored on the device: server profiles (the API token in the Android Keystore / iOS Keychain), document metadata and optionally OCR text, downloaded files, thumbnails, favorites, search history and pending changes. Removing a server profile deletes all of its local data; uninstalling the app removes everything.\n\nThe document scanner uses the system scanner (Google ML Kit on Android, VisionKit on iOS), which processes images on the device.';
+
+  @override
+  String get profileNameOptional => 'Profile name (optional)';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get recentlyAdded => 'Recently added';
+
+  @override
+  String get recentlyOpened => 'Recently opened';
+
+  @override
+  String get reduceMotion => 'Reduce animations';
+
+  @override
+  String get reduceMotionSubtitle => 'Disables page transitions and decorative animations';
+
+  @override
+  String releasedOn(String date) {
+    return 'Released on $date';
+  }
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeFavorite => 'Remove from favorites';
+
+  @override
+  String get removeOffline => 'Remove offline copy';
+
+  @override
+  String get removeServerMessage =>
+      'The token and all data stored on this device for this server (offline files, favorites, pending changes) are deleted. Nothing is deleted on the server.';
+
+  @override
+  String removeServerTitle(String name) {
+    return 'Remove “$name”?';
+  }
+
+  @override
+  String get repeatPin => 'Repeat PIN';
+
+  @override
+  String get reportBug => 'Report a bug';
+
+  @override
+  String get reportBugSubtitle => 'Opens GitHub Issues with technical details (no server address or user name)';
+
+  @override
+  String get reportVulnerability => 'Report a security vulnerability';
+
+  @override
+  String get reportVulnerabilitySubtitle => 'Please report privately – see the security policy';
+
+  @override
+  String get resetFilters => 'Reset';
+
+  @override
+  String get resolve => 'Resolve';
+
+  @override
+  String get resolveConflict => 'Resolve conflict';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String restored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents restored',
+      one: 'Document restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saveOriginal => 'Save original file';
+
+  @override
+  String get saveSearch => 'Save search';
+
+  @override
+  String get saveToDevice => 'Save to device';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get savedOffline => 'Saved locally – will be synced';
+
+  @override
+  String get savedSearches => 'Saved searches';
+
+  @override
+  String get savedToDevice => 'File saved';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get scannerUnavailable => 'The document scanner is not available on this device. Use the camera instead.';
+
+  @override
+  String get searchDocuments => 'Search documents';
+
+  @override
+  String get searchFullTextHint => 'Full-text search';
+
+  @override
+  String searchLabels(String kind) {
+    return 'Search $kind';
+  }
+
+  @override
+  String get searchMode => 'Search mode';
+
+  @override
+  String get searchModeFullText => 'Full text (ranked)';
+
+  @override
+  String get searchModeTitle => 'Title only';
+
+  @override
+  String get searchModeTitleContent => 'Title & content';
+
+  @override
+  String get searchSaved => 'Search saved';
+
+  @override
+  String get searchTips => 'Search tips';
+
+  @override
+  String get searchTipsBody =>
+      'Full-text search supports Paperless query syntax, e.g. “invoice correspondent:utility”, “tag:tax created:[2025 to 2026]”, quoted phrases and wildcards like “insur*”. Offline, title and stored content are searched instead.';
+
+  @override
+  String seconds(int count) {
+    return '$count seconds';
+  }
+
+  @override
+  String get sectionOverview => 'Overview & sync status';
+
+  @override
+  String get sectionQuickActions => 'Quick actions';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get securityExplanation =>
+      'API tokens are stored in the Android Keystore / iOS Keychain. The PIN is only stored as a salted PBKDF2 hash. Documents and the database are kept in the app’s private storage, protected by the operating system’s file encryption.';
+
+  @override
+  String get securityUpdateHint => 'This update fixes security issues. Please install it soon.';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get selectedFiles => 'Selected files';
+
+  @override
+  String get sendTestNotification => 'Send test notification';
+
+  @override
+  String serverInfoDetails(String version, int serverApi, int usedApi, String user) {
+    return 'Paperless-ngx $version\nServer API version: $serverApi\nUsed API version: $usedApi\nUser: $user';
+  }
+
+  @override
+  String get serverRemoved => 'Server removed';
+
+  @override
+  String get serverUrl => 'Server address';
+
+  @override
+  String get serverVersion => 'Server';
+
+  @override
+  String get servers => 'Servers';
+
+  @override
+  String get setCorrespondent => 'Set correspondent';
+
+  @override
+  String get setDocumentType => 'Set document type';
+
+  @override
+  String get setPin => 'Set PIN';
+
+  @override
+  String get setStoragePath => 'Set storage path';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get shareLinkCopied => 'Share link copied to clipboard';
+
+  @override
+  String get shareLinkExpiry => 'Link expires after';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get showingOfflineCopy => 'Server not reachable – showing the offline copy.';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get sortAdded => 'Date added';
+
+  @override
+  String get sortAscending => 'Ascending';
+
+  @override
+  String get sortCreated => 'Date created';
+
+  @override
+  String get sortDescending => 'Descending';
+
+  @override
+  String get sortModified => 'Last modified';
+
+  @override
+  String get sortRelevance => 'Relevance';
+
+  @override
+  String get sortTitle => 'Title';
+
+  @override
+  String get sourceCode => 'Source code';
+
+  @override
+  String get startPage => 'Start page';
+
+  @override
+  String get storageCache => 'Document cache';
+
+  @override
+  String get storageDatabase => 'Database';
+
+  @override
+  String storageDatabaseCount(int count) {
+    return 'Database ($count documents)';
+  }
+
+  @override
+  String storageOffline(int count) {
+    return 'Offline documents ($count)';
+  }
+
+  @override
+  String get storagePath => 'Storage path';
+
+  @override
+  String get storagePaths => 'Storage paths';
+
+  @override
+  String get storageThumbnails => 'Thumbnails';
+
+  @override
+  String get storageUsedTotal => 'used on this device';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get switchServer => 'Switch server';
+
+  @override
+  String get switchTo => 'Switch to';
+
+  @override
+  String switchedTo(String name) {
+    return 'Switched to $name';
+  }
+
+  @override
+  String get syncAndOffline => 'Sync & offline';
+
+  @override
+  String get syncExplanation =>
+      'Edits are stored locally first and sent to the server as soon as it is reachable. Before sending, the app compares each field with the current server version: fields changed only by you are applied, tag changes are merged, and if the same field was changed differently on the server you decide which value wins. Newer server data is never overwritten silently.';
+
+  @override
+  String get syncFailedShort => 'Last synchronization failed';
+
+  @override
+  String get syncInterval => 'Sync interval';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncSettings => 'Sync settings';
+
+  @override
+  String get syncStepFiles => 'Updating offline files…';
+
+  @override
+  String get syncStepLabels => 'Updating tags and correspondents…';
+
+  @override
+  String get syncStepMirror => 'Updating offline data…';
+
+  @override
+  String get syncStepPush => 'Sending changes…';
+
+  @override
+  String get synchronization => 'Synchronization';
+
+  @override
+  String get syncing => 'Synchronizing…';
+
+  @override
+  String get systemLanguage => 'System language';
+
+  @override
+  String get tabContent => 'Content';
+
+  @override
+  String get tabDetails => 'Details';
+
+  @override
+  String get tabHistory => 'History';
+
+  @override
+  String get tabNotes => 'Notes';
+
+  @override
+  String get tag => 'Tag';
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String get testConnection => 'Test connection';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get titleFromFile => 'Taken from the file name';
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String get trashEmpty => 'Trash is empty';
+
+  @override
+  String get trashEmptyMessage =>
+      'Deleted documents are kept on the server for a while before they are removed permanently.';
+
+  @override
+  String get trashUnsupported => 'This server has no trash (Paperless-ngx 2.10 or newer required).';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get unlockReason => 'Unlock ngxMobile';
+
+  @override
+  String get untitled => 'Untitled';
+
+  @override
+  String get upToDate => 'Up to date';
+
+  @override
+  String upToDateVersion(String version) {
+    return 'ngxMobile $version is up to date';
+  }
+
+  @override
+  String updateAvailableVersion(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get updateBadge => 'Update';
+
+  @override
+  String updateCheckFailed(String error) {
+    return 'Update check failed: $error';
+  }
+
+  @override
+  String get updateNotChecked => 'Updates are checked via GitHub Releases.';
+
+  @override
+  String updatedDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents updated',
+      one: 'Document updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get upload => 'Upload';
+
+  @override
+  String get uploadDone => 'Done';
+
+  @override
+  String get uploadFailed => 'Failed';
+
+  @override
+  String uploadFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Upload $count files',
+      one: 'Upload 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uploadOcrHint =>
+      'Paperless-ngx performs OCR and applies its matching rules on the server. Empty fields are filled automatically.';
+
+  @override
+  String get uploadProcessing => 'Processing on server (OCR)…';
+
+  @override
+  String get uploadQueue => 'Upload queue';
+
+  @override
+  String get uploadQueueEmpty => 'No uploads';
+
+  @override
+  String get uploadQueueEmptyMessage => 'Uploaded documents and their processing status appear here.';
+
+  @override
+  String uploadQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploads started',
+      one: 'Upload started',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadQueuedOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files queued – uploaded when online',
+      one: 'Queued – uploads when online',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uploadQueuedState => 'Waiting';
+
+  @override
+  String uploadUploading(int percent) {
+    return 'Uploading $percent %';
+  }
+
+  @override
+  String get uploadWaitingRetry => 'Waiting for connection';
+
+  @override
+  String get uploadsShort => 'Uploads';
+
+  @override
+  String get useBiometrics => 'Use biometrics';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get viewRelease => 'View release';
+
+  @override
+  String get welcomeMessage =>
+      'Sign in to your own Paperless-ngx server. Your documents stay on your server and this device.';
+
+  @override
+  String get welcomeTitle => 'Connect to Paperless-ngx';
+
+  @override
+  String get wifiOnly => 'Wi-Fi only';
+
+  @override
+  String get wifiOnlySubtitle => 'Automatic sync does not use mobile data. Manual sync is always possible.';
+
+  @override
+  String get yesterday => 'yesterday';
+
+  @override
+  String get yourChange => 'Your change';
+}
