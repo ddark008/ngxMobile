@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
 ### Added
 - Mutual TLS: per server, a client certificate (PKCS#12 `.p12`/`.pfx` or PEM) can be imported and
   is used for every connection – API, uploads, downloads, thumbnails, background sync, the file

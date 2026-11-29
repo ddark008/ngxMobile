@@ -7,7 +7,7 @@ issue_tracker: https://github.com/kzg-software/ngxMobile/issues
 
 # Semantic version (MAJOR.MINOR.PATCH) + build number. The release workflow
 # verifies that the git tag matches this version.
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.14.0
