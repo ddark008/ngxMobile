@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [1.0.0] - 2026-11-29
 
 ### Added
-- Native Flutter client for Paperless-ngx (Android, iOS) with Material 3 Expressive design,
+- Native Flutter client for Paperless-ngx (Android) with Material 3 Expressive design,
   dynamic colour, light/dark mode, adaptive navigation (bar on phones, rail on tablets).
 - Dashboard (counts, inbox, recently added/opened, favourites, saved searches, sync status),
   configurable sections.
@@ -27,4 +27,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Update checker based on GitHub Releases with changelog display.
 - German and English localisation.
 - CI/CD: formatting, analysis, tests, live API tests, Android builds, CodeQL, Dependabot,
-  signed release workflow with SHA-256 checksums, iOS/TestFlight workflow.
+  signed release workflow with SHA-256 checksums.

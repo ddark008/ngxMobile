@@ -1,9 +1,9 @@
 name: ngx_mobile
 description: "ngxMobile – a native, offline-first mobile client for Paperless-ngx."
 publish_to: 'none'
-homepage: https://github.com/HydrAPI/ngxMobile
-repository: https://github.com/HydrAPI/ngxMobile
-issue_tracker: https://github.com/HydrAPI/ngxMobile/issues
+homepage: https://github.com/kzg-software/ngxMobile
+repository: https://github.com/kzg-software/ngxMobile
+issue_tracker: https://github.com/kzg-software/ngxMobile/issues
 
 # Semantic version (MAJOR.MINOR.PATCH) + build number. The release workflow
 # verifies that the git tag matches this version.

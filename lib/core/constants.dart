@@ -6,7 +6,7 @@ abstract final class AppConstants {
   static const String appName = 'ngxMobile';
 
   /// GitHub repository (`owner/name`) used for update checks and support links.
-  static const String githubRepository = 'HydrAPI/ngxMobile';
+  static const String githubRepository = 'kzg-software/ngxMobile';
 
   static const String githubUrl = 'https://github.com/$githubRepository';
   static const String issuesUrl = '$githubUrl/issues';

@@ -9,7 +9,7 @@ body:
     attributes: {label: ngxMobile version}
     validations: {required: true}
   - type: input
-    attributes: {label: Platform (Android/iOS + version)}
+    attributes: {label: Android version / device}
   - type: input
     attributes: {label: Paperless-ngx version}
   - type: markdown

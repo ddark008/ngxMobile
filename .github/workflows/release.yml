@@ -107,7 +107,6 @@ jobs:
             echo "### Downloads"
             echo "- **Android:** \`ngxMobile-$v.apk\` (direct install) · \`ngxMobile-$v.aab\` (Play Store)"
             echo "- Verify with \`sha256sum -c SHA256SUMS.txt\`; the signing certificate is listed in \`signing-certificate.txt\`."
-            echo "- **iOS:** distributed via TestFlight / App Store."
           } >> notes.md
           cat notes.md
       - uses: softprops/action-gh-release@v2

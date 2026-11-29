@@ -26,7 +26,7 @@ lib/
 | PDF | pdfrx | PDFium based, no extra native setup, offline files |
 | Design | `material_ui` + Material 3 Expressive variants | Flutter 3.50 moved Material into this package |
 | Secrets | flutter_secure_storage | Keystore / Keychain |
-| Background | workmanager | One API for Android WorkManager and iOS BGTaskScheduler |
+| Background | workmanager | Android WorkManager |
 
 ## Data flow
 Reads are online-first with automatic fallback to the local mirror (`DocumentRepository.fetchPage`).

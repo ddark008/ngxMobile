@@ -17,8 +17,7 @@
 Run: `flutter test --exclude-tags live`.
 
 ## Known limitations
-- iOS: code and configuration are complete but were not built/run here (no macOS). The share extension
-  for iOS is not implemented (Android share target is).
+- Android only; iOS is out of scope.
 - Biometric prompts, system scanner and OS background scheduling were not exercised on a physical device.
 - Custom fields, workflows, mail rules are not editable in the app.
 - Notes, share links and trash need a connection.

@@ -6,13 +6,13 @@
 
 <p align="center">
   A native, offline-first mobile client for <a href="https://docs.paperless-ngx.com/">Paperless-ngx</a><br>
-  Flutter · Material 3 Expressive · Android &amp; iOS
+  Flutter · Material 3 Expressive · Android
 </p>
 
 <p align="center">
-  <a href="https://github.com/HydrAPI/ngxMobile/actions/workflows/ci.yml"><img src="https://github.com/HydrAPI/ngxMobile/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/HydrAPI/ngxMobile/actions/workflows/codeql.yml"><img src="https://github.com/HydrAPI/ngxMobile/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://github.com/HydrAPI/ngxMobile/releases"><img src="https://img.shields.io/github/v/release/HydrAPI/ngxMobile?include_prereleases" alt="Release"></a>
+  <a href="https://github.com/kzg-software/ngxMobile/actions/workflows/ci.yml"><img src="https://github.com/kzg-software/ngxMobile/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/kzg-software/ngxMobile/actions/workflows/codeql.yml"><img src="https://github.com/kzg-software/ngxMobile/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
+  <a href="https://github.com/kzg-software/ngxMobile/releases"><img src="https://img.shields.io/github/v/release/kzg-software/ngxMobile?include_prereleases" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter" alt="Flutter">
   <img src="https://img.shields.io/badge/Paperless--ngx-API%20v5%E2%80%93v10-17541f" alt="Paperless-ngx">
@@ -61,12 +61,12 @@ expressive buttons and icon buttons, carousel for recent documents, rounded cont
 page transitions; dense data stays calm. Light/dark/system, reduce-motion setting, edge-to-edge.
 
 ## Platforms
-Android 7+ (tested on Android 15) and iOS 15+. The iOS code is complete, but iOS builds require macOS/Xcode and
-were **not** run in this project's development environment; CI compiles iOS on macOS runners.
+**Android 7+** (tested on Android 15). iOS is not supported and not distributed: there are no iOS builds,
+no iOS CI and no App Store/TestFlight release. (The generated `ios/` folder is unmaintained.)
 
 ## Installation
 See [docs/installation.md](docs/installation.md). In short: download the APK from
-[Releases](https://github.com/HydrAPI/ngxMobile/releases), verify the SHA-256 sum, install, then enter
+[Releases](https://github.com/kzg-software/ngxMobile/releases), verify the SHA-256 sum, install, then enter
 your server address and sign in (password or API token).
 
 ## Offline mode
@@ -76,9 +76,8 @@ sent automatically when the server is reachable. If the same field changed on th
 choose *keep mine / keep server / apply only non-conflicting changes*. Details: [architecture](docs/architecture.md).
 
 ## Notifications – honest limitations
-Paperless-ngx has no mobile push. ngxMobile checks periodically in the background (Android WorkManager,
-iOS Background App Refresh). The OS decides when this runs: **minimum 15 minutes on Android, often much less
-frequent in battery saver/Doze, and iOS typically runs it only a few times per day.** Notifications are
+Paperless-ngx has no mobile push. ngxMobile checks periodically in the background (Android WorkManager). The OS decides when this runs: **minimum 15 minutes on Android, often much less
+frequent in battery saver/Doze.** Notifications are
 therefore delayed and **not real-time**. Excluding the app from battery optimisation helps on Android.
 
 ## Security & privacy
@@ -89,7 +88,7 @@ your device except to your own server. HTTP servers are allowed for self-hosting
 ## Update checker
 *Settings → About* compares the installed version with the latest GitHub release (SemVer, optional
 pre-releases), shows release date and changelog, highlights security releases and offers the APK download.
-Installation is always done by you via the OS – nothing is installed automatically. On iOS use TestFlight/App Store.
+Installation is always done by you via the OS – nothing is installed automatically.
 
 ## Build & test
 ```sh
@@ -105,14 +104,13 @@ end-to-end integration test (see [docs/testing.md](docs/testing.md)).
 ## CI/CD
 GitHub Actions: format, analyze, tests, live API tests (Paperless-ngx service container), Android builds, licence check,
 dependency review, secret scanning, CodeQL (Kotlin + workflows), Dependabot; tag-triggered signed release with
-SHA-256 sums and iOS/TestFlight workflow. See [docs/release.md](docs/release.md).
+SHA-256 sums. See [docs/release.md](docs/release.md).
 
 ## Known limitations
-See [docs/testing.md](docs/testing.md#known-limitations) – notably: iOS not built locally, share extension on iOS not implemented,
-no custom-field editing, notes and sharing links need a connection.
+See [docs/testing.md](docs/testing.md#known-limitations) – notably: Android only, no custom-field editing, notes and sharing links need a connection.
 
 ## Contributing, bugs, security
-[CONTRIBUTING.md](CONTRIBUTING.md) · [Report a bug](https://github.com/HydrAPI/ngxMobile/issues/new/choose) ·
+[CONTRIBUTING.md](CONTRIBUTING.md) · [Report a bug](https://github.com/kzg-software/ngxMobile/issues/new/choose) ·
 [Report a vulnerability privately](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 
 ## License

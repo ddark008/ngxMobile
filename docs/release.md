@@ -15,11 +15,6 @@ Android: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_AL
 `keytool -genkeypair -v -keystore release.jks -alias ngxmobile -keyalg RSA -keysize 4096 -validity 10000`
 and store it base64-encoded (`base64 -w0 release.jks`). Keep a backup – losing it prevents updates.
 
-## iOS
-`ios.yml` builds on macOS; without secrets it only compiles unsigned. For TestFlight add
-`IOS_DISTRIBUTION_CERT_P12_BASE64`, `IOS_DISTRIBUTION_CERT_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64`
-(profile name `ngxMobile App Store`), `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`,
-`APP_STORE_CONNECT_KEY_P8_BASE64`. An Apple Developer Program membership is required.
 
 ## Reproducibility
 Pinned Flutter version, `SOURCE_DATE_EPOCH` from the tagged commit, no dependency metadata in the
