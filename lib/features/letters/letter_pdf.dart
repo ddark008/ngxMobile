@@ -472,7 +472,10 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
   const mm = LetterLayout.mm;
   final size = letter.fontSize.toDouble();
   final small = size - 2.5;
-  final accent = letter.style == LetterStyle.modern ? const PdfColor.fromInt(0xFF17845C) : PdfColors.grey800;
+  // Modern: DIN 5008 information block next to the address. Classic: the
+  // traditional reference line (Bezugszeichenzeile) above the subject.
+  final useInfoBlock = layout.infoBlock != null && letter.style == LetterStyle.modern;
+  final useReferenceLine = layout.infoBlock != null && letter.style == LetterStyle.classic;
   final grey = PdfColors.grey700;
   final sender = letter.sender;
   final date = letter.date ?? DateTime.now();
@@ -506,67 +509,25 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
     ),
   );
 
-  // --- Letterhead -----------------------------------------------------------
+  // --- Sender ---------------------------------------------------------------
   final senderName = sender.personName.trim().isNotEmpty ? sender.personName : sender.company;
-  final contactParts = [
-    if (sender.company.trim().isNotEmpty && sender.personName.trim().isNotEmpty) sender.company,
-    sender.street,
-    [sender.postalCode, sender.city].where((s) => s.trim().isNotEmpty).join(' '),
-    if (sender.country.isNotEmpty && sender.country != defaultCountryFor(letter.format))
-      (letterCountries[sender.country]?.$1 ?? sender.country),
-  ].where((s) => s.trim().isNotEmpty).toList();
-  final contactLine2 = [
-    if (sender.phone.trim().isNotEmpty) '${texts.phone} ${sender.phone}',
-    sender.email,
-    sender.extra,
-  ].where((s) => s.trim().isNotEmpty).toList();
 
-  pw.Widget letterhead() {
-    if (senderName.trim().isEmpty && contactParts.isEmpty && contactLine2.isEmpty) return pw.SizedBox();
-    final compact = layout.letterheadHeight < 35;
-    if (letter.style == LetterStyle.classic) {
-      return pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.center,
-        children: [
-          pw.Text(
-            senderName.toUpperCase(),
-            style: pw.TextStyle(font: fonts.regular, fontSize: compact ? 15 : 18, letterSpacing: 2.2),
-          ),
-          pw.SizedBox(height: 3),
-          pw.Container(width: 60 * mm, height: 0.4, color: PdfColors.grey600),
-          pw.SizedBox(height: 3),
-          pw.Text(
-            contactParts.join('  ·  '),
-            style: pw.TextStyle(fontSize: small, color: grey),
-          ),
-          if (contactLine2.isNotEmpty)
-            pw.Text(
-              contactLine2.join('  ·  '),
-              style: pw.TextStyle(fontSize: small, color: grey),
-            ),
-        ],
-      );
-    }
+  /// Plain sender address for formats without an information block
+  /// (CH, FR, UK, US): no letterhead design, just the address as usual
+  /// there – UK on the right, otherwise on the left. DIN 5008 / ÖNORM
+  /// letters need none: the sender is in the return line and the
+  /// information block.
+  pw.Widget senderBlock() {
+    final lines = [
+      ...formatAddress(sender, texts: texts, senderCountry: defaultCountryFor(letter.format)),
+      if (sender.phone.trim().isNotEmpty) '${texts.phone} ${sender.phone}',
+      if (sender.email.trim().isNotEmpty) sender.email,
+    ].where((l) => l.trim().isNotEmpty).toList();
     final rightAligned = letter.format == LetterFormat.uk;
     return pw.Column(
       crossAxisAlignment: rightAligned ? pw.CrossAxisAlignment.end : pw.CrossAxisAlignment.start,
       children: [
-        pw.Text(
-          senderName,
-          style: pw.TextStyle(font: fonts.bold, fontSize: compact ? 16 : 20, color: accent),
-        ),
-        pw.SizedBox(height: 2),
-        pw.Text(
-          contactParts.join('  |  '),
-          style: pw.TextStyle(fontSize: small, color: grey),
-        ),
-        if (contactLine2.isNotEmpty)
-          pw.Text(
-            contactLine2.join('  |  '),
-            style: pw.TextStyle(fontSize: small, color: grey),
-          ),
-        pw.SizedBox(height: 3),
-        pw.Container(width: 18 * mm, height: 1.6, color: accent),
+        for (final line in lines) pw.Text(line, textAlign: rightAligned ? pw.TextAlign.right : pw.TextAlign.left),
       ],
     );
   }
@@ -580,6 +541,38 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
     if (sender.email.trim().isNotEmpty) (texts.email, sender.email),
     (texts.date, dateText),
   ];
+
+  /// Reference line: columns at 25/75/125/175 mm from the left edge.
+  pw.Widget referenceLine() {
+    final cells = <(String, String)>[
+      if (letter.yourReference.trim().isNotEmpty) (texts.yourReference, letter.yourReference),
+      if (letter.yourMessageDate.trim().isNotEmpty) (texts.yourMessage, letter.yourMessageDate),
+      if (letter.ourReference.trim().isNotEmpty) (texts.ourReference, letter.ourReference),
+      if (sender.phone.trim().isNotEmpty) (texts.phone, sender.phone),
+    ].take(3).toList()..add((texts.date, [letter.place.trim(), dateText].where((s) => s.isNotEmpty).join(', ')));
+    return pw.Padding(
+      padding: pw.EdgeInsets.only(bottom: size * 1.6),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          for (final (i, (label, value)) in cells.indexed)
+            pw.SizedBox(
+              width: i == cells.length - 1 ? null : 50 * mm,
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    label,
+                    style: pw.TextStyle(fontSize: small, color: grey),
+                  ),
+                  pw.Text(value, style: pw.TextStyle(fontSize: size - 1)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   pw.Widget infoBlock() => pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -652,23 +645,21 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
         ),
     ];
     if (context.pageNumber > 1) return pw.Stack(children: marks);
-    final headTop = layout.letterheadHeight < 35 ? 8.0 : 14.0;
     return pw.Stack(
       children: [
         ...marks,
-        pw.Positioned(
-          left: layout.marginLeft * mm,
-          right: layout.marginRight * mm,
-          top: headTop * mm,
-          child: pw.Container(
-            alignment: letter.style == LetterStyle.classic
-                ? pw.Alignment.topCenter
-                : (letter.format == LetterFormat.uk ? pw.Alignment.topRight : pw.Alignment.topLeft),
-            child: letterhead(),
+        if (layout.infoBlock == null)
+          pw.Positioned(
+            left: layout.marginLeft * mm,
+            right: layout.marginRight * mm,
+            top: 12.7 * mm,
+            child: pw.Container(
+              alignment: letter.format == LetterFormat.uk ? pw.Alignment.topRight : pw.Alignment.topLeft,
+              child: senderBlock(),
+            ),
           ),
-        ),
         pw.Positioned(left: layout.addressLeft * mm, top: layout.addressTop * mm, child: addressField()),
-        if (layout.infoBlock != null)
+        if (useInfoBlock)
           pw.Positioned(
             left: layout.infoBlock!.left * mm,
             top: layout.infoBlock!.top * mm,
@@ -710,6 +701,7 @@ Future<Uint8List> renderLetterPdf(LetterData letter, {required LetterFonts fonts
           child: pw.Text(datePlace),
         ),
       ),
+    if (useReferenceLine) referenceLine(),
     if (!layout.subjectAfterSalutation && subject != null) subject,
     pw.Padding(
       padding: pw.EdgeInsets.only(bottom: paragraphGap),

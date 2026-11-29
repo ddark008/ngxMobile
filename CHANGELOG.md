@@ -26,7 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   correspondents and document types; search, recents and thumbnails. Respects the app lock.
 - Letters: write letters and file them in Paperless-ngx as PDF with correspondent, document type
   and tags (optionally kept out of the inbox). DIN 5008 form A and B, Austria, Switzerland, France,
-  United Kingdom and US Letter (#10 window) with fold and punch marks; modern or classic style,
+  United Kingdom and US Letter (#10 window) with fold and punch marks, no decorative letterhead;
+  modern style (DIN information block) or classic style (reference line),
   sans or serif font, formatted text (bold, italic, underlined, bullet lists), multiple pages,
   reference line, enclosures and footer. Drafts can be edited later. Address book with favourites
   and own sender addresses; templates for cancellation, withdrawal, objection, GDPR data access,
