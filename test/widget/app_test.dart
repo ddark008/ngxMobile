@@ -254,7 +254,8 @@ void main() {
       await app.tap(find.text("What's new"));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await app.settle();
-      expect(find.text('Upcoming'), findsOneWidget);
+      // The first card is the newest version (or "Upcoming" between releases).
+      expect(find.byType(Card), findsWidgets);
       await tester.scrollUntilVisible(find.text('Version 1.0.0'), 400, scrollable: find.byType(Scrollable).last);
       await app.settle();
       expect(find.text('Version 1.0.0'), findsOneWidget);
