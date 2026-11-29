@@ -1439,6 +1439,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sourceCode => 'Quellcode';
 
   @override
+  String get ssoAvailable => 'Single Sign-on verfügbar';
+
+  @override
+  String get ssoChecking => 'Anmeldeoptionen werden geprüft…';
+
+  @override
+  String ssoFailed(String reason) {
+    return 'Die Anmeldung konnte nicht abgeschlossen werden ($reason). Bitte versuche es erneut.';
+  }
+
+  @override
+  String get ssoHint =>
+      'Du meldest dich auf der Anmeldeseite deines Servers an. ngxMobile sieht dein SSO-Passwort nie – es erhält nur dein Paperless-API-Token.';
+
+  @override
+  String get ssoOnlyHint =>
+      'Dieser Server erlaubt nur Single Sign-on. ngxMobile sieht dein SSO-Passwort nie – es erhält nur dein Paperless-API-Token.';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Mit $provider anmelden';
+  }
+
+  @override
   String get startPage => 'Startseite';
 
   @override

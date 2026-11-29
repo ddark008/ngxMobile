@@ -1432,6 +1432,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceCode => 'Source code';
 
   @override
+  String get ssoAvailable => 'Single sign-on available';
+
+  @override
+  String get ssoChecking => 'Checking login options…';
+
+  @override
+  String ssoFailed(String reason) {
+    return 'Sign-in could not be completed ($reason). Please try again.';
+  }
+
+  @override
+  String get ssoHint =>
+      'You sign in on your server’s own login page. ngxMobile never sees your SSO password – it only receives your Paperless API token.';
+
+  @override
+  String get ssoOnlyHint =>
+      'This server only allows single sign-on. ngxMobile never sees your SSO password – it only receives your Paperless API token.';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Sign in with $provider';
+  }
+
+  @override
   String get startPage => 'Start page';
 
   @override

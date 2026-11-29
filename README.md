@@ -51,6 +51,7 @@ _Real screenshots of the app (Android 15 emulator) running against a Paperless-n
 - **Offline-first** – local mirror of all metadata (optionally OCR text), offline PDFs, favourites kept offline, edits queued and synced later with **conflict detection** – newer server data is never silently overwritten.
 - **Notifications** – new documents, finished uploads, sync errors (local, no push service).
 - **Security** – PIN + biometrics app lock, tokens in Keystore/Keychain, app-switcher cover, optional screenshot blocking, no telemetry, backups disabled.
+- **Single sign-on** – if your Paperless-ngx offers OIDC (or another SSO provider) the login screen shows a *Sign in with …* button; you authenticate on your server's own login page and ngxMobile only receives your API token.
 - **Multiple servers**, German & English, update check via GitHub Releases, tablet layout (navigation rail).
 
 ## Design

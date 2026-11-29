@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Single sign-on (OIDC and other django-allauth providers): the app detects SSO providers on the
+  server's login page, signs in through the server's own login page in a WebView and retrieves the
+  existing Paperless API token (no token rotation, no SSO password ever seen by the app).
+  Servers that only allow SSO are supported.
+
+### Fixed
+- Connection test now works for users without any permission (typical for freshly created SSO users).
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

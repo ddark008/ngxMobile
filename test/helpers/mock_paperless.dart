@@ -20,6 +20,13 @@ class MockPaperless {
   String username = 'admin';
   String password = 'secret';
 
+  /// HTML served at /accounts/login/ (unauthenticated), like Paperless-ngx.
+  String loginPageHtml = '<html><form method="POST" action="/accounts/login/"><input name="password"></form></html>';
+
+  /// A user without any permission (e.g. a fresh SSO user): UI settings are
+  /// forbidden, the profile stays readable.
+  bool restrictedUser = false;
+
   /// When true every request fails like an unreachable server.
   bool offline = false;
 
@@ -121,6 +128,9 @@ class MockPaperless {
     final path = request.path.replaceFirst(RegExp(r'^/api'), '');
     final headers = {'x-api-version': '$apiVersion', 'x-version': serverVersion};
 
+    if (request.path == '/accounts/login/') {
+      return MockResponse(200, Uint8List.fromList(utf8.encode(loginPageHtml)), {'content-type': 'text/html'});
+    }
     if (path == '/token/' && request.method == 'POST') {
       final body = request.jsonBody;
       if (body['username'] == username && body['password'] == password) {
@@ -147,6 +157,10 @@ class MockPaperless {
     final segments = path.split('/').where((s) => s.isNotEmpty).toList();
 
     switch (segments) {
+      case ['ui_settings'] when restrictedUser:
+        return ok({'detail': 'You do not have permission to perform this action.'}, 403);
+      case ['profile']:
+        return ok({'email': 'anna@example.com', 'first_name': '', 'auth_token': token, 'social_accounts': <Object>[]});
       case ['ui_settings']:
         return ok({
           'user': {'id': 1, 'username': username, 'is_superuser': true},

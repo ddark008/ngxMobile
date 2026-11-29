@@ -2558,6 +2558,42 @@ abstract class AppLocalizations {
   /// **'Source code'**
   String get sourceCode;
 
+  /// No description provided for @ssoAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sign-on available'**
+  String get ssoAvailable;
+
+  /// No description provided for @ssoChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking login options…'**
+  String get ssoChecking;
+
+  /// No description provided for @ssoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in could not be completed ({reason}). Please try again.'**
+  String ssoFailed(String reason);
+
+  /// No description provided for @ssoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in on your server’s own login page. ngxMobile never sees your SSO password – it only receives your Paperless API token.'**
+  String get ssoHint;
+
+  /// No description provided for @ssoOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This server only allows single sign-on. ngxMobile never sees your SSO password – it only receives your Paperless API token.'**
+  String get ssoOnlyHint;
+
+  /// No description provided for @ssoSignInWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {provider}'**
+  String ssoSignInWith(String provider);
+
   /// No description provided for @startPage.
   ///
   /// In en, this message translates to:

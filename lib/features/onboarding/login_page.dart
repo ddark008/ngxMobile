@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +11,9 @@ import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api/paperless_api.dart';
 import '../../domain/models/server.dart';
+import '../../domain/models/sso.dart';
 import '../../shared/widgets/states.dart';
+import 'sso_login_page.dart';
 
 enum _AuthMethod { token, password }
 
@@ -33,6 +37,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   late final _username = TextEditingController(text: widget.editing?.username ?? '');
   final _password = TextEditingController();
   _AuthMethod _method = _AuthMethod.password;
+  LoginOptions _options = const LoginOptions();
+  bool _discovering = false;
+  Timer? _discoverTimer;
+  int _discoverSeq = 0;
   bool _obscure = true;
   bool _busy = false;
   ServerInfo? _tested;
@@ -42,17 +50,55 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   void dispose() {
+    _discoverTimer?.cancel();
     for (final c in [_url, _name, _token, _username, _password]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  Future<(String, ServerInfo)> _authenticate() async {
+  /// Looks up the server's login options (SSO providers) shortly after the
+  /// address was typed. Failures simply mean "no SSO".
+  void _scheduleDiscovery() {
+    _discoverTimer?.cancel();
+    final seq = ++_discoverSeq;
+    if (_validateUrl(_url.text) != null) {
+      setState(() {
+        _options = const LoginOptions();
+        _discovering = false;
+      });
+      return;
+    }
+    _discoverTimer = Timer(const Duration(milliseconds: 800), () async {
+      if (!mounted) return;
+      setState(() => _discovering = true);
+      final options = await ref.read(ssoDiscoveryProvider)(_url.text);
+      if (!mounted || seq != _discoverSeq) return;
+      setState(() {
+        _options = options;
+        _discovering = false;
+        if (!options.passwordLoginEnabled) _method = _AuthMethod.token;
+      });
+    });
+  }
+
+  Future<void> _signInWithSso(SsoProvider provider) async {
+    final token = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => SsoLoginPage(baseUrl: normalizeServerUrl(_url.text), provider: provider),
+      ),
+    );
+    if (token != null && mounted) await _connect(tokenOverride: token);
+  }
+
+  Future<(String, ServerInfo)> _authenticate({String? tokenOverride}) async {
     final url = normalizeServerUrl(_url.text);
-    final token = _method == _AuthMethod.token
-        ? _token.text.trim()
-        : await PaperlessApi.obtainToken(url, username: _username.text.trim(), password: _password.text);
+    final token =
+        tokenOverride ??
+        (_method == _AuthMethod.token
+            ? _token.text.trim()
+            : await PaperlessApi.obtainToken(url, username: _username.text.trim(), password: _password.text));
     final info = await PaperlessApi.probe(url, token: token);
     return (token, info);
   }
@@ -74,14 +120,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-  Future<void> _connect() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _connect({String? tokenOverride}) async {
+    final valid = tokenOverride == null ? _formKey.currentState!.validate() : _validateUrl(_url.text) == null;
+    if (!valid) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final (token, info) = await _authenticate();
+      final (token, info) = await _authenticate(tokenOverride: tokenOverride);
       final url = normalizeServerUrl(_url.text);
       final name = _name.text.trim().isEmpty ? Uri.parse(url).host : _name.text.trim();
       final repo = ref.read(profileRepositoryProvider);
@@ -170,8 +217,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           prefixIcon: const Icon(Icons.dns_outlined),
                         ),
                         validator: _validateUrl,
-                        onChanged: (_) => setState(() => _tested = null),
+                        onChanged: (_) {
+                          setState(() => _tested = null);
+                          _scheduleDiscovery();
+                        },
                       ),
+                      if (_options.hasSso || _discovering) ...[
+                        const SizedBox(height: Insets.lg),
+                        _SsoCard(options: _options, discovering: _discovering, busy: _busy, onSignIn: _signInWithSso),
+                      ],
                       if (insecure) ...[
                         const SizedBox(height: Insets.sm),
                         _Hint(icon: Icons.warning_amber_rounded, text: l.httpWarning, color: scheme.error),
@@ -179,11 +233,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       const SizedBox(height: Insets.lg),
                       SegmentedButton<_AuthMethod>(
                         segments: [
-                          ButtonSegment(
-                            value: _AuthMethod.password,
-                            label: Text(l.authPassword),
-                            icon: const Icon(Icons.person_outline),
-                          ),
+                          if (_options.passwordLoginEnabled)
+                            ButtonSegment(
+                              value: _AuthMethod.password,
+                              label: Text(l.authPassword),
+                              icon: const Icon(Icons.person_outline),
+                            ),
                           ButtonSegment(
                             value: _AuthMethod.token,
                             label: Text(l.authToken),
@@ -315,6 +370,67 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
     if (e.kind == AppErrorKind.notFound) return l.errorNotPaperless;
     return errorMessage(l, e);
+  }
+}
+
+/// Shown when the server offers single sign-on.
+class _SsoCard extends StatelessWidget {
+  const _SsoCard({required this.options, required this.discovering, required this.busy, required this.onSignIn});
+
+  final LoginOptions options;
+  final bool discovering;
+  final bool busy;
+  final ValueChanged<SsoProvider> onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return AnimatedSize(
+      duration: Motion.of(context, Motion.medium),
+      child: Container(
+        padding: const EdgeInsets.all(Insets.lg),
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer.withValues(alpha: 0.5),
+          borderRadius: Radii.all(Radii.lg),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.verified_user_outlined, size: 20, color: scheme.primary),
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: Text(
+                    discovering && !options.hasSso ? l.ssoChecking : l.ssoAvailable,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                if (discovering) const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              ],
+            ),
+            if (options.hasSso) ...[
+              const SizedBox(height: Insets.md),
+              for (final p in options.ssoProviders)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Insets.sm),
+                  child: FilledButton.tonalIcon(
+                    onPressed: busy ? null : () => onSignIn(p),
+                    icon: const Icon(Icons.login),
+                    label: Text(l.ssoSignInWith(p.name)),
+                  ),
+                ),
+              Text(
+                options.passwordLoginEnabled ? l.ssoHint : l.ssoOnlyHint,
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 

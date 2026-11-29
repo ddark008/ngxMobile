@@ -157,7 +157,20 @@ class PaperlessApi {
   static Future<ServerInfo> probe(String baseUrl, {required String token, HttpClientAdapter? adapter}) async {
     final dio = createDio(baseUrl, token: token, adapter: adapter);
     try {
-      final response = await dio.get<Object?>('ui_settings/');
+      Response<Object?> response;
+      Map<String, Object?> user;
+      try {
+        response = await dio.get<Object?>('ui_settings/');
+        user = asMap(asMap(response.data)['user']);
+      } on DioException catch (e) {
+        // Users without any permission (typical for freshly created SSO users)
+        // may not read the UI settings. The token is valid (otherwise 401), and
+        // the profile endpoint is readable by every signed-in user.
+        if (e.response?.statusCode != 403) rethrow;
+        response = await dio.get<Object?>('profile/');
+        final profile = asMap(response.data);
+        user = {'username': asString(profile['email']) ?? asString(profile['first_name'])};
+      }
       if (response.data is! Map) {
         throw const AppException(
           AppErrorKind.unsupportedServer,
@@ -177,7 +190,6 @@ class PaperlessApi {
           message: 'API version $serverApi is too old (minimum ${AppConstants.minApiVersion}).',
         );
       }
-      final user = asMap(asMap(response.data)['user']);
       return ServerInfo(
         apiVersion: serverApi,
         negotiatedApiVersion: serverApi < AppConstants.maxApiVersion ? serverApi : AppConstants.maxApiVersion,

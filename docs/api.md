@@ -7,6 +7,8 @@ maximum comes from the `X-Api-Version` response header. Servers below API v5 are
 | Purpose | Endpoint |
 |---|---|
 | Login (password → token) | `POST /api/token/` |
+| SSO provider discovery | `GET /accounts/login/` (HTML: django-allauth renders one form per provider, `POST /accounts/<type>/<id>/login/`) |
+| SSO token retrieval | `GET /api/profile/` (`auth_token`, with the session cookie from the WebView); `POST /api/profile/generate_auth_token/` only if the user has no token yet |
 | Probe / user | `GET /api/ui_settings/` (+ `X-Api-Version`, `X-Version`) |
 | Statistics | `GET /api/statistics/` |
 | List, filter, search | `GET /api/documents/` (`query`, `title_content`, `tags__id__all`, `is_in_inbox`, `modified__gt`, `ordering`, `page`, `page_size`, `fields`, `truncate_content`) |

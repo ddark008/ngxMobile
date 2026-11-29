@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,7 @@ class AppHarness {
     bool loggedIn = true,
     AppSettings settings = const AppSettings(dynamicColor: false, autoSync: false),
     Size size = const Size(412, 915),
+    List<Override> overrides = const [],
   }) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     FlutterSecureStorage.setMockInitialValues({});
@@ -65,6 +67,7 @@ class AppHarness {
             (ref) => Stream.value(const ConnectivityStatus(hasNetwork: true, isMetered: false)),
           ),
           if (session != null) sessionProvider.overrideWithBuild((ref, notifier) => session),
+          ...overrides,
         ],
         child: const NgxMobileApp(),
       ),

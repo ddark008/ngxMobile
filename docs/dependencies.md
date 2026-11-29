@@ -186,6 +186,10 @@ The full license texts are shown in the app under Settings → About → Open-so
 | [web_socket](https://pub.dev/packages/web_socket) | 1.0.1 | BSD-3-Clause |  |
 | [web_socket_channel](https://pub.dev/packages/web_socket_channel) | 3.0.3 | BSD-3-Clause |  |
 | [webdriver](https://pub.dev/packages/webdriver) | 3.2.0 | Apache-2.0 |  |
+| [webview_flutter](https://pub.dev/packages/webview_flutter) | 4.14.1 | BSD-3-Clause | yes |
+| [webview_flutter_android](https://pub.dev/packages/webview_flutter_android) | 4.14.1 | BSD-3-Clause |  |
+| [webview_flutter_platform_interface](https://pub.dev/packages/webview_flutter_platform_interface) | 2.15.1 | BSD-3-Clause |  |
+| [webview_flutter_wkwebview](https://pub.dev/packages/webview_flutter_wkwebview) | 3.27.2 | BSD-3-Clause |  |
 | [win32](https://pub.dev/packages/win32) | 6.4.0 | BSD-3-Clause |  |
 | [windows_file_picker](https://pub.dev/packages/windows_file_picker) | 2.0.2 | MIT |  |
 | [workmanager](https://pub.dev/packages/workmanager) | 0.10.10 | MIT | yes |

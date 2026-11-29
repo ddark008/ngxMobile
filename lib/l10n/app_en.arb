@@ -761,6 +761,26 @@
   "sortRelevance": "Relevance",
   "sortTitle": "Title",
   "sourceCode": "Source code",
+  "ssoAvailable": "Single sign-on available",
+  "ssoChecking": "Checking login options…",
+  "ssoFailed": "Sign-in could not be completed ({reason}). Please try again.",
+  "@ssoFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ssoHint": "You sign in on your server’s own login page. ngxMobile never sees your SSO password – it only receives your Paperless API token.",
+  "ssoOnlyHint": "This server only allows single sign-on. ngxMobile never sees your SSO password – it only receives your Paperless API token.",
+  "ssoSignInWith": "Sign in with {provider}",
+  "@ssoSignInWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "startPage": "Start page",
   "storageCache": "Document cache",
   "storageDatabase": "Database",

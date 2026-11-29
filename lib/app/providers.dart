@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/errors/app_exception.dart';
 import '../core/logging/app_logger.dart';
+import '../data/api/sso_discovery.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/file_store.dart';
 import '../data/repositories/profile_repository.dart';
@@ -17,6 +18,7 @@ import '../domain/models/app_settings.dart';
 import '../domain/models/document.dart';
 import '../domain/models/label.dart';
 import '../domain/models/server.dart';
+import '../domain/models/sso.dart';
 import '../domain/models/sync_models.dart';
 import '../services/app_lock_service.dart';
 import '../services/notification_service.dart';
@@ -63,6 +65,12 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
 /// Whether files shared from other apps are received (disabled in widget tests,
 /// where the platform channel does not exist).
 final shareIntakeEnabledProvider = Provider<bool>((ref) => true);
+
+/// Looks up the login options (SSO providers) of a server. Overridable in tests.
+final ssoDiscoveryProvider = Provider<Future<LoginOptions> Function(String baseUrl)>(
+  (ref) =>
+      (url) => discoverLoginOptions(url),
+);
 
 /// The app version from the platform (overridden in main).
 final appVersionProvider = Provider<String>((ref) => '0.0.0');

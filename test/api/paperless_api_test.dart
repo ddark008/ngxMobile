@@ -52,6 +52,23 @@ void main() {
       expect(info.username, 'admin');
     });
 
+    test('probe works for users without permissions (fresh SSO users)', () async {
+      mock.restrictedUser = true;
+      final info = await PaperlessApi.probe(server.baseUrl, token: mock.token);
+      expect(info.apiVersion, 10);
+      expect(info.serverVersion, '3.5.1');
+      expect(info.username, 'anna@example.com');
+      mock.restrictedUser = false;
+    });
+
+    test('probe still rejects an invalid token on the fallback path', () {
+      mock.restrictedUser = true;
+      expect(
+        PaperlessApi.probe(server.baseUrl, token: 'wrong'),
+        throwsA(isA<AppException>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      );
+    });
+
     test('probe negotiates down for older servers', () async {
       final old = MockPaperless(apiVersion: 7, serverVersion: '2.8.0');
       final s = MockPaperlessServer(old);

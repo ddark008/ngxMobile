@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ngx_mobile/data/api/paperless_api.dart';
+import 'package:ngx_mobile/data/api/sso_discovery.dart';
 import 'package:ngx_mobile/data/db/app_database.dart';
 import 'package:ngx_mobile/data/repositories/file_store.dart';
 import 'package:ngx_mobile/data/repositories/sync_engine.dart';
@@ -51,6 +52,17 @@ void main() {
     }
     throw StateError('Task $taskId did not finish');
   }
+
+  test('discovers SSO providers (only when PAPERLESS_OIDC_URL points to an SSO-enabled server)', () async {
+    final oidc = Platform.environment['PAPERLESS_OIDC_URL']!;
+    final options = await discoverLoginOptions(oidc);
+    expect(options.hasSso, isTrue);
+    expect(options.ssoProviders.first.loginPath, startsWith('/accounts/'));
+  }, skip: Platform.environment['PAPERLESS_OIDC_URL'] == null ? 'PAPERLESS_OIDC_URL not set' : null);
+
+  test('a server without SSO offers no providers', () async {
+    expect((await discoverLoginOptions(url!)).hasSso, isFalse);
+  }, skip: skip);
 
   test('negotiates a supported API version', () {
     expect(info.apiVersion, greaterThanOrEqualTo(5));

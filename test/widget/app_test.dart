@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ngx_mobile/app/providers.dart';
 import 'package:ngx_mobile/core/l10n.dart';
 import 'package:ngx_mobile/domain/models/app_settings.dart';
+import 'package:ngx_mobile/domain/models/sso.dart';
 import 'package:ngx_mobile/features/documents/document_detail_page.dart';
 import 'package:ngx_mobile/features/lock/app_lock_controller.dart';
 import 'package:ngx_mobile/features/lock/lock_screen.dart';
@@ -27,6 +28,63 @@ void main() {
 
       await app.tap(find.text('API token'));
       expect(find.textContaining('API Auth Token'), findsOneWidget);
+    });
+  });
+
+  group('Single sign-on', () {
+    testWidgets('shows the provider buttons when the server offers SSO', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(
+        loggedIn: false,
+        overrides: [
+          ssoDiscoveryProvider.overrideWithValue(
+            (_) async => const LoginOptions(
+              ssoProviders: [SsoProvider(type: 'oidc', id: 'dex', name: 'Dex SSO')],
+            ),
+          ),
+        ],
+      );
+      expect(find.textContaining('Sign in with'), findsNothing);
+      await tester.enterText(find.byType(TextFormField).first, 'https://paperless.example.com');
+      await tester.pump(const Duration(seconds: 1));
+      await app.settle();
+      expect(find.text('Single sign-on available'), findsOneWidget);
+      expect(find.text('Sign in with Dex SSO'), findsOneWidget);
+      expect(find.text('Password'), findsWidgets, reason: 'password login stays available');
+    });
+
+    testWidgets('SSO-only servers hide the password option', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(
+        loggedIn: false,
+        overrides: [
+          ssoDiscoveryProvider.overrideWithValue(
+            (_) async => const LoginOptions(
+              ssoProviders: [SsoProvider(type: 'oidc', id: 'sso', name: 'Company SSO')],
+              passwordLoginEnabled: false,
+            ),
+          ),
+        ],
+      );
+      await tester.enterText(find.byType(TextFormField).first, 'https://paperless.example.com');
+      await tester.pump(const Duration(seconds: 1));
+      await app.settle();
+      expect(find.text('Sign in with Company SSO'), findsOneWidget);
+      expect(find.textContaining('only allows single sign-on'), findsOneWidget);
+      expect(find.widgetWithText(ButtonSegment<Object?>, 'Password'), findsNothing);
+      expect(find.text('API token'), findsWidgets);
+    });
+
+    testWidgets('no SSO card for a regular server', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(
+        loggedIn: false,
+        overrides: [ssoDiscoveryProvider.overrideWithValue((_) async => const LoginOptions())],
+      );
+      await tester.enterText(find.byType(TextFormField).first, 'https://paperless.example.com');
+      await tester.pump(const Duration(seconds: 1));
+      await app.settle();
+      expect(find.text('Single sign-on available'), findsNothing);
     });
   });
 
