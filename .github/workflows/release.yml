@@ -109,7 +109,7 @@ jobs:
             echo "- Verify with \`sha256sum -c SHA256SUMS.txt\`; the signing certificate is listed in \`signing-certificate.txt\`."
           } >> notes.md
           cat notes.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: ngxMobile ${{ needs.verify.outputs.version }}
           body_path: notes.md
