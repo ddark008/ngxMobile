@@ -45,9 +45,11 @@ String letterFileName(LetterData letter) {
 /// The correspondent matching the recipient (company, otherwise the name),
 /// compared case-insensitively.
 int? matchCorrespondent(LabelStore labels, PostalAddress recipient) {
-  final candidates = [recipient.company, '${recipient.firstName} ${recipient.lastName}', recipient.lastName]
-      .map((s) => s.trim().toLowerCase())
-      .where((s) => s.isNotEmpty);
+  final candidates = [
+    recipient.company,
+    '${recipient.firstName} ${recipient.lastName}',
+    recipient.lastName,
+  ].map((s) => s.trim().toLowerCase()).where((s) => s.isNotEmpty);
   for (final candidate in candidates) {
     for (final label in labels.correspondents.values) {
       if (label.name.trim().toLowerCase() == candidate) return label.id;

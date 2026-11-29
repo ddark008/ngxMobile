@@ -49,7 +49,9 @@ class _AddressBookPageState extends ConsumerState<AddressBookPage> {
   Future<void> _edit([Contact? contact]) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => ContactEditPage(contact: contact ?? Contact(address: const PostalAddress(), isOwn: widget.ownOnly)),
+        builder: (_) => ContactEditPage(
+          contact: contact ?? Contact(address: const PostalAddress(), isOwn: widget.ownOnly),
+        ),
       ),
     );
   }
@@ -79,11 +81,7 @@ class _AddressBookPageState extends ConsumerState<AddressBookPage> {
               onChanged: (_) => setState(() {}),
               trailing: [
                 if (_search.text.isNotEmpty)
-                  IconButton(
-                    tooltip: l.clear,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(_search.clear),
-                  ),
+                  IconButton(tooltip: l.clear, icon: const Icon(Icons.close), onPressed: () => setState(_search.clear)),
               ],
             ),
           ),
@@ -106,7 +104,11 @@ class _AddressBookPageState extends ConsumerState<AddressBookPage> {
                       ].where((s) => s.trim().isNotEmpty).join(', ');
                       return ListTile(
                         leading: CircleAvatar(
-                          child: Icon(c.isOwn ? Icons.home_outlined : (a.company.isNotEmpty ? Icons.business : Icons.person_outline)),
+                          child: Icon(
+                            c.isOwn
+                                ? Icons.home_outlined
+                                : (a.company.isNotEmpty ? Icons.business : Icons.person_outline),
+                          ),
                         ),
                         title: Text(a.displayName.isEmpty ? '—' : a.displayName),
                         subtitle: Text(c.isOwn ? '${l.ownAddress} · $subtitle' : subtitle, maxLines: 2),
@@ -232,9 +234,8 @@ class _LetterAddressPageState extends ConsumerState<LetterAddressPage> {
   }
 
   Future<void> _pick() async {
-    final contact = await Navigator.of(context).push<Contact>(
-      MaterialPageRoute(builder: (_) => AddressBookPage(pick: true, ownOnly: widget.sender)),
-    );
+    final contact = await Navigator.of(context)
+        .push<Contact>(MaterialPageRoute(builder: (_) => AddressBookPage(pick: true, ownOnly: widget.sender)));
     if (contact != null && mounted) Navigator.of(context).pop(contact.address);
   }
 
@@ -249,7 +250,11 @@ class _LetterAddressPageState extends ConsumerState<LetterAddressPage> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(Insets.page, Insets.sm, Insets.page, MediaQuery.paddingOf(context).bottom + 24),
         children: [
-          OutlinedButton.icon(onPressed: _pick, icon: const Icon(Icons.contacts_outlined), label: Text(l.fromAddressBook)),
+          OutlinedButton.icon(
+            onPressed: _pick,
+            icon: const Icon(Icons.contacts_outlined),
+            label: Text(l.fromAddressBook),
+          ),
           const SizedBox(height: Insets.lg),
           AddressForm(key: _form, initial: widget.initial, sender: widget.sender),
           CheckboxListTile(
@@ -312,15 +317,16 @@ class AddressFormState extends State<AddressForm> {
     super.dispose();
   }
 
-  Widget _field(String key, String label, {TextInputType? keyboard, IconData? icon, TextCapitalization? caps}) => Padding(
-    padding: const EdgeInsets.only(bottom: Insets.md),
-    child: TextField(
-      controller: _ctl(key),
-      keyboardType: keyboard,
-      textCapitalization: caps ?? TextCapitalization.words,
-      decoration: InputDecoration(labelText: label, prefixIcon: icon == null ? null : Icon(icon)),
-    ),
-  );
+  Widget _field(String key, String label, {TextInputType? keyboard, IconData? icon, TextCapitalization? caps}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: Insets.md),
+        child: TextField(
+          controller: _ctl(key),
+          keyboardType: keyboard,
+          textCapitalization: caps ?? TextCapitalization.words,
+          decoration: InputDecoration(labelText: label, prefixIcon: icon == null ? null : Icon(icon)),
+        ),
+      );
 
   Widget _row(List<Widget> children, {List<int>? flex}) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,10 +366,18 @@ class AddressFormState extends State<AddressForm> {
         if (!widget.sender) _field('department', l.addressDepartment),
         _field('street', l.addressStreet, icon: Icons.signpost_outlined),
         if (!widget.sender) _field('addressExtra', l.addressExtraLine),
-        _row([
-          _field('postalCode', l.addressPostalCode, keyboard: TextInputType.streetAddress, caps: TextCapitalization.characters),
-          _field('city', l.addressCity),
-        ], flex: [2, 3]),
+        _row(
+          [
+            _field(
+              'postalCode',
+              l.addressPostalCode,
+              keyboard: TextInputType.streetAddress,
+              caps: TextCapitalization.characters,
+            ),
+            _field('city', l.addressCity),
+          ],
+          flex: [2, 3],
+        ),
         Padding(
           padding: const EdgeInsets.only(bottom: Insets.md),
           child: DropdownButtonFormField<String>(
@@ -378,7 +392,13 @@ class AddressFormState extends State<AddressForm> {
         _field('extra', l.addressFurtherDetails, caps: TextCapitalization.sentences),
         if (widget.sender) ...[
           _field('phone', l.addressPhone, keyboard: TextInputType.phone, icon: Icons.phone_outlined),
-          _field('email', l.addressEmail, keyboard: TextInputType.emailAddress, icon: Icons.mail_outline, caps: TextCapitalization.none),
+          _field(
+            'email',
+            l.addressEmail,
+            keyboard: TextInputType.emailAddress,
+            icon: Icons.mail_outline,
+            caps: TextCapitalization.none,
+          ),
         ],
       ],
     );

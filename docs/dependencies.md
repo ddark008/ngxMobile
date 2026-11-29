@@ -13,6 +13,8 @@ The full license texts are shown in the app under Settings → About → Open-so
 | [archive](https://pub.dev/packages/archive) | 4.7.1 | MIT |  |
 | [args](https://pub.dev/packages/args) | 2.7.0 | BSD-3-Clause |  |
 | [async](https://pub.dev/packages/async) | 2.13.1 | BSD-3-Clause |  |
+| [barcode](https://pub.dev/packages/barcode) | 2.2.9 | Apache-2.0 |  |
+| [bidi](https://pub.dev/packages/bidi) | 2.0.13 | MIT |  |
 | [boolean_selector](https://pub.dev/packages/boolean_selector) | 2.1.2 | BSD-3-Clause |  |
 | [build](https://pub.dev/packages/build) | 5.0.0 | BSD-3-Clause |  |
 | [build_config](https://pub.dev/packages/build_config) | 1.4.0 | BSD-3-Clause |  |
@@ -108,6 +110,7 @@ The full license texts are shown in the app under Settings → About → Open-so
 | [material_ui](https://pub.dev/packages/material_ui) | 1.11.1 | BSD-3-Clause | yes |
 | [meta](https://pub.dev/packages/meta) | 1.19.0 | BSD-3-Clause |  |
 | [mime](https://pub.dev/packages/mime) | 2.1.0 | BSD-3-Clause |  |
+| [mobile_scanner](https://pub.dev/packages/mobile_scanner) | 7.5.0 | BSD-3-Clause | yes |
 | [mocktail](https://pub.dev/packages/mocktail) | 1.0.5 | MIT | yes |
 | [native_toolchain_c](https://pub.dev/packages/native_toolchain_c) | 0.19.6 | BSD-3-Clause |  |
 | [nm](https://pub.dev/packages/nm) | 0.6.0 | MPL-2.0 |  |
@@ -116,12 +119,14 @@ The full license texts are shown in the app under Settings → About → Open-so
 | [package_info_plus](https://pub.dev/packages/package_info_plus) | 10.2.2 | BSD-3-Clause | yes |
 | [package_info_plus_platform_interface](https://pub.dev/packages/package_info_plus_platform_interface) | 4.1.0 | BSD-3-Clause |  |
 | [path](https://pub.dev/packages/path) | 1.9.1 | BSD-3-Clause | yes |
+| [path_parsing](https://pub.dev/packages/path_parsing) | 1.1.0 | MIT |  |
 | [path_provider](https://pub.dev/packages/path_provider) | 2.1.6 | BSD-3-Clause | yes |
 | [path_provider_android](https://pub.dev/packages/path_provider_android) | 2.3.1 | BSD-3-Clause |  |
 | [path_provider_foundation](https://pub.dev/packages/path_provider_foundation) | 2.6.0 | BSD-3-Clause |  |
 | [path_provider_linux](https://pub.dev/packages/path_provider_linux) | 2.2.2 | BSD-3-Clause |  |
 | [path_provider_platform_interface](https://pub.dev/packages/path_provider_platform_interface) | 2.1.3 | BSD-3-Clause |  |
 | [path_provider_windows](https://pub.dev/packages/path_provider_windows) | 2.3.0 | BSD-3-Clause |  |
+| [pdf](https://pub.dev/packages/pdf) | 3.13.1 | Apache-2.0 | yes |
 | [pdfium_dart](https://pub.dev/packages/pdfium_dart) | 0.4.4 | MIT |  |
 | [pdfium_flutter](https://pub.dev/packages/pdfium_flutter) | 0.4.4 | MIT |  |
 | [pdfrx](https://pub.dev/packages/pdfrx) | 3.2.0 | MIT | yes |
@@ -134,6 +139,7 @@ The full license texts are shown in the app under Settings → About → Open-so
 | [process](https://pub.dev/packages/process) | 5.0.6 | BSD-3-Clause |  |
 | [pub_semver](https://pub.dev/packages/pub_semver) | 2.2.1 | BSD-3-Clause | yes |
 | [pubspec_parse](https://pub.dev/packages/pubspec_parse) | 1.7.0 | BSD-3-Clause |  |
+| [qr](https://pub.dev/packages/qr) | 3.0.3 | BSD-3-Clause |  |
 | [recase](https://pub.dev/packages/recase) | 4.1.0 | BSD-2-Clause |  |
 | [record_use](https://pub.dev/packages/record_use) | 1.1.1 | BSD-3-Clause |  |
 | [riverpod](https://pub.dev/packages/riverpod) | 3.5.0 | MIT |  |

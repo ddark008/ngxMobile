@@ -45,7 +45,11 @@ class _CodeScannerPageState extends State<CodeScannerPage> {
 
   void _onDetect(BarcodeCapture capture) {
     if (_done) return;
-    final value = capture.barcodes.map((b) => b.rawValue).whereType<String>().where((v) => v.trim().isNotEmpty).firstOrNull;
+    final value = capture.barcodes
+        .map((b) => b.rawValue)
+        .whereType<String>()
+        .where((v) => v.trim().isNotEmpty)
+        .firstOrNull;
     if (value == null) return;
     _done = true;
     HapticFeedback.mediumImpact();
@@ -106,7 +110,9 @@ class _CodeScannerPageState extends State<CodeScannerPage> {
               child: Padding(
                 padding: const EdgeInsets.all(Insets.xxl),
                 child: Text(
-                  error.errorCode == MobileScannerErrorCode.permissionDenied ? l.cameraPermissionDenied : l.cameraUnavailable,
+                  error.errorCode == MobileScannerErrorCode.permissionDenied
+                      ? l.cameraPermissionDenied
+                      : l.cameraUnavailable,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white),
                 ),

@@ -168,7 +168,8 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
     return d.subject.trim().isEmpty && d.body.trim().isEmpty && d.recipient.isEmpty;
   }
 
-  bool get _dirty => _data != null && !_isBlank && (_saved == null || _saved!.toJson().toString() != _current.toJson().toString());
+  bool get _dirty =>
+      _data != null && !_isBlank && (_saved == null || _saved!.toJson().toString() != _current.toJson().toString());
 
   Future<int> _save({bool quiet = false}) async {
     final data = _current;
@@ -268,7 +269,9 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
   Future<void> _preview() async {
     final data = _current;
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => LetterPreviewPage(letter: data, languageCode: letterLanguage(context))),
+      MaterialPageRoute(
+        builder: (_) => LetterPreviewPage(letter: data, languageCode: letterLanguage(context)),
+      ),
     );
   }
 
@@ -351,22 +354,28 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
     final labels = ref.watch(labelStoreProvider);
     final texts = LetterTexts(letterLanguage(context));
 
-    Widget field(TextEditingController c, String label, {String? hint, int? maxLines = 1, int? minLines, IconData? icon}) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: Insets.md),
-          child: TextField(
-            controller: c,
-            maxLines: maxLines,
-            minLines: minLines,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: label,
-              hintText: hint,
-              prefixIcon: icon == null ? null : Icon(icon),
-              alignLabelWithHint: maxLines != 1,
-            ),
-          ),
-        );
+    Widget field(
+      TextEditingController c,
+      String label, {
+      String? hint,
+      int? maxLines = 1,
+      int? minLines,
+      IconData? icon,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: Insets.md),
+      child: TextField(
+        controller: c,
+        maxLines: maxLines,
+        minLines: minLines,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          prefixIcon: icon == null ? null : Icon(icon),
+          alignLabelWithHint: maxLines != 1,
+        ),
+      ),
+    );
 
     return PopScope(
       canPop: true,
@@ -378,7 +387,11 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
         appBar: AppBar(
           title: Text(widget.letterId == null ? l.newLetter : l.editLetter),
           actions: [
-            IconButton(tooltip: l.preview, icon: const Icon(Icons.visibility_outlined), onPressed: _busy ? null : _preview),
+            IconButton(
+              tooltip: l.preview,
+              icon: const Icon(Icons.visibility_outlined),
+              onPressed: _busy ? null : _preview,
+            ),
             IconButton(tooltip: l.saveDraft, icon: const Icon(Icons.save_outlined), onPressed: _busy ? null : _save),
             IconButton(tooltip: l.share, icon: const Icon(Icons.share_outlined), onPressed: _busy ? null : _share),
           ],
@@ -425,7 +438,10 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
             DropdownButtonFormField<String>(
               initialValue: template?.id,
               isExpanded: true,
-              decoration: InputDecoration(labelText: l.letterTemplate, prefixIcon: const Icon(Icons.description_outlined)),
+              decoration: InputDecoration(
+                labelText: l.letterTemplate,
+                prefixIcon: const Icon(Icons.description_outlined),
+              ),
               items: [
                 DropdownMenuItem<String>(child: Text(l.noTemplate)),
                 for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.name)),
@@ -463,14 +479,26 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
             field(_subject, l.letterSubject, icon: Icons.subject),
             Row(
               children: [
-                IconButton(tooltip: l.formatBold, icon: const Icon(Icons.format_bold), onPressed: () => _wrapSelection('**')),
-                IconButton(tooltip: l.formatItalic, icon: const Icon(Icons.format_italic), onPressed: () => _wrapSelection('*')),
+                IconButton(
+                  tooltip: l.formatBold,
+                  icon: const Icon(Icons.format_bold),
+                  onPressed: () => _wrapSelection('**'),
+                ),
+                IconButton(
+                  tooltip: l.formatItalic,
+                  icon: const Icon(Icons.format_italic),
+                  onPressed: () => _wrapSelection('*'),
+                ),
                 IconButton(
                   tooltip: l.formatUnderline,
                   icon: const Icon(Icons.format_underline),
                   onPressed: () => _wrapSelection('__'),
                 ),
-                IconButton(tooltip: l.formatBullet, icon: const Icon(Icons.format_list_bulleted), onPressed: _toggleBullet),
+                IconButton(
+                  tooltip: l.formatBullet,
+                  icon: const Icon(Icons.format_list_bulleted),
+                  onPressed: _toggleBullet,
+                ),
               ],
             ),
             field(_body, l.letterText, maxLines: null, minLines: 10),
@@ -509,12 +537,13 @@ class _LetterEditorPageState extends ConsumerState<LetterEditorPage> {
                 '${letterStyleLabel(l, data.style)}',
               ),
               children: [
-                _LayoutFields(value: data, onChanged: (v) => setState(() => _data = _current.copyWith(
-                  format: v.format,
-                  font: v.font,
-                  fontSize: v.fontSize,
-                  style: v.style,
-                ))),
+                _LayoutFields(
+                  value: data,
+                  onChanged: (v) => setState(
+                    () =>
+                        _data = _current.copyWith(format: v.format, font: v.font, fontSize: v.fontSize, style: v.style),
+                  ),
+                ),
               ],
             ),
             SectionHeader(title: l.letterPaperless),
@@ -626,14 +655,14 @@ class LetterLayoutFields extends StatelessWidget {
           initialValue: format,
           isExpanded: true,
           decoration: InputDecoration(labelText: l.letterFormat, prefixIcon: const Icon(Icons.article_outlined)),
-          items: [for (final f in LetterFormat.values) DropdownMenuItem(value: f, child: Text(letterFormatLabel(l, f)))],
+          items: [
+            for (final f in LetterFormat.values) DropdownMenuItem(value: f, child: Text(letterFormatLabel(l, f))),
+          ],
           onChanged: (v) => onChanged(v ?? format, font, fontSize, style),
         ),
         const SizedBox(height: Insets.md),
         SegmentedButton<LetterStyle>(
-          segments: [
-            for (final s in LetterStyle.values) ButtonSegment(value: s, label: Text(letterStyleLabel(l, s))),
-          ],
+          segments: [for (final s in LetterStyle.values) ButtonSegment(value: s, label: Text(letterStyleLabel(l, s)))],
           selected: {style},
           onSelectionChanged: (v) => onChanged(format, font, fontSize, v.first),
         ),
@@ -645,7 +674,9 @@ class LetterLayoutFields extends StatelessWidget {
               child: DropdownButtonFormField<LetterFont>(
                 initialValue: font,
                 decoration: InputDecoration(labelText: l.letterFont),
-                items: [for (final f in LetterFont.values) DropdownMenuItem(value: f, child: Text(letterFontLabel(l, f)))],
+                items: [
+                  for (final f in LetterFont.values) DropdownMenuItem(value: f, child: Text(letterFontLabel(l, f))),
+                ],
                 onChanged: (v) => onChanged(format, v ?? font, fontSize, style),
               ),
             ),
@@ -655,7 +686,9 @@ class LetterLayoutFields extends StatelessWidget {
               child: DropdownButtonFormField<int>(
                 initialValue: fontSize,
                 decoration: InputDecoration(labelText: l.letterFontSize),
-                items: [for (final s in const [10, 11, 12]) DropdownMenuItem(value: s, child: Text('$s pt'))],
+                items: [
+                  for (final s in const [10, 11, 12]) DropdownMenuItem(value: s, child: Text('$s pt')),
+                ],
                 onChanged: (v) => onChanged(format, font, v ?? fontSize, style),
               ),
             ),

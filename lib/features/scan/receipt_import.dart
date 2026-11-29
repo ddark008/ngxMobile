@@ -21,7 +21,9 @@ enum ReceiptCodeKind {
 ReceiptCodeKind classifyReceiptCode(String raw) {
   final value = raw.trim();
   final uri = Uri.tryParse(value);
-  if (uri != null && (uri.isScheme('https') || uri.isScheme('http')) && uri.host.isNotEmpty) return ReceiptCodeKind.link;
+  if (uri != null && (uri.isScheme('https') || uri.isScheme('http')) && uri.host.isNotEmpty) {
+    return ReceiptCodeKind.link;
+  }
   if (RegExp(r'^V0;', caseSensitive: false).hasMatch(value)) return ReceiptCodeKind.tseSignature;
   return ReceiptCodeKind.other;
 }
@@ -72,12 +74,7 @@ class DownloadedReceipt {
 /// Downloads a digital receipt. HTML pages are searched for the actual PDF
 /// (one level deep). Max. 25 MB. Throws [AppException] with kind
 /// `notFound` when no document could be found.
-Future<DownloadedReceipt> downloadReceipt(
-  Uri url, {
-  required Directory targetDir,
-  Dio? dio,
-  DateTime? now,
-}) async {
+Future<DownloadedReceipt> downloadReceipt(Uri url, {required Directory targetDir, Dio? dio, DateTime? now}) async {
   final client =
       dio ??
       Dio(

@@ -207,11 +207,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'general',
             builder: (c, s) => const GeneralSettingsPage(),
           ),
-          GoRoute(
-            parentNavigatorKey: rootNavigatorKey,
-            path: 'letters',
-            builder: (c, s) => const LetterSettingsPage(),
-          ),
+          GoRoute(parentNavigatorKey: rootNavigatorKey, path: 'letters', builder: (c, s) => const LetterSettingsPage()),
           GoRoute(
             parentNavigatorKey: rootNavigatorKey,
             path: 'scanner',

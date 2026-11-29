@@ -78,7 +78,8 @@ Future<void> scanReceipt(BuildContext context, WidgetRef ref) async {
   if (session == null) return;
   final raw = await Navigator.of(context).push<String>(
     MaterialPageRoute(
-      builder: (_) => CodeScannerPage(title: l.scanReceipt, hint: l.scanReceiptHint, formats: const [BarcodeFormat.qrCode]),
+      builder: (_) =>
+          CodeScannerPage(title: l.scanReceipt, hint: l.scanReceiptHint, formats: const [BarcodeFormat.qrCode]),
     ),
   );
   if (raw == null || !context.mounted) return;
@@ -87,7 +88,11 @@ Future<void> scanReceipt(BuildContext context, WidgetRef ref) async {
       await _info(context, l.receiptTseTitle, l.receiptTseMessage);
       return;
     case ReceiptCodeKind.other:
-      await _info(context, l.receiptNoLinkTitle, l.receiptNoLinkMessage(raw.length > 120 ? '${raw.substring(0, 120)}…' : raw));
+      await _info(
+        context,
+        l.receiptNoLinkTitle,
+        l.receiptNoLinkMessage(raw.length > 120 ? '${raw.substring(0, 120)}…' : raw),
+      );
       return;
     case ReceiptCodeKind.link:
       break;

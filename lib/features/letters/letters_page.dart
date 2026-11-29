@@ -11,9 +11,11 @@ import 'address_book_page.dart';
 import 'letter_editor_page.dart';
 import 'letter_templates.dart';
 
-Future<void> openLetterEditor(BuildContext context, {int? letterId, String? templateId}) =>
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => LetterEditorPage(letterId: letterId, templateId: templateId)),
+Future<void> openLetterEditor(BuildContext context, {int? letterId, String? templateId}) => Navigator.of(context)
+    .push<void>(
+      MaterialPageRoute(
+        builder: (_) => LetterEditorPage(letterId: letterId, templateId: templateId),
+      ),
     );
 
 /// Drafts and filed letters.
@@ -149,7 +151,9 @@ class LetterTemplatesPage extends ConsumerWidget {
         tooltip: t.builtIn ? l.duplicateTemplate : l.edit,
         icon: Icon(t.builtIn ? Icons.copy_outlined : Icons.edit_outlined),
         onPressed: () => Navigator.of(context).push<void>(
-          MaterialPageRoute(builder: (_) => TemplateEditPage(template: t, copy: t.builtIn)),
+          MaterialPageRoute(
+            builder: (_) => TemplateEditPage(template: t, copy: t.builtIn),
+          ),
         ),
       ),
     );
@@ -214,7 +218,13 @@ class _TemplateEditPageState extends ConsumerState<TemplateEditPage> {
     }
     await ref
         .read(letterRepositoryProvider)
-        .saveTemplate(id: _id, name: _name.text, subject: _subject.text, body: _body.text, enclosures: _enclosures.text);
+        .saveTemplate(
+          id: _id,
+          name: _name.text,
+          subject: _subject.text,
+          body: _body.text,
+          enclosures: _enclosures.text,
+        );
     if (mounted) Navigator.of(context).pop();
   }
 

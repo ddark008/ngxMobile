@@ -15,12 +15,7 @@ import 'settings_widgets.dart';
 
 /// Tiles for a document type and tags of the active server.
 class _FilingTiles extends ConsumerWidget {
-  const _FilingTiles({
-    required this.typeId,
-    required this.tagIds,
-    required this.onType,
-    required this.onTags,
-  });
+  const _FilingTiles({required this.typeId, required this.tagIds, required this.onType, required this.onTags});
 
   final int? typeId;
   final List<int> tagIds;
