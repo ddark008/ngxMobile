@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
 ### Added
 - "Keep all documents offline" (Settings → Sync & offline): the sync downloads the files of all
   documents (newest first), keeps them up to date and exempts them from the cache limit. Respects
