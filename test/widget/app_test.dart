@@ -104,6 +104,24 @@ void main() {
       expect(find.text('Correspondents'), findsOneWidget);
     });
 
+    testWidgets('labels stay on one line with a large system font on narrow phones', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final app = AppHarness(tester);
+      await app.start(size: const Size(560, 720));
+      await tester.runAsync(
+        () => app.container.read(settingsProvider.notifier).update((s) => s.copyWith(localeCode: 'de')),
+      );
+      await app.settle();
+      double labelHeight(String label) =>
+          tester.getSize(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)).first).height;
+      final single = labelHeight('Start');
+      for (final label in ['Dokumente', 'Suche', 'Favoriten', 'Mehr']) {
+        expect(labelHeight(label), single, reason: '"$label" wraps');
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('navigation rail on tablets', (tester) async {
       final app = AppHarness(tester);
       await app.start(size: const Size(1280, 800));
