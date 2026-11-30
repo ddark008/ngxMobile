@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/utils/json.dart';
+import '../../domain/models/custom_field.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/server.dart';
 import '../../domain/models/sync_models.dart';
@@ -88,7 +90,7 @@ class SyncEngine {
   static const _mirrorFields =
       'id,title,created,created_date,added,modified,correspondent,'
       'document_type,storage_path,tags,archive_serial_number,original_file_name,'
-      'archived_file_name,mime_type,page_count,owner,user_can_change,notes';
+      'archived_file_name,mime_type,page_count,owner,user_can_change,notes,custom_fields';
 
   Future<DateTime?> lastSuccess() async {
     final raw = await db.readState(profileId, _kLastSuccess);
@@ -418,6 +420,55 @@ class SyncEngine {
     return false;
   }
 
+  /// Page operations (rotate, delete pages, merge, split) need the server:
+  /// Paperless-ngx edits the PDF in its task queue. Waits until the server
+  /// finished; for rotate and delete pages also until the changed document is
+  /// available, which then replaces the local copy (new thumbnail and file).
+  /// Merge and split create new documents that the server consumes
+  /// afterwards like uploads.
+  Future<void> editPages(
+    List<PaperlessDocument> docs,
+    BulkMethod method,
+    Map<String, Object?> parameters, {
+    Duration versionTimeout = const Duration(seconds: 90),
+    Duration pollInterval = const Duration(seconds: 1),
+  }) async {
+    final waitsForVersion = method == BulkMethod.rotate || method == BulkMethod.deletePages;
+    // The server state right before the edit; the local copy may be older.
+    final baselines = waitsForVersion
+        ? [for (final d in docs) await api.getDocument(d.id)]
+        : const <PaperlessDocument>[];
+    final taskId = await api.bulkEdit(docs.map((d) => d.id).toList(), method, parameters);
+    if (taskId != null) {
+      final task = await api.waitForTask(taskId, timeout: const Duration(minutes: 3));
+      if (task != null && task.state == TaskState.failure) {
+        throw AppException(AppErrorKind.server, message: task.message ?? 'PDF edit failed');
+      }
+    }
+    if (!waitsForVersion) return;
+    final deadline = DateTime.now().add(versionTimeout);
+    final removedPages = method == BulkMethod.deletePages ? asIntList(parameters['pages']).toSet().length : 0;
+    for (final doc in baselines) {
+      // The new file version is written by a follow-up task. Wait until the
+      // document changed (and lost the deleted pages), then until it is
+      // stable, so the cached copy, thumbnail and file are final.
+      PaperlessDocument? previous;
+      while (true) {
+        final current = await api.getDocument(doc.id);
+        final changed =
+            current.modified != doc.modified &&
+            (removedPages == 0 || doc.pageCount == null || current.pageCount == doc.pageCount! - removedPages);
+        final stable = changed && previous != null && previous.modified == current.modified;
+        if (stable || DateTime.now().isAfter(deadline)) {
+          await documents.cacheDocuments([current], withContent: true);
+          break;
+        }
+        previous = changed ? current : null;
+        await Future<void>.delayed(pollInterval);
+      }
+    }
+  }
+
   static Map<String, Object?> _bulkToFields(PaperlessDocument doc, BulkMethod method, Map<String, Object?> p) {
     Set<int> ids(Object? v) => v is List ? v.whereType<int>().toSet() : const {};
     switch (method) {
@@ -436,8 +487,24 @@ class SyncEngine {
       case BulkMethod.modifyTags:
         final tags = {...doc.tagIds, ...ids(p['add_tags'])}.difference(ids(p['remove_tags']));
         return {DocumentField.tags: tags.toList()..sort()};
+      case BulkMethod.modifyCustomFields:
+        final values = customFieldMap(doc.editableValues()[DocumentField.customFields]);
+        final add = asMap(p['add_custom_fields']);
+        for (final e in add.entries) {
+          if (int.tryParse(e.key) case final id?) values[id] = e.value;
+        }
+        for (final id in asIntList(p['remove_custom_fields'])) {
+          values.remove(id);
+        }
+        return {
+          DocumentField.customFields: customFieldsToJson(values.entries.map((e) => CustomFieldValue(e.key, e.value))),
+        };
       case BulkMethod.delete:
       case BulkMethod.reprocess:
+      case BulkMethod.rotate:
+      case BulkMethod.deletePages:
+      case BulkMethod.merge:
+      case BulkMethod.split:
         throw ArgumentError('$method cannot be queued');
     }
   }

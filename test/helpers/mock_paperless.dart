@@ -40,9 +40,19 @@ class MockPaperless {
     'document_types': {},
     'storage_paths': {},
   };
+  final Map<int, Map<String, Object?>> customFields = {};
   final Map<int, List<Map<String, Object?>>> notes = {};
   final Map<String, Map<String, Object?>> tasks = {};
   final List<int> trash = [];
+
+  /// Like the real server, rotate / delete pages write the new file version
+  /// in a follow-up task: the change becomes visible after this many reads
+  /// of the document.
+  int pageVersionDelayReads = 0;
+  final Map<int, (int, void Function())> _pendingVersions = {};
+
+  /// Bulk edit tasks fail (page operations on a broken PDF, …).
+  bool failBulkTasks = false;
 
   /// Status of tasks created by uploads: `success` (default) or `failure`.
   String uploadOutcome = 'success';
@@ -71,6 +81,12 @@ class MockPaperless {
     return id;
   }
 
+  int addCustomField(String name, String type, {Map<String, Object?>? extra}) {
+    final id = _nextId++;
+    customFields[id] = {'id': id, 'name': name, 'data_type': type, 'extra_data': extra, 'document_count': 0};
+    return id;
+  }
+
   int addDocument({
     required String title,
     String content = '',
@@ -80,6 +96,8 @@ class MockPaperless {
     int? storagePath,
     List<int> tags = const [],
     int? asn,
+    int pageCount = 1,
+    Map<int, Object?> customFieldValues = const {},
   }) {
     final id = _nextId++;
     final now = _now();
@@ -99,7 +117,10 @@ class MockPaperless {
       'original_file_name': '$title.pdf',
       'archived_file_name': '$title.pdf',
       'mime_type': 'application/pdf',
-      'page_count': 1,
+      'page_count': pageCount,
+      'custom_fields': [
+        for (final e in customFieldValues.entries) {'field': e.key, 'value': e.value},
+      ],
       'owner': 1,
       'user_can_change': true,
       'notes': <Object>[],
@@ -175,11 +196,19 @@ class MockPaperless {
         });
       case ['documents'] when request.method == 'GET':
         return ok(_listDocuments(request.query));
+      case ['custom_fields'] when request.method == 'GET':
+        return ok({'count': customFields.length, 'next': null, 'results': customFields.values.toList()});
       case ['documents', 'bulk_edit'] when request.method == 'POST':
         _bulkEdit(request.jsonBody);
         if (apiVersion < 10) return ok({'result': 'OK'});
         final taskId = 'bulk-${_nextId++}';
-        tasks[taskId] = {'task_id': taskId, 'status': 'success', 'result_data': <String, Object?>{}};
+        tasks[taskId] = failBulkTasks
+            ? {
+                'task_id': taskId,
+                'status': 'failure',
+                'result_data': {'error': 'Error editing PDF'},
+              }
+            : {'task_id': taskId, 'status': 'success', 'result_data': <String, Object?>{}};
         return ok({'result': 'OK', 'task_id': taskId});
       case ['documents', 'post_document'] when request.method == 'POST':
         final taskId = 'task-${_nextId++}';
@@ -196,6 +225,15 @@ class MockPaperless {
         };
         return ok(taskId);
       case ['documents', final id] when request.method == 'GET':
+        final pending = _pendingVersions[int.parse(id)];
+        if (pending != null) {
+          if (pending.$1 <= 0) {
+            _pendingVersions.remove(int.parse(id));
+            pending.$2();
+          } else {
+            _pendingVersions[int.parse(id)] = (pending.$1 - 1, pending.$2);
+          }
+        }
         final doc = documents[int.parse(id)];
         return doc == null ? ok({'detail': 'Not found.'}, 404) : ok(_docJson(doc));
       case ['documents', final id] when request.method == 'PATCH':
@@ -351,6 +389,11 @@ class MockPaperless {
           .toSet();
       docs = docs.where((d) => (d['tags']! as List).any(inbox.contains));
     }
+    if (q['custom_field_query'] != null) {
+      final query = jsonDecode(q['custom_field_query']!) as List;
+      final terms = query.first == 'AND' ? (query[1] as List).cast<List<Object?>>() : [query.cast<Object?>()];
+      docs = docs.where((d) => terms.every((t) => _matchesCustomField(d, t)));
+    }
     if (q['modified__gt'] != null) {
       final since = DateTime.parse(q['modified__gt']!);
       docs = docs.where((d) => DateTime.parse(d['modified']! as String).isAfter(since));
@@ -392,9 +435,59 @@ class MockPaperless {
     };
   }
 
+  bool _matchesCustomField(Map<String, Object?> doc, List<Object?> term) {
+    final [field, op, expected] = term;
+    final instance = (doc['custom_fields']! as List)
+        .cast<Map<String, Object?>>()
+        .where((f) => f['field'] == field)
+        .firstOrNull;
+    if (instance == null) return false;
+    final value = instance['value'];
+    num? number(Object? v) => v is num ? v : num.tryParse('$v'.replaceAll(RegExp('^[A-Z]{3}'), ''));
+    int cmp() =>
+        value is String && expected is String ? value.compareTo(expected) : number(value)!.compareTo(number(expected)!);
+    return switch (op) {
+      'exists' => true,
+      'icontains' => '$value'.toLowerCase().contains('$expected'.toLowerCase()),
+      'exact' => value == expected,
+      'in' => (expected! as List).contains(value),
+      'gte' => value != null && cmp() >= 0,
+      'lte' => value != null && cmp() <= 0,
+      _ => throw UnsupportedError('custom field op $op'),
+    };
+  }
+
+  /// Every page operation received: (method, document ids, parameters).
+  final List<(String, List<int>, Map<String, Object?>)> pageOperations = [];
+
   Object? _bulkEdit(Map<String, Object?> body) {
     final ids = (body['documents']! as List).cast<int>();
     final params = (body['parameters'] as Map?)?.cast<String, Object?>() ?? const {};
+    final method = body['method']! as String;
+    if (const {'rotate', 'delete_pages', 'merge', 'split'}.contains(method)) {
+      pageOperations.add((method, ids, params));
+    }
+    if (method == 'merge') {
+      final sources = ids.map((id) => documents[id]!).toList();
+      final meta = documents[params['metadata_document_id'] ?? ids.first]!;
+      final merged = addDocument(
+        title: '${meta['title']} (merged)',
+        tags: (meta['tags']! as List).cast<int>(),
+        pageCount: sources.fold(0, (sum, d) => sum + (d['page_count']! as int)),
+      );
+      if (params['delete_originals'] == true) ids.forEach(documents.remove);
+      return {'result': 'OK', 'created': merged};
+    }
+    if (method == 'split') {
+      final doc = documents[ids.single]!;
+      final parts = '${params['pages']}'.split(',');
+      for (final (i, range) in parts.indexed) {
+        final bounds = range.split('-').map(int.parse).toList();
+        addDocument(title: '${doc['title']} (split ${i + 1})', pageCount: bounds.last - bounds.first + 1);
+      }
+      if (params['delete_originals'] == true) documents.remove(ids.single);
+      return {'result': 'OK'};
+    }
     for (final id in ids) {
       final d = documents[id];
       if (d == null) continue;
@@ -415,6 +508,29 @@ class MockPaperless {
             if (!tags.contains(t)) tags.add(t);
           }
           tags.removeWhere((params['remove_tags']! as List).contains);
+        case 'modify_custom_fields':
+          final values = (d['custom_fields']! as List).cast<Map<String, Object?>>();
+          final add = (params['add_custom_fields'] as Map?)?.cast<String, Object?>() ?? const {};
+          for (final e in add.entries) {
+            values
+              ..removeWhere((v) => '${v['field']}' == e.key)
+              ..add({'field': int.parse(e.key), 'value': e.value});
+          }
+          values.removeWhere((v) => ((params['remove_custom_fields'] as List?) ?? const []).contains(v['field']));
+        case 'rotate' || 'delete_pages':
+          void apply() {
+            if (method == 'rotate') {
+              d['rotation'] = (((d['rotation'] as int?) ?? 0) + (params['degrees']! as int)) % 360;
+            } else {
+              d['page_count'] = (d['page_count']! as int) - (params['pages']! as List).length;
+            }
+            d['modified'] = _now();
+          }
+          if (pageVersionDelayReads > 0) {
+            _pendingVersions[id] = (pageVersionDelayReads, apply);
+            continue;
+          }
+          apply();
         case 'delete':
           documents.remove(id);
           continue;

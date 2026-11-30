@@ -9,6 +9,7 @@ import '../../core/constants.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/utils/json.dart';
+import '../../domain/models/custom_field.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/document_filter.dart';
 import '../../domain/models/label.dart';
@@ -38,8 +39,16 @@ enum BulkMethod {
   addTag('add_tag'),
   removeTag('remove_tag'),
   modifyTags('modify_tags'),
+  modifyCustomFields('modify_custom_fields'),
   delete('delete'),
-  reprocess('reprocess');
+  reprocess('reprocess'),
+
+  /// Page operations (Paperless-ngx ≥ 2.3). They create new file versions or
+  /// new documents in the server's task queue.
+  rotate('rotate'),
+  deletePages('delete_pages'),
+  merge('merge'),
+  split('split');
 
   const BulkMethod(this.apiName);
   final String apiName;
@@ -483,6 +492,23 @@ class PaperlessApi {
       data: {'action': action, 'documents': ids},
       options: Options(contentType: Headers.jsonContentType),
     );
+  });
+
+  // ---------------------------------------------------------------------------
+  // Custom fields
+  // ---------------------------------------------------------------------------
+
+  Future<List<CustomField>> getCustomFields() => _guard(() async {
+    final fields = <CustomField>[];
+    var page = 1;
+    while (true) {
+      final r = await _dio.get<Object?>('custom_fields/', queryParameters: {'page_size': 1000, 'page': page});
+      final map = asMap(r.data);
+      fields.addAll(_parseList(r.data, CustomField.fromJson));
+      if (r.data is List || map['next'] == null) break;
+      page++;
+    }
+    return fields;
   });
 
   // ---------------------------------------------------------------------------

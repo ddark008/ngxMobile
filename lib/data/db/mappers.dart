@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../domain/models/custom_field.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/label.dart';
 import '../../domain/models/server.dart';
@@ -32,6 +33,7 @@ extension CachedDocumentMapping on CachedDocument {
     ownerId: ownerId,
     userCanChange: userCanChange,
     notesCount: notesCount,
+    customFields: parseCustomFieldValues(jsonDecode(customFields)),
   );
 }
 
@@ -58,6 +60,7 @@ extension DocumentToCompanion on PaperlessDocument {
     ownerId: Value(ownerId),
     userCanChange: Value(userCanChange),
     notesCount: Value(notesCount),
+    customFields: Value(jsonEncode(customFieldsToJson(customFields))),
     cachedAt: Value(DateTime.now()),
   );
 }

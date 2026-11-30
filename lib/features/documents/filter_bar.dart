@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../domain/models/document_filter.dart';
 import '../../domain/models/label.dart';
 import '../../shared/widgets/label_picker.dart';
+import 'custom_field_filter.dart';
 
 /// Horizontal row of filter chips. Each chip opens a picker; active chips
 /// show the selection so the current filter is always visible.
@@ -93,6 +94,8 @@ class FilterBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final store = ref.watch(labelStoreProvider);
+    final customFields = ref.watch(customFieldsProvider).value ?? const {};
+    final hasCustomFields = customFields.isNotEmpty;
     final hasDate = filter.createdFrom != null || filter.createdTo != null;
     final dateLabel = !hasDate
         ? l.filterDate
@@ -157,6 +160,20 @@ class FilterBar extends ConsumerWidget {
             onTap: () => _pick(context, LabelKind.storagePath),
           ),
           chip(label: dateLabel, icon: Icons.event_outlined, selected: hasDate, onTap: () => _pickDate(context)),
+          if (hasCustomFields || filter.customFields.isNotEmpty)
+            chip(
+              label: switch (filter.customFields) {
+                [] => l.customFieldsShort,
+                [final c] => describeCondition(context, customFields[c.fieldId], c),
+                final all => '${l.customFieldsShort} · ${all.length}',
+              },
+              icon: Icons.dashboard_customize_outlined,
+              selected: filter.customFields.isNotEmpty,
+              onTap: () async {
+                final result = await editCustomFieldFilter(context, filter.customFields);
+                if (result != null) onChanged(filter.copyWith(customFields: result));
+              },
+            ),
         ],
       ),
     );

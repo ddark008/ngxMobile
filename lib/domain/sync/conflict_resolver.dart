@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/utils/json.dart';
+import '../models/custom_field.dart';
 import '../models/document.dart';
 
 /// Outcome of merging a local change with the current server state.
@@ -50,6 +51,9 @@ enum ConflictChoice {
 /// * Tags are merged as sets: tags added locally are added, tags removed
 ///   locally are removed, all other server-side tag changes are kept. Tag
 ///   edits therefore never conflict.
+/// * Custom fields are merged per field the same way as scalar fields: a
+///   field changed (or added/removed) locally is applied unless the server
+///   changed that same field to a different value.
 abstract final class ConflictResolver {
   static MergeOutcome merge({
     required Map<String, Object?> local,
@@ -76,6 +80,20 @@ abstract final class ConflictResolver {
         continue;
       }
 
+      if (field == DocumentField.customFields) {
+        final (merged, conflicting) = mergeCustomFields(
+          local: customFieldMap(localValue),
+          base: customFieldMap(base[field]),
+          server: customFieldMap(serverValue),
+        );
+        if (conflicting) {
+          conflicts[field] = (localValue, serverValue);
+        } else if (!valuesEqual(merged, serverValue)) {
+          patch[field] = merged;
+        }
+        continue;
+      }
+
       if (valuesEqual(localValue, serverValue)) continue;
       if (!base.containsKey(field) || valuesEqual(base[field], serverValue)) {
         patch[field] = localValue;
@@ -93,6 +111,37 @@ abstract final class ConflictResolver {
     final added = local.difference(base);
     final removed = base.difference(local);
     return server.union(added).difference(removed);
+  }
+
+  /// Applies the locally changed custom fields to the server's values.
+  /// Returns the merged API list and whether a field was changed differently
+  /// on both sides.
+  static (List<Map<String, Object?>>, bool) mergeCustomFields({
+    required Map<int, Object?> local,
+    required Map<int, Object?> base,
+    required Map<int, Object?> server,
+  }) {
+    final merged = {...server};
+    var conflicting = false;
+    for (final id in {...local.keys, ...base.keys}) {
+      final inLocal = local.containsKey(id);
+      final inBase = base.containsKey(id);
+      final inServer = server.containsKey(id);
+      final locallyChanged = inLocal != inBase || !customValueEquals(local[id], base[id]);
+      if (!locallyChanged) continue;
+      final serverUnchanged = inServer == inBase && customValueEquals(server[id], base[id]);
+      final sameAsLocal = inServer == inLocal && customValueEquals(server[id], local[id]);
+      if (!serverUnchanged && !sameAsLocal) {
+        conflicting = true;
+        continue;
+      }
+      if (inLocal) {
+        merged[id] = local[id];
+      } else {
+        merged.remove(id);
+      }
+    }
+    return (customFieldsToJson(merged.entries.map((e) => CustomFieldValue(e.key, e.value))), conflicting);
   }
 
   /// Resolves a conflict according to the user's [choice]. Returns the patch
@@ -118,7 +167,20 @@ abstract final class ConflictResolver {
   }
 
   static bool valuesEqual(Object? a, Object? b) {
-    if (a is List && b is List) return listEquals(a, b);
+    if (a is List && b is List) {
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        final (x, y) = (a[i], b[i]);
+        if (x is Map && y is Map) {
+          if (!mapEquals(asMap(x).map((k, v) => MapEntry(k, '$v')), asMap(y).map((k, v) => MapEntry(k, '$v')))) {
+            return false;
+          }
+        } else if (!valuesEqual(x, y)) {
+          return false;
+        }
+      }
+      return true;
+    }
     if (a is String && b is String) return a.trim() == b.trim();
     if (a is num && b is num) return a == b;
     return a == b;

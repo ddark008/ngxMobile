@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   documents (newest first), keeps them up to date and exempts them from the cache limit. Respects
   "Wi-Fi only", continues interrupted downloads with the next sync and shows the progress
   ("12 of 340") and how many documents are on the device.
+- Custom fields: values are shown in the document details (amounts with currency, dates, selection
+  labels, links, linked documents that open on tap), can be edited, added and removed when editing a
+  document, and the new "Fields" filter finds documents by value range, text, selection, yes/no or
+  presence. Values are part of the offline mirror; offline edits are merged per field during sync,
+  so a field changed on the server meanwhile is kept and only real conflicts ask for a decision.
+- Edit pages: rotate, delete pages and split a document (Edit pages in the document menu, with page
+  previews), merge and rotate several selected documents. Paperless-ngx edits the PDF on the server;
+  the app waits for the new version and refreshes thumbnail and file.
+
+### Fixed
+- Bottom navigation labels no longer wrap with a large system font size.
 
 ## [1.2.0] - 2026-11-29
 

@@ -25,6 +25,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get active => 'Active';
 
   @override
+  String get add => 'Add';
+
+  @override
+  String get addCustomField => 'Add field';
+
+  @override
   String get addFavorite => 'Add to favorites';
 
   @override
@@ -296,6 +302,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get cannotDeleteAllPages => 'At least one page has to remain';
+
+  @override
   String get certificateExpired => 'Expired';
 
   @override
@@ -344,6 +353,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certificatesSubtitle => 'Client certificate (mTLS), own CA, self-signed certificates';
+
+  @override
+  String get cfAddCondition => 'Add condition';
+
+  @override
+  String get cfByValue => 'Value';
+
+  @override
+  String cfConditionContains(String name, String text) {
+    return '$name contains \"$text\"';
+  }
+
+  @override
+  String cfConditionExists(String name) {
+    return '$name is set';
+  }
+
+  @override
+  String get cfContains => 'Contains';
+
+  @override
+  String get cfFilterEmpty => 'Filter by the values of custom fields, e.g. an amount range or a due date.';
+
+  @override
+  String get cfFrom => 'From';
+
+  @override
+  String get cfHasField => 'Has field';
+
+  @override
+  String cfHasFieldHint(String name) {
+    return 'Shows documents that have the field \"$name\", whatever its value.';
+  }
+
+  @override
+  String get cfTo => 'To';
+
+  @override
+  String get cfTypeBoolean => 'Yes/no';
+
+  @override
+  String get cfTypeDate => 'Date';
+
+  @override
+  String get cfTypeDocumentLink => 'Document link';
+
+  @override
+  String get cfTypeInteger => 'Whole number';
+
+  @override
+  String get cfTypeLongText => 'Long text';
+
+  @override
+  String get cfTypeMonetary => 'Amount of money';
+
+  @override
+  String get cfTypeNumber => 'Number';
+
+  @override
+  String get cfTypeSelect => 'Selection';
+
+  @override
+  String get cfTypeText => 'Text';
+
+  @override
+  String get cfTypeUrl => 'Link';
 
   @override
   String get changeDelete => 'Delete';
@@ -539,6 +614,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get created => 'Created';
 
   @override
+  String get currency => 'Currency';
+
+  @override
+  String get currencyHint => 'Three-letter code such as EUR or USD; empty = server default';
+
+  @override
+  String get customFields => 'Custom fields';
+
+  @override
+  String get customFieldsShort => 'Fields';
+
+  @override
   String get customRange => 'Custom range…';
 
   @override
@@ -633,6 +720,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteNoteMessage => 'This cannot be undone.';
+
+  @override
+  String get deleteOriginal => 'Delete original afterwards';
+
+  @override
+  String get deleteOriginals => 'Delete originals';
+
+  @override
+  String get deleteOriginalsHint => 'After the new document was created successfully';
+
+  @override
+  String get deletePages => 'Delete pages';
+
+  @override
+  String deletePagesConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count selected pages are removed from the document.',
+      one: 'The selected page is removed from the document.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deletePagesHint => 'Tap the pages to delete';
 
   @override
   String get deletePermanently => 'Delete permanently';
@@ -789,6 +902,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editOfflineHint =>
       'You are offline. Changes are saved locally and synced automatically; conflicts with newer server data are detected.';
+
+  @override
+  String get editPages => 'Edit pages';
 
   @override
   String get editServer => 'Edit server';
@@ -1012,6 +1128,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get integration => 'Integration';
+
+  @override
+  String get invalidNumber => 'Enter a valid number';
 
   @override
   String get invalidUrl => 'Enter a valid http(s) address';
@@ -1263,6 +1382,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenses => 'Open-source licenses';
 
   @override
+  String get linkDocument => 'Link document';
+
+  @override
+  String linkedDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linked documents',
+      one: '1 linked document',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get listLayout => 'Layout';
 
   @override
@@ -1300,10 +1433,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageStorage => 'Manage storage';
 
   @override
+  String get merge => 'Merge';
+
+  @override
   String get mergeChanges => 'Apply only non-conflicting changes';
 
   @override
+  String get mergeDocuments => 'Merge documents';
+
+  @override
+  String get mergeHint => 'Drag to change the order. The selected document provides title, tags and other metadata.';
+
+  @override
+  String get mergeQueued => 'The merged document is being processed and appears shortly';
+
+  @override
   String get metadataOptional => 'Metadata (optional)';
+
+  @override
+  String get metadataSource => 'Metadata';
 
   @override
   String minutes(int count) {
@@ -1372,10 +1520,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newTemplate => 'New template';
 
   @override
+  String get no => 'No';
+
+  @override
   String get noContent => 'No text content';
 
   @override
   String get noContentMessage => 'Paperless-ngx did not recognise any text in this document.';
+
+  @override
+  String get noCustomFieldsOnServer =>
+      'No custom fields are set up on the server. They are created in the Paperless-ngx web interface.';
 
   @override
   String get noDocuments => 'No documents';
@@ -1641,9 +1796,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get owner => 'Owner';
 
   @override
+  String pageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages', one: '1 page');
+    return '$_temp0';
+  }
+
+  @override
+  String pageNumber(int page) {
+    return 'Page $page';
+  }
+
+  @override
   String pageOf(int page, int count) {
     return 'Page $page of $count';
   }
+
+  @override
+  String get pageOperationRunning => 'Paperless-ngx is editing the PDF…';
+
+  @override
+  String get pageOperationsOnline => 'Editing pages needs a connection to the server';
 
   @override
   String get pageOverview => 'Page overview';
@@ -1655,6 +1827,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pages => 'Pages';
+
+  @override
+  String pagesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages selected',
+      one: '1 page selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesUpdated => 'Document updated';
 
   @override
   String get paperlessDisclaimer =>
@@ -1819,6 +2005,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFavorite => 'Remove from favorites';
 
   @override
+  String removeField(String name) {
+    return 'Remove $name';
+  }
+
+  @override
   String get removeOffline => 'Remove offline copy';
 
   @override
@@ -1870,6 +2061,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get rotate => 'Rotate';
+
+  @override
+  String get rotate180 => 'Rotate 180°';
+
+  @override
+  String get rotateHint => 'Rotates all pages';
+
+  @override
+  String get rotateLeft => 'Rotate left';
+
+  @override
+  String get rotateRight => 'Rotate right';
+
+  @override
+  String rotationDegrees(int degrees) {
+    return 'Rotate by $degrees°';
+  }
 
   @override
   String get salutation => 'Salutation';
@@ -2098,6 +2309,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourceCode => 'Source code';
+
+  @override
+  String get split => 'Split';
+
+  @override
+  String splitAfterPage(int page) {
+    return 'Split after page $page';
+  }
+
+  @override
+  String get splitHint => 'Tap the scissors after a page to split there';
+
+  @override
+  String splitParts(int count) {
+    return 'Creates $count documents';
+  }
+
+  @override
+  String splitQueued(int count) {
+    return '$count new documents are being processed and appear shortly';
+  }
 
   @override
   String get ssoAvailable => 'Single sign-on available';
@@ -2457,6 +2689,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wifiOnlySubtitle => 'Automatic sync does not use mobile data. Manual sync is always possible.';
+
+  @override
+  String get yes => 'Yes';
 
   @override
   String get yesterday => 'yesterday';

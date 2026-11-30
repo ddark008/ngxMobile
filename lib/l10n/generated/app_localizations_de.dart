@@ -25,6 +25,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get active => 'Aktiv';
 
   @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String get addCustomField => 'Feld hinzufügen';
+
+  @override
   String get addFavorite => 'Zu Favoriten hinzufügen';
 
   @override
@@ -296,6 +302,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cancel => 'Abbrechen';
 
   @override
+  String get cannotDeleteAllPages => 'Mindestens eine Seite muss erhalten bleiben';
+
+  @override
   String get certificateExpired => 'Abgelaufen';
 
   @override
@@ -344,6 +353,73 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get certificatesSubtitle => 'Client-Zertifikat (mTLS), eigene CA, selbstsignierte Zertifikate';
+
+  @override
+  String get cfAddCondition => 'Bedingung hinzufügen';
+
+  @override
+  String get cfByValue => 'Wert';
+
+  @override
+  String cfConditionContains(String name, String text) {
+    return '$name enthält „$text“';
+  }
+
+  @override
+  String cfConditionExists(String name) {
+    return '$name vorhanden';
+  }
+
+  @override
+  String get cfContains => 'Enthält';
+
+  @override
+  String get cfFilterEmpty =>
+      'Nach Werten benutzerdefinierter Felder filtern, z. B. einem Betragsbereich oder Fälligkeitsdatum.';
+
+  @override
+  String get cfFrom => 'Von';
+
+  @override
+  String get cfHasField => 'Feld vorhanden';
+
+  @override
+  String cfHasFieldHint(String name) {
+    return 'Zeigt Dokumente, die das Feld „$name“ haben – unabhängig vom Wert.';
+  }
+
+  @override
+  String get cfTo => 'Bis';
+
+  @override
+  String get cfTypeBoolean => 'Ja/Nein';
+
+  @override
+  String get cfTypeDate => 'Datum';
+
+  @override
+  String get cfTypeDocumentLink => 'Dokumentverknüpfung';
+
+  @override
+  String get cfTypeInteger => 'Ganzzahl';
+
+  @override
+  String get cfTypeLongText => 'Langer Text';
+
+  @override
+  String get cfTypeMonetary => 'Geldbetrag';
+
+  @override
+  String get cfTypeNumber => 'Zahl';
+
+  @override
+  String get cfTypeSelect => 'Auswahl';
+
+  @override
+  String get cfTypeText => 'Text';
+
+  @override
+  String get cfTypeUrl => 'Link';
 
   @override
   String get changeDelete => 'Löschen';
@@ -540,6 +616,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get created => 'Erstellt';
 
   @override
+  String get currency => 'Währung';
+
+  @override
+  String get currencyHint => 'Dreistelliger Code wie EUR oder USD; leer = Standard des Servers';
+
+  @override
+  String get customFields => 'Benutzerdefinierte Felder';
+
+  @override
+  String get customFieldsShort => 'Felder';
+
+  @override
   String get customRange => 'Zeitraum wählen…';
 
   @override
@@ -635,6 +723,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteNoteMessage => 'Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteOriginal => 'Original danach löschen';
+
+  @override
+  String get deleteOriginals => 'Originale löschen';
+
+  @override
+  String get deleteOriginalsHint => 'Nachdem das neue Dokument erfolgreich erstellt wurde';
+
+  @override
+  String get deletePages => 'Seiten löschen';
+
+  @override
+  String deletePagesConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count ausgewählten Seiten werden aus dem Dokument entfernt.',
+      one: 'Die ausgewählte Seite wird aus dem Dokument entfernt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deletePagesHint => 'Zu löschende Seiten antippen';
 
   @override
   String get deletePermanently => 'Endgültig löschen';
@@ -791,6 +905,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get editOfflineHint =>
       'Du bist offline. Änderungen werden lokal gespeichert und automatisch synchronisiert; Konflikte mit neueren Serverdaten werden erkannt.';
+
+  @override
+  String get editPages => 'Seiten bearbeiten';
 
   @override
   String get editServer => 'Server bearbeiten';
@@ -1016,6 +1133,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get integration => 'Integration';
+
+  @override
+  String get invalidNumber => 'Bitte eine gültige Zahl eingeben';
 
   @override
   String get invalidUrl => 'Gib eine gültige http(s)-Adresse ein';
@@ -1268,6 +1388,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get licenses => 'Open-Source-Lizenzen';
 
   @override
+  String get linkDocument => 'Dokument verknüpfen';
+
+  @override
+  String linkedDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verknüpfte Dokumente',
+      one: '1 verknüpftes Dokument',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get listLayout => 'Ansicht';
 
   @override
@@ -1305,10 +1439,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get manageStorage => 'Speicher verwalten';
 
   @override
+  String get merge => 'Zusammenführen';
+
+  @override
   String get mergeChanges => 'Nur konfliktfreie Änderungen übernehmen';
 
   @override
+  String get mergeDocuments => 'Dokumente zusammenführen';
+
+  @override
+  String get mergeHint =>
+      'Zum Ändern der Reihenfolge ziehen. Das ausgewählte Dokument liefert Titel, Tags und weitere Metadaten.';
+
+  @override
+  String get mergeQueued => 'Das zusammengeführte Dokument wird verarbeitet und erscheint gleich';
+
+  @override
   String get metadataOptional => 'Metadaten (optional)';
+
+  @override
+  String get metadataSource => 'Metadaten';
 
   @override
   String minutes(int count) {
@@ -1377,10 +1527,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get newTemplate => 'Neue Vorlage';
 
   @override
+  String get no => 'Nein';
+
+  @override
   String get noContent => 'Kein Textinhalt';
 
   @override
   String get noContentMessage => 'Paperless-ngx hat in diesem Dokument keinen Text erkannt.';
+
+  @override
+  String get noCustomFieldsOnServer =>
+      'Auf dem Server sind keine benutzerdefinierten Felder angelegt. Sie werden in der Weboberfläche von Paperless-ngx erstellt.';
 
   @override
   String get noDocuments => 'Keine Dokumente';
@@ -1647,9 +1804,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get owner => 'Eigentümer';
 
   @override
+  String pageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Seiten', one: '1 Seite');
+    return '$_temp0';
+  }
+
+  @override
+  String pageNumber(int page) {
+    return 'Seite $page';
+  }
+
+  @override
   String pageOf(int page, int count) {
     return 'Seite $page von $count';
   }
+
+  @override
+  String get pageOperationRunning => 'Paperless-ngx bearbeitet das PDF …';
+
+  @override
+  String get pageOperationsOnline => 'Seiten bearbeiten geht nur mit Verbindung zum Server';
 
   @override
   String get pageOverview => 'Seitenübersicht';
@@ -1661,6 +1835,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pages => 'Seiten';
+
+  @override
+  String pagesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten ausgewählt',
+      one: '1 Seite ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesUpdated => 'Dokument aktualisiert';
 
   @override
   String get paperlessDisclaimer =>
@@ -1826,6 +2014,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get removeFavorite => 'Aus Favoriten entfernen';
 
   @override
+  String removeField(String name) {
+    return '$name entfernen';
+  }
+
+  @override
   String get removeOffline => 'Offline-Kopie entfernen';
 
   @override
@@ -1877,6 +2070,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get retry => 'Erneut versuchen';
+
+  @override
+  String get rotate => 'Drehen';
+
+  @override
+  String get rotate180 => 'Um 180° drehen';
+
+  @override
+  String get rotateHint => 'Dreht alle Seiten';
+
+  @override
+  String get rotateLeft => 'Nach links drehen';
+
+  @override
+  String get rotateRight => 'Nach rechts drehen';
+
+  @override
+  String rotationDegrees(int degrees) {
+    return 'Um $degrees° drehen';
+  }
 
   @override
   String get salutation => 'Anrede';
@@ -2106,6 +2319,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sourceCode => 'Quellcode';
+
+  @override
+  String get split => 'Aufteilen';
+
+  @override
+  String splitAfterPage(int page) {
+    return 'Nach Seite $page teilen';
+  }
+
+  @override
+  String get splitHint => 'Schere nach einer Seite antippen, um dort zu teilen';
+
+  @override
+  String splitParts(int count) {
+    return 'Erstellt $count Dokumente';
+  }
+
+  @override
+  String splitQueued(int count) {
+    return '$count neue Dokumente werden verarbeitet und erscheinen gleich';
+  }
 
   @override
   String get ssoAvailable => 'Single Sign-on verfügbar';
@@ -2466,6 +2700,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get wifiOnlySubtitle =>
       'Automatische Synchronisierung nutzt keine mobilen Daten. Manuell ist sie immer möglich.';
+
+  @override
+  String get yes => 'Ja';
 
   @override
   String get yesterday => 'gestern';

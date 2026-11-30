@@ -122,6 +122,18 @@ abstract class AppLocalizations {
   /// **'Active'**
   String get active;
 
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @addCustomField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add field'**
+  String get addCustomField;
+
   /// No description provided for @addFavorite.
   ///
   /// In en, this message translates to:
@@ -626,6 +638,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @cannotDeleteAllPages.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one page has to remain'**
+  String get cannotDeleteAllPages;
+
   /// No description provided for @certificateExpired.
   ///
   /// In en, this message translates to:
@@ -703,6 +721,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Client certificate (mTLS), own CA, self-signed certificates'**
   String get certificatesSubtitle;
+
+  /// No description provided for @cfAddCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add condition'**
+  String get cfAddCondition;
+
+  /// No description provided for @cfByValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get cfByValue;
+
+  /// No description provided for @cfConditionContains.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} contains \"{text}\"'**
+  String cfConditionContains(String name, String text);
+
+  /// No description provided for @cfConditionExists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is set'**
+  String cfConditionExists(String name);
+
+  /// No description provided for @cfContains.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains'**
+  String get cfContains;
+
+  /// No description provided for @cfFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by the values of custom fields, e.g. an amount range or a due date.'**
+  String get cfFilterEmpty;
+
+  /// No description provided for @cfFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get cfFrom;
+
+  /// No description provided for @cfHasField.
+  ///
+  /// In en, this message translates to:
+  /// **'Has field'**
+  String get cfHasField;
+
+  /// No description provided for @cfHasFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows documents that have the field \"{name}\", whatever its value.'**
+  String cfHasFieldHint(String name);
+
+  /// No description provided for @cfTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get cfTo;
+
+  /// No description provided for @cfTypeBoolean.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes/no'**
+  String get cfTypeBoolean;
+
+  /// No description provided for @cfTypeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get cfTypeDate;
+
+  /// No description provided for @cfTypeDocumentLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Document link'**
+  String get cfTypeDocumentLink;
+
+  /// No description provided for @cfTypeInteger.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole number'**
+  String get cfTypeInteger;
+
+  /// No description provided for @cfTypeLongText.
+  ///
+  /// In en, this message translates to:
+  /// **'Long text'**
+  String get cfTypeLongText;
+
+  /// No description provided for @cfTypeMonetary.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount of money'**
+  String get cfTypeMonetary;
+
+  /// No description provided for @cfTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get cfTypeNumber;
+
+  /// No description provided for @cfTypeSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get cfTypeSelect;
+
+  /// No description provided for @cfTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get cfTypeText;
+
+  /// No description provided for @cfTypeUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get cfTypeUrl;
 
   /// No description provided for @changeDelete.
   ///
@@ -1052,6 +1190,30 @@ abstract class AppLocalizations {
   /// **'Created'**
   String get created;
 
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @currencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Three-letter code such as EUR or USD; empty = server default'**
+  String get currencyHint;
+
+  /// No description provided for @customFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom fields'**
+  String get customFields;
+
+  /// No description provided for @customFieldsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields'**
+  String get customFieldsShort;
+
   /// No description provided for @customRange.
   ///
   /// In en, this message translates to:
@@ -1189,6 +1351,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This cannot be undone.'**
   String get deleteNoteMessage;
+
+  /// No description provided for @deleteOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete original afterwards'**
+  String get deleteOriginal;
+
+  /// No description provided for @deleteOriginals.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete originals'**
+  String get deleteOriginals;
+
+  /// No description provided for @deleteOriginalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After the new document was created successfully'**
+  String get deleteOriginalsHint;
+
+  /// No description provided for @deletePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete pages'**
+  String get deletePages;
+
+  /// No description provided for @deletePagesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The selected page is removed from the document.} other{The {count} selected pages are removed from the document.}}'**
+  String deletePagesConfirm(int count);
+
+  /// No description provided for @deletePagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the pages to delete'**
+  String get deletePagesHint;
 
   /// No description provided for @deletePermanently.
   ///
@@ -1411,6 +1609,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are offline. Changes are saved locally and synced automatically; conflicts with newer server data are detected.'**
   String get editOfflineHint;
+
+  /// No description provided for @editPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pages'**
+  String get editPages;
 
   /// No description provided for @editServer.
   ///
@@ -1819,6 +2023,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Integration'**
   String get integration;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get invalidNumber;
 
   /// No description provided for @invalidUrl.
   ///
@@ -2294,6 +2504,18 @@ abstract class AppLocalizations {
   /// **'Open-source licenses'**
   String get licenses;
 
+  /// No description provided for @linkDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Link document'**
+  String get linkDocument;
+
+  /// No description provided for @linkedDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 linked document} other{{count} linked documents}}'**
+  String linkedDocuments(int count);
+
   /// No description provided for @listLayout.
   ///
   /// In en, this message translates to:
@@ -2360,17 +2582,47 @@ abstract class AppLocalizations {
   /// **'Manage storage'**
   String get manageStorage;
 
+  /// No description provided for @merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get merge;
+
   /// No description provided for @mergeChanges.
   ///
   /// In en, this message translates to:
   /// **'Apply only non-conflicting changes'**
   String get mergeChanges;
 
+  /// No description provided for @mergeDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge documents'**
+  String get mergeDocuments;
+
+  /// No description provided for @mergeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order. The selected document provides title, tags and other metadata.'**
+  String get mergeHint;
+
+  /// No description provided for @mergeQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'The merged document is being processed and appears shortly'**
+  String get mergeQueued;
+
   /// No description provided for @metadataOptional.
   ///
   /// In en, this message translates to:
   /// **'Metadata (optional)'**
   String get metadataOptional;
+
+  /// No description provided for @metadataSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get metadataSource;
 
   /// No description provided for @minutes.
   ///
@@ -2492,6 +2744,12 @@ abstract class AppLocalizations {
   /// **'New template'**
   String get newTemplate;
 
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
   /// No description provided for @noContent.
   ///
   /// In en, this message translates to:
@@ -2503,6 +2761,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paperless-ngx did not recognise any text in this document.'**
   String get noContentMessage;
+
+  /// No description provided for @noCustomFieldsOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom fields are set up on the server. They are created in the Paperless-ngx web interface.'**
+  String get noCustomFieldsOnServer;
 
   /// No description provided for @noDocuments.
   ///
@@ -2960,11 +3224,35 @@ abstract class AppLocalizations {
   /// **'Owner'**
   String get owner;
 
+  /// No description provided for @pageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String pageCount(int count);
+
+  /// No description provided for @pageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String pageNumber(int page);
+
   /// No description provided for @pageOf.
   ///
   /// In en, this message translates to:
   /// **'Page {page} of {count}'**
   String pageOf(int page, int count);
+
+  /// No description provided for @pageOperationRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperless-ngx is editing the PDF…'**
+  String get pageOperationRunning;
+
+  /// No description provided for @pageOperationsOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing pages needs a connection to the server'**
+  String get pageOperationsOnline;
 
   /// No description provided for @pageOverview.
   ///
@@ -2983,6 +3271,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pages'**
   String get pages;
+
+  /// No description provided for @pagesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page selected} other{{count} pages selected}}'**
+  String pagesSelected(int count);
+
+  /// No description provided for @pagesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Document updated'**
+  String get pagesUpdated;
 
   /// No description provided for @paperlessDisclaimer.
   ///
@@ -3272,6 +3572,12 @@ abstract class AppLocalizations {
   /// **'Remove from favorites'**
   String get removeFavorite;
 
+  /// No description provided for @removeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeField(String name);
+
   /// No description provided for @removeOffline.
   ///
   /// In en, this message translates to:
@@ -3355,6 +3661,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// No description provided for @rotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get rotate;
+
+  /// No description provided for @rotate180.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate 180°'**
+  String get rotate180;
+
+  /// No description provided for @rotateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotates all pages'**
+  String get rotateHint;
+
+  /// No description provided for @rotateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate left'**
+  String get rotateLeft;
+
+  /// No description provided for @rotateRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate right'**
+  String get rotateRight;
+
+  /// No description provided for @rotationDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate by {degrees}°'**
+  String rotationDegrees(int degrees);
 
   /// No description provided for @salutation.
   ///
@@ -3787,6 +4129,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source code'**
   String get sourceCode;
+
+  /// No description provided for @split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get split;
+
+  /// No description provided for @splitAfterPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Split after page {page}'**
+  String splitAfterPage(int page);
+
+  /// No description provided for @splitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the scissors after a page to split there'**
+  String get splitHint;
+
+  /// No description provided for @splitParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates {count} documents'**
+  String splitParts(int count);
+
+  /// No description provided for @splitQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new documents are being processed and appear shortly'**
+  String splitQueued(int count);
 
   /// No description provided for @ssoAvailable.
   ///
@@ -4375,6 +4747,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic sync does not use mobile data. Manual sync is always possible.'**
   String get wifiOnlySubtitle;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
 
   /// No description provided for @yesterday.
   ///

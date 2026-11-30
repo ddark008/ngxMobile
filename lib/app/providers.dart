@@ -16,6 +16,7 @@ import '../data/repositories/search_store.dart';
 import '../data/repositories/secure_store.dart';
 import '../data/repositories/settings_store.dart';
 import '../domain/models/app_settings.dart';
+import '../domain/models/custom_field.dart';
 import '../domain/models/document.dart';
 import '../domain/models/label.dart';
 import '../domain/models/letter.dart';
@@ -286,6 +287,13 @@ final labelsProvider = StreamProvider<LabelStore>((ref) {
 
 /// Synchronous access with an empty fallback while loading.
 final labelStoreProvider = Provider<LabelStore>((ref) => ref.watch(labelsProvider).value ?? const LabelStore());
+
+/// Custom field definitions of the active profile, by id.
+final customFieldsProvider = StreamProvider<Map<int, CustomField>>((ref) {
+  final session = ref.watch(sessionProvider);
+  if (session == null) return Stream.value(const {});
+  return session.labels.watchCustomFields();
+});
 
 final documentProvider = StreamProvider.autoDispose.family<PaperlessDocument?, int>((ref, id) {
   final session = ref.watch(sessionProvider);

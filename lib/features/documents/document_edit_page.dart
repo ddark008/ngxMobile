@@ -9,8 +9,10 @@ import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/json.dart';
+import '../../domain/models/custom_field.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/label.dart';
+import '../../shared/widgets/custom_field_widgets.dart';
 import '../../shared/widgets/label_chips.dart';
 import '../../shared/widgets/label_picker.dart';
 import '../../shared/widgets/states.dart';
@@ -52,6 +54,9 @@ class _EditFormState extends ConsumerState<_EditForm> {
   late int? _type = widget.document.documentTypeId;
   late int? _storagePath = widget.document.storagePathId;
   late Set<int> _tags = {...widget.document.tagIds};
+
+  /// Field id → value (API representation), in display order.
+  late final Map<int, Object?> _customFields = {for (final v in widget.document.customFields) v.fieldId: v.value};
   bool _saving = false;
 
   @override
@@ -69,6 +74,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
     DocumentField.storagePath: _storagePath,
     DocumentField.tags: _tags.toList()..sort(),
     DocumentField.archiveSerialNumber: int.tryParse(_asn.text.trim()),
+    DocumentField.customFields: customFieldsToJson(_customFields.entries.map((e) => CustomFieldValue(e.key, e.value))),
   };
 
   bool get _dirty {
@@ -110,6 +116,55 @@ class _EditFormState extends ConsumerState<_EditForm> {
   Future<void> _pickSingle(LabelKind kind, int? current, ValueChanged<int?> apply) async {
     final result = await pickLabel(context, kind: kind, selected: current);
     if (result != null) setState(() => apply(result.id));
+  }
+
+  List<Widget> _customFieldSection(BuildContext context) {
+    final l = context.l10n;
+    final definitions = ref.watch(customFieldsProvider).value ?? const <int, CustomField>{};
+    if (definitions.isEmpty && _customFields.isEmpty) return const [];
+    return [
+      const SizedBox(height: Insets.xl),
+      Text(l.customFields, style: Theme.of(context).textTheme.titleSmall),
+      for (final entry in _customFields.entries) ...[
+        const SizedBox(height: Insets.lg),
+        if (definitions[entry.key] case final field?)
+          CustomFieldEditor(
+            key: ValueKey('cf-${entry.key}'),
+            field: field,
+            value: entry.value,
+            onChanged: (v) => setState(() => _customFields[entry.key] = v),
+            onRemove: () => setState(() => _customFields.remove(entry.key)),
+          )
+        else
+          // Field not visible to this user: the value is kept unchanged.
+          InputDecorator(
+            decoration: InputDecoration(labelText: '#${entry.key}', prefixIcon: const Icon(Icons.lock_outline)),
+            child: Text('${entry.value ?? l.notAssigned}'),
+          ),
+      ],
+      const SizedBox(height: Insets.md),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: definitions.length <= _customFields.length
+              ? null
+              : () async {
+                  final field = await pickCustomField(context, exclude: _customFields.keys.toSet());
+                  if (field != null) {
+                    setState(
+                      () => _customFields[field.id] = switch (field.type) {
+                        CustomFieldType.boolean => false,
+                        CustomFieldType.documentLink => <int>[],
+                        _ => null,
+                      },
+                    );
+                  }
+                },
+          icon: const Icon(Icons.add),
+          label: Text(l.addCustomField),
+        ),
+      ),
+    ];
   }
 
   @override
@@ -298,6 +353,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
                 decoration: InputDecoration(labelText: l.asn, prefixIcon: const Icon(Icons.tag)),
                 onChanged: (_) => setState(() {}),
               ),
+              ..._customFieldSection(context),
               if (ref.watch(isOfflineProvider)) ...[
                 const SizedBox(height: Insets.xl),
                 Row(

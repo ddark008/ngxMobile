@@ -1,4 +1,5 @@
 import '../../core/utils/json.dart';
+import 'custom_field.dart';
 
 /// Fields of a document the app can edit. The names are the Paperless-ngx API
 /// field names and are used for PATCH payloads and conflict detection.
@@ -11,7 +12,19 @@ abstract final class DocumentField {
   static const tags = 'tags';
   static const archiveSerialNumber = 'archive_serial_number';
 
-  static const all = [title, created, correspondent, documentType, storagePath, tags, archiveSerialNumber];
+  /// List of `{field, value}` maps, sorted by field id.
+  static const customFields = 'custom_fields';
+
+  static const all = [
+    title,
+    created,
+    correspondent,
+    documentType,
+    storagePath,
+    tags,
+    archiveSerialNumber,
+    customFields,
+  ];
 }
 
 class SearchHit {
@@ -52,6 +65,7 @@ class PaperlessDocument {
     this.ownerId,
     this.userCanChange = true,
     this.notesCount = 0,
+    this.customFields = const [],
     this.searchHit,
   });
 
@@ -76,6 +90,7 @@ class PaperlessDocument {
       ownerId: asInt(json['owner']),
       userCanChange: asBool(json['user_can_change'], fallback: true),
       notesCount: notes is List ? notes.length : (asInt(json['num_notes']) ?? 0),
+      customFields: parseCustomFieldValues(json['custom_fields']),
       searchHit: json['__search_hit__'] is Map ? SearchHit.fromJson(asMap(json['__search_hit__'])) : null,
     );
   }
@@ -98,6 +113,9 @@ class PaperlessDocument {
   final int? ownerId;
   final bool userCanChange;
   final int notesCount;
+
+  /// Custom field values in server order.
+  final List<CustomFieldValue> customFields;
   final SearchHit? searchHit;
 
   bool get isPdf => mimeType == 'application/pdf' || archivedFileName != null;
@@ -123,6 +141,7 @@ class PaperlessDocument {
     DocumentField.storagePath: storagePathId,
     DocumentField.tags: List<int>.from(tagIds)..sort(),
     DocumentField.archiveSerialNumber: archiveSerialNumber,
+    DocumentField.customFields: customFieldsToJson(customFields),
   };
 
   /// Returns a copy with API-formatted field values applied (used for
@@ -155,6 +174,9 @@ class PaperlessDocument {
       ownerId: ownerId,
       userCanChange: userCanChange,
       notesCount: notesCount,
+      customFields: fields.containsKey(DocumentField.customFields)
+          ? parseCustomFieldValues(fields[DocumentField.customFields])
+          : customFields,
       searchHit: searchHit,
     );
   }

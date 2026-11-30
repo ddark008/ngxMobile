@@ -10,6 +10,7 @@ import '../features/dashboard/dashboard_page.dart';
 import '../features/documents/document_detail_page.dart';
 import '../features/documents/document_edit_page.dart';
 import '../features/documents/documents_page.dart';
+import '../features/documents/page_editor_page.dart';
 import '../features/favorites/favorites_page.dart';
 import '../features/labels/label_documents_page.dart';
 import '../features/labels/labels_page.dart';
@@ -57,6 +58,7 @@ abstract final class Routes {
   static String document(int id) => '/document/$id';
   static String documentEdit(int id) => '/document/$id/edit';
   static String documentView(int id) => '/document/$id/view';
+  static String documentPages(int id) => '/document/$id/pages';
   static String labels(LabelKind kind) => '/labels/${kind.name}';
   static String labelDocuments(LabelKind kind, int id) => '/labels/${kind.name}/$id';
   static String settingsPage(String name) => '/settings/$name';
@@ -148,6 +150,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             parentNavigatorKey: rootNavigatorKey,
             path: 'view',
             builder: (c, s) => DocumentViewerPage(documentId: int.parse(s.pathParameters['id']!)),
+          ),
+          GoRoute(
+            parentNavigatorKey: rootNavigatorKey,
+            path: 'pages',
+            builder: (c, s) => PageEditorPage(documentId: int.parse(s.pathParameters['id']!)),
           ),
         ],
       ),

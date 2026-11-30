@@ -21,6 +21,7 @@ import '../../shared/widgets/label_chips.dart';
 import '../../shared/widgets/label_picker.dart';
 import '../../shared/widgets/states.dart';
 import '../lock/app_lock_controller.dart';
+import 'document_list_controller.dart';
 
 /// Shows a blocking progress dialog while [task] runs. The dialog offers
 /// cancellation through [CancelToken].
@@ -440,3 +441,205 @@ Future<void> openExternally(BuildContext context, WidgetRef ref, File file, Stri
 }
 
 String kindTitle(AppLocalizations l, LabelKind kind) => labelKindName(l, kind);
+
+/// Opens a web link from document data in the browser (http/https only).
+Future<void> openExternalUrl(Uri uri) async {
+  if (uri.scheme != 'http' && uri.scheme != 'https') return;
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+// -----------------------------------------------------------------------------
+// Page operations (rotate, delete pages, merge, split) – server side
+// -----------------------------------------------------------------------------
+
+/// Runs a page operation with a blocking progress dialog. Returns true on
+/// success. Paperless-ngx edits the PDF in its task queue, which can take a
+/// few seconds (OCR of new documents runs afterwards).
+Future<bool> runPageOperation(
+  BuildContext context,
+  WidgetRef ref,
+  List<PaperlessDocument> docs,
+  BulkMethod method,
+  Map<String, Object?> parameters, {
+  required String success,
+}) async {
+  final session = ref.read(sessionProvider);
+  if (session == null) return false;
+  final l = context.l10n;
+  if (ref.read(isOfflineProvider)) {
+    showSnack(context, l.pageOperationsOnline);
+    return false;
+  }
+  final navigator = Navigator.of(context, rootNavigator: true);
+  // Outlives this screen (the delayed refresh below).
+  final container = ProviderScope.containerOf(context, listen: false);
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox.square(dimension: 32, child: CircularProgressIndicator()),
+              const SizedBox(width: Insets.lg),
+              Expanded(child: Text(context.l10n.pageOperationRunning)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  try {
+    await session.sync.editPages(docs, method, parameters);
+    navigator.pop();
+    // Lists show server data: reload them so thumbnails and new documents
+    // appear. New documents of merge/split are consumed (OCR) afterwards.
+    container.invalidate(documentListProvider);
+    if (method == BulkMethod.merge || method == BulkMethod.split) {
+      unawaited(
+        Future<void>.delayed(const Duration(seconds: 20), () {
+          container.invalidate(documentListProvider);
+          unawaited(container.read(syncControllerProvider.notifier).sync(fullReconcile: true));
+        }),
+      );
+    }
+    if (context.mounted) showSnack(context, success);
+    return true;
+  } catch (e) {
+    navigator.pop();
+    if (context.mounted) showErrorSnack(context, e);
+    return false;
+  }
+}
+
+Future<bool> rotateDocuments(BuildContext context, WidgetRef ref, List<PaperlessDocument> docs) async {
+  final l = context.l10n;
+  final degrees = await showDialog<int>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l.rotate),
+      children: [
+        for (final (value, label, icon) in [
+          (270, l.rotateLeft, Icons.rotate_left),
+          (90, l.rotateRight, Icons.rotate_right),
+          (180, l.rotate180, Icons.sync),
+        ])
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, value),
+            child: Row(
+              children: [
+                Icon(icon),
+                const SizedBox(width: Insets.lg),
+                Text(label),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+  if (degrees == null || !context.mounted) return false;
+  return runPageOperation(context, ref, docs, BulkMethod.rotate, {
+    'degrees': degrees,
+  }, success: l.updatedDocuments(docs.length));
+}
+
+/// Merges documents into a new one. The user chooses the order, the
+/// document whose metadata the result takes over and whether the originals
+/// are deleted afterwards.
+Future<bool> mergeDocuments(BuildContext context, WidgetRef ref, List<PaperlessDocument> docs) async {
+  final l = context.l10n;
+  final result = await showModalBottomSheet<(List<PaperlessDocument>, int, bool)>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    useRootNavigator: true,
+    builder: (_) => _MergeSheet(docs: docs),
+  );
+  if (result == null || !context.mounted) return false;
+  final (ordered, metadataId, deleteOriginals) = result;
+  return runPageOperation(context, ref, ordered, BulkMethod.merge, {
+    'metadata_document_id': metadataId,
+    'delete_originals': deleteOriginals,
+  }, success: l.mergeQueued);
+}
+
+class _MergeSheet extends StatefulWidget {
+  const _MergeSheet({required this.docs});
+
+  final List<PaperlessDocument> docs;
+
+  @override
+  State<_MergeSheet> createState() => _MergeSheetState();
+}
+
+class _MergeSheetState extends State<_MergeSheet> {
+  late final List<PaperlessDocument> _order = [...widget.docs];
+  late int _metadataId = widget.docs.first.id;
+  bool _deleteOriginals = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.75,
+      maxChildSize: 0.95,
+      builder: (context, controller) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.page, 0, Insets.sm, Insets.xs),
+            child: Row(
+              children: [
+                Expanded(child: Text(l.mergeDocuments, style: theme.textTheme.titleLarge)),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, (_order, _metadataId, _deleteOriginals)),
+                  child: Text(l.merge),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.page),
+            child: Text(l.mergeHint, style: theme.textTheme.bodySmall),
+          ),
+          Expanded(
+            child: RadioGroup<int>(
+              groupValue: _metadataId,
+              onChanged: (v) => setState(() => _metadataId = v ?? _metadataId),
+              child: ReorderableListView(
+                scrollController: controller,
+                buildDefaultDragHandles: false,
+                onReorderItem: (from, to) => setState(() => _order.insert(to, _order.removeAt(from))),
+                children: [
+                  for (final (i, d) in _order.indexed)
+                    ListTile(
+                      key: ValueKey(d.id),
+                      leading: Radio<int>(value: d.id),
+                      title: Text(d.title.isEmpty ? l.untitled : d.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(
+                        [
+                          if (d.pageCount != null) l.pageCount(d.pageCount!),
+                          if (d.id == _metadataId) l.metadataSource,
+                        ].join(' · '),
+                      ),
+                      trailing: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          SwitchListTile(
+            title: Text(l.deleteOriginals),
+            subtitle: Text(l.deleteOriginalsHint),
+            value: _deleteOriginals,
+            onChanged: (v) => setState(() => _deleteOriginals = v),
+          ),
+          SizedBox(height: MediaQuery.paddingOf(context).bottom),
+        ],
+      ),
+    );
+  }
+}

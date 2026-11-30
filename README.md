@@ -45,6 +45,8 @@ _Real screenshots of the app (Android 15 emulator) running against a Paperless-n
 
 - **Dashboard** – document and inbox counts, recently added/opened, favourites, saved searches, sync status; sections are configurable.
 - **Documents** – infinite scroll, sorting (date, title, correspondent, …), combinable filters, multi-select bulk editing, detail view with metadata, OCR text, notes and history, editing, archiving, delete & trash, share links.
+- **Custom fields** – view, edit, add and remove values of all field types (text, number, amount, date, yes/no, link, selection, document links) and filter by them (ranges, contains, selection, "has field") – online and offline.
+- **Edit pages** – rotate, delete pages, split a document and merge several documents; Paperless-ngx edits the PDF on the server.
 - **PDF viewer** – zoom, page jump, thumbnails overview, fullscreen, works offline.
 - **Search** – Paperless full-text index (ranked, highlighted), title/content mode, autocomplete, history, saved searches.
 - **Upload** – files, gallery, camera, edge-detecting document scanner, "Share to ngxMobile" (Android), persistent queue with progress, retry and status. OCR is done by Paperless-ngx.
@@ -111,7 +113,7 @@ dependency review, Dependabot; tag-triggered signed release with
 SHA-256 sums. See [docs/release.md](docs/release.md).
 
 ## Known limitations
-See [docs/testing.md](docs/testing.md#known-limitations) – notably: Android only, no custom-field editing, notes and sharing links need a connection.
+See [docs/testing.md](docs/testing.md#known-limitations) – notably: Android only, custom field definitions are managed in the web interface, notes, sharing links and page editing need a connection.
 
 ## Contributing, bugs, security
 [CONTRIBUTING.md](CONTRIBUTING.md) · [Report a bug](https://github.com/kzg-software/ngxMobile/issues/new/choose) ·

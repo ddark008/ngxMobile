@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../core/utils/json.dart';
+import 'custom_field.dart';
 
 /// Sort keys supported by the Paperless-ngx `ordering` parameter.
 enum SortField {
@@ -49,6 +50,7 @@ class DocumentFilter {
     this.addedFrom,
     this.addedTo,
     this.inboxOnly = false,
+    this.customFields = const [],
     this.sortField = SortField.created,
     this.sortDescending = true,
   });
@@ -68,6 +70,10 @@ class DocumentFilter {
       addedFrom: asDate(json['added_from']),
       addedTo: asDate(json['added_to']),
       inboxOnly: asBool(json['inbox']),
+      customFields: [
+        if (json['custom_fields'] case final List<Object?> list)
+          for (final c in list) CustomFieldCondition.fromJson(asMap(c)),
+      ],
       sortField: SortField.values.asNameMap()[json['sort']] ?? SortField.created,
       sortDescending: asBool(json['desc'], fallback: true),
     );
@@ -91,6 +97,9 @@ class DocumentFilter {
   final DateTime? addedFrom;
   final DateTime? addedTo;
   final bool inboxOnly;
+
+  /// Custom field criteria; all of them must match.
+  final List<CustomFieldCondition> customFields;
   final SortField sortField;
   final bool sortDescending;
 
@@ -105,7 +114,8 @@ class DocumentFilter {
       (storagePathIds.isNotEmpty ? 1 : 0) +
       (createdFrom != null || createdTo != null ? 1 : 0) +
       (addedFrom != null || addedTo != null ? 1 : 0) +
-      (inboxOnly ? 1 : 0);
+      (inboxOnly ? 1 : 0) +
+      customFields.length;
 
   bool get isEmpty => !hasText && activeFilterCount == 0;
 
@@ -139,6 +149,12 @@ class DocumentFilter {
     if (addedFrom != null) params['added__date__gte'] = formatApiDate(addedFrom!);
     if (addedTo != null) params['added__date__lte'] = formatApiDate(addedTo!);
     if (inboxOnly) params['is_in_inbox'] = 'true';
+    if (customFields.isNotEmpty) {
+      params['custom_field_query'] = jsonEncode([
+        'AND',
+        [for (final c in customFields) c.toQuery()],
+      ]);
+    }
     final field = effectiveSortField;
     // Relevance is the natural order of full-text results: omit `ordering`.
     if (field != SortField.score) {
@@ -160,6 +176,7 @@ class DocumentFilter {
     if (addedFrom != null) 'added_from': formatApiDate(addedFrom!),
     if (addedTo != null) 'added_to': formatApiDate(addedTo!),
     if (inboxOnly) 'inbox': true,
+    if (customFields.isNotEmpty) 'custom_fields': [for (final c in customFields) c.toJson()],
     'sort': sortField.name,
     'desc': sortDescending,
   };
@@ -181,6 +198,7 @@ class DocumentFilter {
     Object? addedFrom = _unset,
     Object? addedTo = _unset,
     bool? inboxOnly,
+    List<CustomFieldCondition>? customFields,
     SortField? sortField,
     bool? sortDescending,
   }) => DocumentFilter(
@@ -196,6 +214,7 @@ class DocumentFilter {
     addedFrom: identical(addedFrom, _unset) ? this.addedFrom : addedFrom as DateTime?,
     addedTo: identical(addedTo, _unset) ? this.addedTo : addedTo as DateTime?,
     inboxOnly: inboxOnly ?? this.inboxOnly,
+    customFields: customFields ?? this.customFields,
     sortField: sortField ?? this.sortField,
     sortDescending: sortDescending ?? this.sortDescending,
   );
@@ -219,6 +238,7 @@ class DocumentFilter {
       other.addedFrom == addedFrom &&
       other.addedTo == addedTo &&
       other.inboxOnly == inboxOnly &&
+      listEquals(other.customFields, customFields) &&
       other.sortField == sortField &&
       other.sortDescending == sortDescending;
 
@@ -236,6 +256,7 @@ class DocumentFilter {
     addedFrom,
     addedTo,
     inboxOnly,
+    Object.hashAll(customFields),
     sortField,
     sortDescending,
   );

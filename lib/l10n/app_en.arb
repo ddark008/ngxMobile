@@ -5,6 +5,8 @@
   "accentColor": "Accent color",
   "account": "Account",
   "active": "Active",
+  "add": "Add",
+  "addCustomField": "Add field",
   "addFavorite": "Add to favorites",
   "addNote": "Add a note",
   "addServer": "Add server",
@@ -124,6 +126,7 @@
   "cameraPermissionDenied": "Camera permission denied",
   "cameraUnavailable": "Camera unavailable",
   "cancel": "Cancel",
+  "cannotDeleteAllPages": "At least one page has to remain",
   "certificateExpired": "Expired",
   "certificateFingerprint": "SHA-256 fingerprint",
   "certificateInvalid": "The certificate could not be read. Check the password and the format (PKCS#12 or PEM with private key).",
@@ -151,6 +154,50 @@
   },
   "certificatesSaved": "Certificates saved",
   "certificatesSubtitle": "Client certificate (mTLS), own CA, self-signed certificates",
+  "cfAddCondition": "Add condition",
+  "cfByValue": "Value",
+  "cfConditionContains": "{name} contains \"{text}\"",
+  "@cfConditionContains": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "cfConditionExists": "{name} is set",
+  "@cfConditionExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cfContains": "Contains",
+  "cfFilterEmpty": "Filter by the values of custom fields, e.g. an amount range or a due date.",
+  "cfFrom": "From",
+  "cfHasField": "Has field",
+  "cfHasFieldHint": "Shows documents that have the field \"{name}\", whatever its value.",
+  "@cfHasFieldHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cfTo": "To",
+  "cfTypeBoolean": "Yes/no",
+  "cfTypeDate": "Date",
+  "cfTypeDocumentLink": "Document link",
+  "cfTypeInteger": "Whole number",
+  "cfTypeLongText": "Long text",
+  "cfTypeMonetary": "Amount of money",
+  "cfTypeNumber": "Number",
+  "cfTypeSelect": "Selection",
+  "cfTypeText": "Text",
+  "cfTypeUrl": "Link",
   "changeDelete": "Delete",
   "changeLayout": "Change layout",
   "changePin": "Change PIN",
@@ -250,6 +297,10 @@
   "createNew": "Create new",
   "createShareLink": "Create share link",
   "created": "Created",
+  "currency": "Currency",
+  "currencyHint": "Three-letter code such as EUR or USD; empty = server default",
+  "customFields": "Custom fields",
+  "customFieldsShort": "Fields",
   "customRange": "Custom range…",
   "dashboard": "Home screen",
   "dashboardSectionsHint": "Choose and reorder the sections of the home screen.",
@@ -315,6 +366,19 @@
   "deleteLetterTitle": "Delete letter?",
   "deleteNote": "Delete note?",
   "deleteNoteMessage": "This cannot be undone.",
+  "deleteOriginal": "Delete original afterwards",
+  "deleteOriginals": "Delete originals",
+  "deleteOriginalsHint": "After the new document was created successfully",
+  "deletePages": "Delete pages",
+  "deletePagesConfirm": "{count, plural, =1{The selected page is removed from the document.} other{The {count} selected pages are removed from the document.}}",
+  "@deletePagesConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePagesHint": "Tap the pages to delete",
   "deletePermanently": "Delete permanently",
   "deletePermanentlyMessage": "{count, plural, =1{The document is deleted permanently. This cannot be undone.} other{{count} documents are deleted permanently. This cannot be undone.}}",
   "@deletePermanentlyMessage": {
@@ -394,6 +458,7 @@
   "editLabelTitle": "Edit",
   "editLetter": "Edit letter",
   "editOfflineHint": "You are offline. Changes are saved locally and synced automatically; conflicts with newer server data are detected.",
+  "editPages": "Edit pages",
   "editServer": "Edit server",
   "editTags": "Edit tags",
   "editTemplate": "Edit template",
@@ -511,6 +576,7 @@
   "includePrereleases": "Include pre-releases",
   "info": "Information",
   "integration": "Integration",
+  "invalidNumber": "Enter a valid number",
   "invalidUrl": "Enter a valid http(s) address",
   "iosUpdateHint": "On iOS, updates are installed via the App Store or TestFlight.",
   "justNow": "just now",
@@ -611,6 +677,15 @@
   "lettersToInbox": "Add new letters to the inbox",
   "lettersToInboxSubtitle": "Paperless adds inbox tags to new documents. Off: they are removed again from filed letters, since you wrote them yourself.",
   "licenses": "Open-source licenses",
+  "linkDocument": "Link document",
+  "linkedDocuments": "{count, plural, =1{1 linked document} other{{count} linked documents}}",
+  "@linkedDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "listLayout": "Layout",
   "loading": "Loading…",
   "loadingDocument": "Loading document…",
@@ -636,8 +711,13 @@
   "makingOffline": "Downloading for offline use",
   "manageServers": "Manage servers",
   "manageStorage": "Manage storage",
+  "merge": "Merge",
   "mergeChanges": "Apply only non-conflicting changes",
+  "mergeDocuments": "Merge documents",
+  "mergeHint": "Drag to change the order. The selected document provides title, tags and other metadata.",
+  "mergeQueued": "The merged document is being processed and appears shortly",
   "metadataOptional": "Metadata (optional)",
+  "metadataSource": "Metadata",
   "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "@minutes": {
     "placeholders": {
@@ -672,8 +752,10 @@
   "newPin": "New PIN (4–8 digits)",
   "newSenderAddress": "New sender address",
   "newTemplate": "New template",
+  "no": "No",
   "noContent": "No text content",
   "noContentMessage": "Paperless-ngx did not recognise any text in this document.",
+  "noCustomFieldsOnServer": "No custom fields are set up on the server. They are created in the Paperless-ngx web interface.",
   "noDocuments": "No documents",
   "noDocumentsForFilter": "No documents match the current filters.",
   "noDocumentsMessage": "Upload or scan your first document.",
@@ -819,6 +901,22 @@
   "ownAddressHint": "Can be used as sender",
   "ownTemplates": "My templates",
   "owner": "Owner",
+  "pageCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@pageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageNumber": "Page {page}",
+  "@pageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "pageOf": "Page {page} of {count}",
   "@pageOf": {
     "placeholders": {
@@ -830,6 +928,8 @@
       }
     }
   },
+  "pageOperationRunning": "Paperless-ngx is editing the PDF…",
+  "pageOperationsOnline": "Editing pages needs a connection to the server",
   "pageOverview": "Page overview",
   "pageRange": "1 – {count}",
   "@pageRange": {
@@ -840,6 +940,15 @@
     }
   },
   "pages": "Pages",
+  "pagesSelected": "{count, plural, =1{1 page selected} other{{count} pages selected}}",
+  "@pagesSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesUpdated": "Document updated",
   "paperlessDisclaimer": "ngxMobile is an independent open-source project and not affiliated with the Paperless-ngx project. “Paperless-ngx” is used only to describe compatibility.",
   "password": "Password",
   "passwordNotStoredHint": "Your password is only used once to obtain an API token and is never stored.",
@@ -937,6 +1046,14 @@
   },
   "remove": "Remove",
   "removeFavorite": "Remove from favorites",
+  "removeField": "Remove {name}",
+  "@removeField": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removeOffline": "Remove offline copy",
   "removeServerMessage": "The token and all data stored on this device for this server (offline files, favorites, pending changes) are deleted. Nothing is deleted on the server.",
   "removeServerTitle": "Remove “{name}”?",
@@ -965,6 +1082,19 @@
     }
   },
   "retry": "Retry",
+  "rotate": "Rotate",
+  "rotate180": "Rotate 180°",
+  "rotateHint": "Rotates all pages",
+  "rotateLeft": "Rotate left",
+  "rotateRight": "Rotate right",
+  "rotationDegrees": "Rotate by {degrees}°",
+  "@rotationDegrees": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
   "salutation": "Salutation",
   "salutationMr": "Mr",
   "salutationMs": "Ms",
@@ -1074,6 +1204,32 @@
   "sortRelevance": "Relevance",
   "sortTitle": "Title",
   "sourceCode": "Source code",
+  "split": "Split",
+  "splitAfterPage": "Split after page {page}",
+  "@splitAfterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "splitHint": "Tap the scissors after a page to split there",
+  "splitParts": "Creates {count} documents",
+  "@splitParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitQueued": "{count} new documents are being processed and appear shortly",
+  "@splitQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ssoAvailable": "Single sign-on available",
   "ssoChecking": "Checking login options…",
   "ssoFailed": "Sign-in could not be completed ({reason}). Please try again.",
@@ -1287,6 +1443,7 @@
   "welcomeTitle": "Connect to Paperless-ngx",
   "wifiOnly": "Wi-Fi only",
   "wifiOnlySubtitle": "Automatic sync does not use mobile data. Manual sync is always possible.",
+  "yes": "Yes",
   "yesterday": "yesterday",
   "yourChange": "Your change"
 }

@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../core/errors/app_exception.dart';
 import '../../core/logging/app_logger.dart';
+import '../../domain/models/custom_field.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/document_filter.dart';
 import '../../domain/models/sync_models.dart';
@@ -126,7 +128,40 @@ class DocumentRepository {
     if (filter.addedTo != null) {
       where = where & t.added.isSmallerThanValue(filter.addedTo!.add(const Duration(days: 1)));
     }
+    for (final c in filter.customFields) {
+      where = where & customFieldExpression(t.actualTableName, c);
+    }
     return where;
+  }
+
+  static String _likeEscape(String s) => s.replaceAll('!', '!!').replaceAll('%', '!%').replaceAll('_', '!_');
+
+  /// SQL for one custom field criterion on the JSON column (SQLite JSON1),
+  /// mirroring the server's `custom_field_query` semantics. Values are
+  /// embedded as escaped literals.
+  @visibleForTesting
+  static Expression<bool> customFieldExpression(String table, CustomFieldCondition c) {
+    String lit(Object? v) => switch (v) {
+      final num n => '$n',
+      final bool b => b ? '1' : '0',
+      _ => "'${'$v'.replaceAll("'", "''")}'",
+    };
+    const value = r"json_extract(cf.value, '$.value')";
+    // Monetary values are strings such as "EUR12.50": strip the currency.
+    const number = "CAST(ltrim($value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ') AS REAL)";
+    final v = c.value;
+    final test = switch (c.op) {
+      CustomFieldOp.exists => '1',
+      CustomFieldOp.contains => "lower($value) LIKE ${lit('%${_likeEscape('$v'.toLowerCase())}%')} ESCAPE '!'",
+      CustomFieldOp.exact => '$value = ${lit(v)}',
+      CustomFieldOp.anyOf => '$value IN (${(v is List ? v : [v]).map(lit).join(', ')})',
+      CustomFieldOp.gte => v is num ? '$number >= $v' : '$value >= ${lit(v)}',
+      CustomFieldOp.lte => v is num ? '$number <= $v' : '$value <= ${lit(v)}',
+    };
+    return CustomExpression<bool>(
+      'EXISTS (SELECT 1 FROM json_each($table.custom_fields) cf '
+      "WHERE json_extract(cf.value, '\$.field') = ${c.fieldId} AND $test)",
+    );
   }
 
   Future<List<PaperlessDocument>> queryLocal(

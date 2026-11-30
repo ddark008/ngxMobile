@@ -72,6 +72,16 @@ class SelectionAppBar extends ConsumerWidget implements PreferredSizeWidget {
               child: Text(l.setStoragePath),
             ),
             MenuItemButton(
+              leadingIcon: const Icon(Icons.rotate_right),
+              onPressed: offline ? null : () => after(rotateDocuments(context, ref, docs)),
+              child: Text(l.rotate),
+            ),
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.merge),
+              onPressed: offline || docs.length < 2 ? null : () => after(mergeDocuments(context, ref, docs)),
+              child: Text(l.merge),
+            ),
+            MenuItemButton(
               leadingIcon: const Icon(Icons.archive_outlined),
               onPressed: () => after(archiveDocuments(context, ref, docs), removes: filter.inboxOnly),
               child: Text(l.archive),

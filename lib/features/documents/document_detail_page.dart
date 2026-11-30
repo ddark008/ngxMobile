@@ -11,10 +11,13 @@ import '../../core/errors/app_exception.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/json.dart';
+import '../../domain/models/custom_field.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/document_filter.dart';
 import '../../domain/models/label.dart';
 import '../../domain/models/sync_models.dart';
+import '../../shared/widgets/custom_field_widgets.dart';
 import '../../shared/widgets/document_thumbnail.dart';
 import '../../shared/widgets/label_chips.dart';
 import '../../shared/widgets/states.dart';
@@ -109,6 +112,13 @@ class _DetailScaffold extends ConsumerWidget {
                   leadingIcon: const Icon(Icons.edit_outlined),
                   onPressed: doc.userCanChange ? () => context.push(Routes.documentEdit(doc.id)) : null,
                   child: Text(l.edit),
+                ),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.auto_stories_outlined),
+                  onPressed: doc.userCanChange && doc.isPdf && !offline
+                      ? () => context.push(Routes.documentPages(doc.id))
+                      : null,
+                  child: Text(l.editPages),
                 ),
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.download_outlined),
@@ -338,6 +348,7 @@ class _DetailsTab extends ConsumerWidget {
     final doc = document;
     final metadata = ref.watch(documentMetadataProvider(doc.id));
     final meta = metadata.value;
+    final fields = ref.watch(customFieldsProvider).value ?? const <int, CustomField>{};
 
     Widget labelRow(IconData icon, String title, LabelKind kind, int? id) {
       final label = store.find(kind, id);
@@ -359,6 +370,8 @@ class _DetailsTab extends ConsumerWidget {
         labelRow(Icons.category_outlined, l.documentType, LabelKind.documentType, doc.documentTypeId),
         labelRow(Icons.folder_outlined, l.storagePath, LabelKind.storagePath, doc.storagePathId),
         _InfoRow(icon: Icons.tag, title: l.asn, value: doc.archiveSerialNumber?.toString() ?? l.notAssigned),
+        for (final v in doc.customFields)
+          if (fields[v.fieldId] case final field?) _customFieldRow(context, field, v.value),
         if (doc.pageCount != null)
           _InfoRow(icon: Icons.auto_stories_outlined, title: l.pages, value: '${doc.pageCount}'),
         _InfoRow(
@@ -401,6 +414,41 @@ class _DetailsTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+Widget _customFieldRow(BuildContext context, CustomField field, Object? value) {
+  final theme = Theme.of(context);
+  if (field.type == CustomFieldType.documentLink && asIntList(value).isNotEmpty) {
+    return ListTile(
+      dense: true,
+      leading: Icon(customFieldIcon(field.type), size: 22),
+      title: Text(field.name, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      subtitle: Wrap(
+        spacing: Insets.xs,
+        runSpacing: Insets.xs,
+        children: [
+          for (final id in asIntList(value))
+            ActionChip(
+              avatar: const Icon(Icons.description_outlined, size: 18),
+              label: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: LinkedDocumentTitle(documentId: id),
+              ),
+              onPressed: () => context.push(Routes.document(id)),
+            ),
+        ],
+      ),
+    );
+  }
+  final text = formatCustomFieldValue(context, field, value);
+  final url = field.type == CustomFieldType.url ? Uri.tryParse('${value ?? ''}') : null;
+  return _InfoRow(
+    icon: customFieldIcon(field.type),
+    title: field.name,
+    value: text,
+    copyable: text != context.l10n.notAssigned && field.type != CustomFieldType.boolean,
+    onTap: url != null && url.hasScheme ? () => openExternalUrl(url) : null,
+  );
 }
 
 class _InfoRow extends StatelessWidget {

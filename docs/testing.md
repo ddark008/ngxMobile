@@ -19,7 +19,9 @@ Run: `flutter test --exclude-tags live`.
 ## Known limitations
 - Android only; iOS is out of scope.
 - Biometric prompts, system scanner and OS background scheduling were not exercised on a physical device.
-- Custom fields, workflows, mail rules are not editable in the app.
+- Custom field definitions (creating fields, select options), workflows and mail rules are managed
+  in the Paperless-ngx web interface; values can be viewed, edited and filtered in the app.
+- Page operations (rotate, delete pages, merge, split) need a connection to the server.
 - Notes, share links and trash need a connection.
 - Notifications are delayed by OS background rules (see README).
 - Material 3 Expressive in Flutter is still partial (`material_ui` 1.11); the app opts into the

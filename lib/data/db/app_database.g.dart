@@ -596,6 +596,16 @@ class $CachedDocumentsTable extends CachedDocuments with TableInfo<$CachedDocume
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _customFieldsMeta = const VerificationMeta('customFields');
+  @override
+  late final GeneratedColumn<String> customFields = GeneratedColumn<String>(
+    'custom_fields',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _cachedAtMeta = const VerificationMeta('cachedAt');
   @override
   late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
@@ -627,6 +637,7 @@ class $CachedDocumentsTable extends CachedDocuments with TableInfo<$CachedDocume
     ownerId,
     userCanChange,
     notesCount,
+    customFields,
     cachedAt,
   ];
   @override
@@ -722,6 +733,9 @@ class $CachedDocumentsTable extends CachedDocuments with TableInfo<$CachedDocume
     if (data.containsKey('notes_count')) {
       context.handle(_notesCountMeta, notesCount.isAcceptableOrUnknown(data['notes_count']!, _notesCountMeta));
     }
+    if (data.containsKey('custom_fields')) {
+      context.handle(_customFieldsMeta, customFields.isAcceptableOrUnknown(data['custom_fields']!, _customFieldsMeta));
+    }
     if (data.containsKey('cached_at')) {
       context.handle(_cachedAtMeta, cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta));
     }
@@ -762,6 +776,7 @@ class $CachedDocumentsTable extends CachedDocuments with TableInfo<$CachedDocume
       ownerId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}owner_id']),
       userCanChange: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}user_can_change'])!,
       notesCount: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}notes_count'])!,
+      customFields: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}custom_fields'])!,
       cachedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}cached_at'])!,
     );
   }
@@ -794,6 +809,9 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
   final int? ownerId;
   final bool userCanChange;
   final int notesCount;
+
+  /// Custom field values as JSON (`[{"field": 1, "value": …}]`).
+  final String customFields;
   final DateTime cachedAt;
   const CachedDocument({
     required this.profileId,
@@ -815,6 +833,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
     this.ownerId,
     required this.userCanChange,
     required this.notesCount,
+    required this.customFields,
     required this.cachedAt,
   });
   @override
@@ -865,6 +884,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
     }
     map['user_can_change'] = Variable<bool>(userCanChange);
     map['notes_count'] = Variable<int>(notesCount);
+    map['custom_fields'] = Variable<String>(customFields);
     map['cached_at'] = Variable<DateTime>(cachedAt);
     return map;
   }
@@ -892,6 +912,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
       ownerId: ownerId == null && nullToAbsent ? const Value.absent() : Value(ownerId),
       userCanChange: Value(userCanChange),
       notesCount: Value(notesCount),
+      customFields: Value(customFields),
       cachedAt: Value(cachedAt),
     );
   }
@@ -918,6 +939,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
       ownerId: serializer.fromJson<int?>(json['ownerId']),
       userCanChange: serializer.fromJson<bool>(json['userCanChange']),
       notesCount: serializer.fromJson<int>(json['notesCount']),
+      customFields: serializer.fromJson<String>(json['customFields']),
       cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
     );
   }
@@ -944,6 +966,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
       'ownerId': serializer.toJson<int?>(ownerId),
       'userCanChange': serializer.toJson<bool>(userCanChange),
       'notesCount': serializer.toJson<int>(notesCount),
+      'customFields': serializer.toJson<String>(customFields),
       'cachedAt': serializer.toJson<DateTime>(cachedAt),
     };
   }
@@ -968,6 +991,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
     Value<int?> ownerId = const Value.absent(),
     bool? userCanChange,
     int? notesCount,
+    String? customFields,
     DateTime? cachedAt,
   }) => CachedDocument(
     profileId: profileId ?? this.profileId,
@@ -989,6 +1013,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
     ownerId: ownerId.present ? ownerId.value : this.ownerId,
     userCanChange: userCanChange ?? this.userCanChange,
     notesCount: notesCount ?? this.notesCount,
+    customFields: customFields ?? this.customFields,
     cachedAt: cachedAt ?? this.cachedAt,
   );
   CachedDocument copyWithCompanion(CachedDocumentsCompanion data) {
@@ -1012,6 +1037,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
       ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       userCanChange: data.userCanChange.present ? data.userCanChange.value : this.userCanChange,
       notesCount: data.notesCount.present ? data.notesCount.value : this.notesCount,
+      customFields: data.customFields.present ? data.customFields.value : this.customFields,
       cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
     );
   }
@@ -1038,13 +1064,14 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
           ..write('ownerId: $ownerId, ')
           ..write('userCanChange: $userCanChange, ')
           ..write('notesCount: $notesCount, ')
+          ..write('customFields: $customFields, ')
           ..write('cachedAt: $cachedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     profileId,
     id,
     title,
@@ -1064,8 +1091,9 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
     ownerId,
     userCanChange,
     notesCount,
+    customFields,
     cachedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1089,6 +1117,7 @@ class CachedDocument extends DataClass implements Insertable<CachedDocument> {
           other.ownerId == this.ownerId &&
           other.userCanChange == this.userCanChange &&
           other.notesCount == this.notesCount &&
+          other.customFields == this.customFields &&
           other.cachedAt == this.cachedAt);
 }
 
@@ -1112,6 +1141,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
   final Value<int?> ownerId;
   final Value<bool> userCanChange;
   final Value<int> notesCount;
+  final Value<String> customFields;
   final Value<DateTime> cachedAt;
   final Value<int> rowid;
   const CachedDocumentsCompanion({
@@ -1134,6 +1164,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
     this.ownerId = const Value.absent(),
     this.userCanChange = const Value.absent(),
     this.notesCount = const Value.absent(),
+    this.customFields = const Value.absent(),
     this.cachedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1157,6 +1188,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
     this.ownerId = const Value.absent(),
     this.userCanChange = const Value.absent(),
     this.notesCount = const Value.absent(),
+    this.customFields = const Value.absent(),
     this.cachedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : profileId = Value(profileId),
@@ -1182,6 +1214,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
     Expression<int>? ownerId,
     Expression<bool>? userCanChange,
     Expression<int>? notesCount,
+    Expression<String>? customFields,
     Expression<DateTime>? cachedAt,
     Expression<int>? rowid,
   }) {
@@ -1205,6 +1238,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
       if (ownerId != null) 'owner_id': ownerId,
       if (userCanChange != null) 'user_can_change': userCanChange,
       if (notesCount != null) 'notes_count': notesCount,
+      if (customFields != null) 'custom_fields': customFields,
       if (cachedAt != null) 'cached_at': cachedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1230,6 +1264,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
     Value<int?>? ownerId,
     Value<bool>? userCanChange,
     Value<int>? notesCount,
+    Value<String>? customFields,
     Value<DateTime>? cachedAt,
     Value<int>? rowid,
   }) {
@@ -1253,6 +1288,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
       ownerId: ownerId ?? this.ownerId,
       userCanChange: userCanChange ?? this.userCanChange,
       notesCount: notesCount ?? this.notesCount,
+      customFields: customFields ?? this.customFields,
       cachedAt: cachedAt ?? this.cachedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1318,6 +1354,9 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
     if (notesCount.present) {
       map['notes_count'] = Variable<int>(notesCount.value);
     }
+    if (customFields.present) {
+      map['custom_fields'] = Variable<String>(customFields.value);
+    }
     if (cachedAt.present) {
       map['cached_at'] = Variable<DateTime>(cachedAt.value);
     }
@@ -1349,6 +1388,7 @@ class CachedDocumentsCompanion extends UpdateCompanion<CachedDocument> {
           ..write('ownerId: $ownerId, ')
           ..write('userCanChange: $userCanChange, ')
           ..write('notesCount: $notesCount, ')
+          ..write('customFields: $customFields, ')
           ..write('cachedAt: $cachedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1868,6 +1908,233 @@ class CachedLabelsCompanion extends UpdateCompanion<CachedLabel> {
           ..write('documentCount: $documentCount, ')
           ..write('path: $path, ')
           ..write('userCanChange: $userCanChange, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedCustomFieldsTable extends CachedCustomFields
+    with TableInfo<$CachedCustomFieldsTable, CachedCustomFieldRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedCustomFieldsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta('profileId');
+  @override
+  late final GeneratedColumn<int> profileId = GeneratedColumn<int>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _definitionMeta = const VerificationMeta('definition');
+  @override
+  late final GeneratedColumn<String> definition = GeneratedColumn<String>(
+    'definition',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [profileId, id, definition];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_custom_fields';
+  @override
+  VerificationContext validateIntegrity(Insertable<CachedCustomFieldRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(_profileIdMeta, profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta));
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('definition')) {
+      context.handle(_definitionMeta, definition.isAcceptableOrUnknown(data['definition']!, _definitionMeta));
+    } else if (isInserting) {
+      context.missing(_definitionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, id};
+  @override
+  CachedCustomFieldRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedCustomFieldRow(
+      profileId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}profile_id'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      definition: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}definition'])!,
+    );
+  }
+
+  @override
+  $CachedCustomFieldsTable createAlias(String alias) {
+    return $CachedCustomFieldsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedCustomFieldRow extends DataClass implements Insertable<CachedCustomFieldRow> {
+  final int profileId;
+  final int id;
+  final String definition;
+  const CachedCustomFieldRow({required this.profileId, required this.id, required this.definition});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<int>(profileId);
+    map['id'] = Variable<int>(id);
+    map['definition'] = Variable<String>(definition);
+    return map;
+  }
+
+  CachedCustomFieldsCompanion toCompanion(bool nullToAbsent) {
+    return CachedCustomFieldsCompanion(profileId: Value(profileId), id: Value(id), definition: Value(definition));
+  }
+
+  factory CachedCustomFieldRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedCustomFieldRow(
+      profileId: serializer.fromJson<int>(json['profileId']),
+      id: serializer.fromJson<int>(json['id']),
+      definition: serializer.fromJson<String>(json['definition']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<int>(profileId),
+      'id': serializer.toJson<int>(id),
+      'definition': serializer.toJson<String>(definition),
+    };
+  }
+
+  CachedCustomFieldRow copyWith({int? profileId, int? id, String? definition}) => CachedCustomFieldRow(
+    profileId: profileId ?? this.profileId,
+    id: id ?? this.id,
+    definition: definition ?? this.definition,
+  );
+  CachedCustomFieldRow copyWithCompanion(CachedCustomFieldsCompanion data) {
+    return CachedCustomFieldRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      id: data.id.present ? data.id.value : this.id,
+      definition: data.definition.present ? data.definition.value : this.definition,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCustomFieldRow(')
+          ..write('profileId: $profileId, ')
+          ..write('id: $id, ')
+          ..write('definition: $definition')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(profileId, id, definition);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedCustomFieldRow &&
+          other.profileId == this.profileId &&
+          other.id == this.id &&
+          other.definition == this.definition);
+}
+
+class CachedCustomFieldsCompanion extends UpdateCompanion<CachedCustomFieldRow> {
+  final Value<int> profileId;
+  final Value<int> id;
+  final Value<String> definition;
+  final Value<int> rowid;
+  const CachedCustomFieldsCompanion({
+    this.profileId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.definition = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedCustomFieldsCompanion.insert({
+    required int profileId,
+    required int id,
+    required String definition,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       id = Value(id),
+       definition = Value(definition);
+  static Insertable<CachedCustomFieldRow> custom({
+    Expression<int>? profileId,
+    Expression<int>? id,
+    Expression<String>? definition,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (id != null) 'id': id,
+      if (definition != null) 'definition': definition,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedCustomFieldsCompanion copyWith({
+    Value<int>? profileId,
+    Value<int>? id,
+    Value<String>? definition,
+    Value<int>? rowid,
+  }) {
+    return CachedCustomFieldsCompanion(
+      profileId: profileId ?? this.profileId,
+      id: id ?? this.id,
+      definition: definition ?? this.definition,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<int>(profileId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (definition.present) {
+      map['definition'] = Variable<String>(definition.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCustomFieldsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('id: $id, ')
+          ..write('definition: $definition, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6677,6 +6944,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ServerProfilesTable serverProfiles = $ServerProfilesTable(this);
   late final $CachedDocumentsTable cachedDocuments = $CachedDocumentsTable(this);
   late final $CachedLabelsTable cachedLabels = $CachedLabelsTable(this);
+  late final $CachedCustomFieldsTable cachedCustomFields = $CachedCustomFieldsTable(this);
   late final $FavoritesTable favorites = $FavoritesTable(this);
   late final $RecentDocumentsTable recentDocuments = $RecentDocumentsTable(this);
   late final $OfflineFilesTable offlineFiles = $OfflineFilesTable(this);
@@ -6696,6 +6964,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     serverProfiles,
     cachedDocuments,
     cachedLabels,
+    cachedCustomFields,
     favorites,
     recentDocuments,
     offlineFiles,
@@ -6932,6 +7201,7 @@ typedef $$CachedDocumentsTableCreateCompanionBuilder = CachedDocumentsCompanion 
   Value<int?> ownerId,
   Value<bool> userCanChange,
   Value<int> notesCount,
+  Value<String> customFields,
   Value<DateTime> cachedAt,
   Value<int> rowid,
 });
@@ -6955,6 +7225,7 @@ typedef $$CachedDocumentsTableUpdateCompanionBuilder = CachedDocumentsCompanion 
   Value<int?> ownerId,
   Value<bool> userCanChange,
   Value<int> notesCount,
+  Value<String> customFields,
   Value<DateTime> cachedAt,
   Value<int> rowid,
 });
@@ -7022,6 +7293,9 @@ class $$CachedDocumentsTableFilterComposer extends Composer<_$AppDatabase, $Cach
 
   ColumnFilters<int> get notesCount =>
       $composableBuilder(column: $table.notesCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get customFields =>
+      $composableBuilder(column: $table.customFields, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get cachedAt =>
       $composableBuilder(column: $table.cachedAt, builder: (column) => ColumnFilters(column));
@@ -7091,6 +7365,9 @@ class $$CachedDocumentsTableOrderingComposer extends Composer<_$AppDatabase, $Ca
   ColumnOrderings<int> get notesCount =>
       $composableBuilder(column: $table.notesCount, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get customFields =>
+      $composableBuilder(column: $table.customFields, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get cachedAt =>
       $composableBuilder(column: $table.cachedAt, builder: (column) => ColumnOrderings(column));
 }
@@ -7148,6 +7425,9 @@ class $$CachedDocumentsTableAnnotationComposer extends Composer<_$AppDatabase, $
 
   GeneratedColumn<int> get notesCount => $composableBuilder(column: $table.notesCount, builder: (column) => column);
 
+  GeneratedColumn<String> get customFields =>
+      $composableBuilder(column: $table.customFields, builder: (column) => column);
+
   GeneratedColumn<DateTime> get cachedAt => $composableBuilder(column: $table.cachedAt, builder: (column) => column);
 }
 
@@ -7195,6 +7475,7 @@ class $$CachedDocumentsTableTableManager
                 Value<int?> ownerId = const Value.absent(),
                 Value<bool> userCanChange = const Value.absent(),
                 Value<int> notesCount = const Value.absent(),
+                Value<String> customFields = const Value.absent(),
                 Value<DateTime> cachedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedDocumentsCompanion(
@@ -7217,6 +7498,7 @@ class $$CachedDocumentsTableTableManager
                 ownerId: ownerId,
                 userCanChange: userCanChange,
                 notesCount: notesCount,
+                customFields: customFields,
                 cachedAt: cachedAt,
                 rowid: rowid,
               ),
@@ -7241,6 +7523,7 @@ class $$CachedDocumentsTableTableManager
                 Value<int?> ownerId = const Value.absent(),
                 Value<bool> userCanChange = const Value.absent(),
                 Value<int> notesCount = const Value.absent(),
+                Value<String> customFields = const Value.absent(),
                 Value<DateTime> cachedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedDocumentsCompanion.insert(
@@ -7263,6 +7546,7 @@ class $$CachedDocumentsTableTableManager
                 ownerId: ownerId,
                 userCanChange: userCanChange,
                 notesCount: notesCount,
+                customFields: customFields,
                 cachedAt: cachedAt,
                 rowid: rowid,
               ),
@@ -7524,6 +7808,130 @@ typedef $$CachedLabelsTableProcessedTableManager =
       $$CachedLabelsTableUpdateCompanionBuilder,
       (CachedLabel, BaseReferences<_$AppDatabase, $CachedLabelsTable, CachedLabel>),
       CachedLabel,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedCustomFieldsTableCreateCompanionBuilder = CachedCustomFieldsCompanion Function({
+  required int profileId,
+  required int id,
+  required String definition,
+  Value<int> rowid,
+});
+typedef $$CachedCustomFieldsTableUpdateCompanionBuilder = CachedCustomFieldsCompanion Function({
+  Value<int> profileId,
+  Value<int> id,
+  Value<String> definition,
+  Value<int> rowid,
+});
+
+class $$CachedCustomFieldsTableFilterComposer extends Composer<_$AppDatabase, $CachedCustomFieldsTable> {
+  $$CachedCustomFieldsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get definition =>
+      $composableBuilder(column: $table.definition, builder: (column) => ColumnFilters(column));
+}
+
+class $$CachedCustomFieldsTableOrderingComposer extends Composer<_$AppDatabase, $CachedCustomFieldsTable> {
+  $$CachedCustomFieldsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get definition =>
+      $composableBuilder(column: $table.definition, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CachedCustomFieldsTableAnnotationComposer extends Composer<_$AppDatabase, $CachedCustomFieldsTable> {
+  $$CachedCustomFieldsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get profileId => $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get definition => $composableBuilder(column: $table.definition, builder: (column) => column);
+}
+
+class $$CachedCustomFieldsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedCustomFieldsTable,
+          CachedCustomFieldRow,
+          $$CachedCustomFieldsTableFilterComposer,
+          $$CachedCustomFieldsTableOrderingComposer,
+          $$CachedCustomFieldsTableAnnotationComposer,
+          $$CachedCustomFieldsTableCreateCompanionBuilder,
+          $$CachedCustomFieldsTableUpdateCompanionBuilder,
+          (CachedCustomFieldRow, BaseReferences<_$AppDatabase, $CachedCustomFieldsTable, CachedCustomFieldRow>),
+          CachedCustomFieldRow,
+          PrefetchHooks Function()
+        > {
+  $$CachedCustomFieldsTableTableManager(_$AppDatabase db, $CachedCustomFieldsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CachedCustomFieldsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CachedCustomFieldsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CachedCustomFieldsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> profileId = const Value.absent(),
+            Value<int> id = const Value.absent(),
+            Value<String> definition = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => CachedCustomFieldsCompanion(profileId: profileId, id: id, definition: definition, rowid: rowid),
+          createCompanionCallback: ({
+            required int profileId,
+            required int id,
+            required String definition,
+            Value<int> rowid = const Value.absent(),
+          }) => CachedCustomFieldsCompanion.insert(profileId: profileId, id: id, definition: definition, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedCustomFieldsTable, CachedCustomFieldRow>(table),
+                  BaseReferences<_$AppDatabase, $CachedCustomFieldsTable, CachedCustomFieldRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedCustomFieldsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedCustomFieldsTable,
+      CachedCustomFieldRow,
+      $$CachedCustomFieldsTableFilterComposer,
+      $$CachedCustomFieldsTableOrderingComposer,
+      $$CachedCustomFieldsTableAnnotationComposer,
+      $$CachedCustomFieldsTableCreateCompanionBuilder,
+      $$CachedCustomFieldsTableUpdateCompanionBuilder,
+      (CachedCustomFieldRow, BaseReferences<_$AppDatabase, $CachedCustomFieldsTable, CachedCustomFieldRow>),
+      CachedCustomFieldRow,
       PrefetchHooks Function()
     >;
 typedef $$FavoritesTableCreateCompanionBuilder = FavoritesCompanion Function({
@@ -9845,6 +10253,8 @@ class $AppDatabaseManager {
   $$CachedDocumentsTableTableManager get cachedDocuments =>
       $$CachedDocumentsTableTableManager(_db, _db.cachedDocuments);
   $$CachedLabelsTableTableManager get cachedLabels => $$CachedLabelsTableTableManager(_db, _db.cachedLabels);
+  $$CachedCustomFieldsTableTableManager get cachedCustomFields =>
+      $$CachedCustomFieldsTableTableManager(_db, _db.cachedCustomFields);
   $$FavoritesTableTableManager get favorites => $$FavoritesTableTableManager(_db, _db.favorites);
   $$RecentDocumentsTableTableManager get recentDocuments =>
       $$RecentDocumentsTableTableManager(_db, _db.recentDocuments);

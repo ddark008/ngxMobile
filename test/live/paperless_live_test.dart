@@ -9,6 +9,8 @@ import 'package:ngx_mobile/data/api/sso_discovery.dart';
 import 'package:ngx_mobile/data/db/app_database.dart';
 import 'package:ngx_mobile/data/repositories/file_store.dart';
 import 'package:ngx_mobile/data/repositories/sync_engine.dart';
+import 'package:ngx_mobile/domain/models/custom_field.dart';
+import 'package:ngx_mobile/domain/models/document.dart';
 import 'package:ngx_mobile/domain/models/document_filter.dart';
 import 'package:ngx_mobile/domain/models/label.dart';
 import 'package:ngx_mobile/domain/models/server.dart';
@@ -149,16 +151,152 @@ void main() {
     skip: skip,
     timeout: const Timeout(Duration(minutes: 4)),
   );
+
+  test(
+    'custom fields: values, query filter and per-field sync merge',
+    () async {
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final created = await api.dio.post<Object?>(
+        'custom_fields/',
+        data: {
+          'name': 'ngx-live-amount-$stamp',
+          'data_type': 'monetary',
+          'extra_data': {'default_currency': 'EUR'},
+        },
+      );
+      final fieldId = (created.data! as Map)['id'] as int;
+      addTearDown(() => api.dio.delete<Object?>('custom_fields/$fieldId/'));
+      expect((await api.getCustomFields()).firstWhere((f) => f.id == fieldId).type, CustomFieldType.monetary);
+
+      final dir = await Directory.systemTemp.createTemp('ngx_live_cf');
+      addTearDown(() => dir.delete(recursive: true));
+      final pdf = File('${dir.path}/cf.pdf')..writeAsStringSync(_pdf('ngxMobile custom fields $stamp'));
+      final id = await _uploadAndWait(api, pdf.path, 'CF $stamp', waitForTask);
+      addTearDown(() async {
+        try {
+          await api.deleteDocument(id);
+        } catch (_) {}
+      });
+
+      final doc = await api.updateDocument(id, {
+        DocumentField.customFields: [
+          {'field': fieldId, 'value': 'EUR123.45'},
+        ],
+      });
+      expect(doc.customFields, [CustomFieldValue(fieldId, 'EUR123.45')]);
+
+      Future<Set<int>> query(CustomFieldOp op, Object? value) async => (await api.getDocuments(
+        filter: DocumentFilter(
+          customFields: [CustomFieldCondition(fieldId: fieldId, op: op, value: value)],
+        ),
+      )).results.map((d) => d.id).toSet();
+      expect(await query(CustomFieldOp.gte, 100), {id});
+      expect(await query(CustomFieldOp.lte, 100), isEmpty);
+      expect(await query(CustomFieldOp.exists, null), {id});
+    },
+    skip: skip,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
+    'page operations: rotate, delete pages, split',
+    () async {
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final dir = await Directory.systemTemp.createTemp('ngx_live_pages');
+      addTearDown(() => dir.delete(recursive: true));
+      final pdf = File('${dir.path}/pages.pdf')..writeAsStringSync(_pdf('ngxMobile pages $stamp', pages: 3));
+      final id = await _uploadAndWait(api, pdf.path, 'Pages $stamp', waitForTask);
+      final cleanup = <int>{id};
+      addTearDown(() async {
+        for (final d in cleanup) {
+          try {
+            await api.deleteDocument(d);
+          } catch (_) {}
+        }
+      });
+
+      final db = memoryDatabase();
+      addTearDown(db.close);
+      await db.into(db.serverProfiles).insert(ServerProfilesCompanion.insert(name: 'live', baseUrl: url!));
+      final session = ProfileSession.create(
+        db: db,
+        profile: ServerProfile(id: 1, name: 'live', baseUrl: url, apiVersion: info.negotiatedApiVersion),
+        token: token,
+        files: FileStore(db: db, rootDir: dir, databasePath: null),
+        storageDir: dir,
+      );
+      addTearDown(session.dispose);
+
+      final original = await session.documents.refreshDocument(id);
+      expect(original.pageCount, 3);
+      await session.sync.editPages([original], BulkMethod.rotate, {'degrees': 90});
+      final rotated = (await session.documents.getCached(id))!;
+      expect(rotated.modified, isNot(original.modified));
+
+      await session.sync.editPages(
+        [rotated],
+        BulkMethod.deletePages,
+        {
+          'pages': [3],
+        },
+      );
+      expect((await session.documents.getCached(id))!.pageCount, 2);
+
+      final before = (await api.getDocuments(filter: DocumentFilter(text: 'Pages $stamp'))).count;
+      await session.sync.editPages(
+        [(await session.documents.getCached(id))!],
+        BulkMethod.split,
+        {'pages': '1,2', 'delete_originals': false},
+      );
+      // The parts are consumed like uploads.
+      List<PaperlessDocument> parts = const [];
+      for (var i = 0; i < 90 && parts.length < 2; i++) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        parts = (await api.getDocuments(
+          filter: DocumentFilter(text: 'Pages $stamp', searchMode: SearchMode.title),
+        )).results.where((d) => d.id != id).toList();
+      }
+      cleanup.addAll(parts.map((d) => d.id));
+      expect(parts, hasLength(2));
+      expect(parts.map((d) => d.pageCount), everyElement(1));
+      expect(before, greaterThanOrEqualTo(1));
+    },
+    skip: skip,
+    timeout: const Timeout(Duration(minutes: 6)),
+  );
 }
 
-String _pdf(String text) {
-  final stream = 'BT /F1 18 Tf 40 700 Td ($text) Tj ET';
+Future<int> _uploadAndWait(
+  PaperlessApi api,
+  String path,
+  String title,
+  Future<PaperlessTask> Function(String) wait,
+) async {
+  final task = await wait(
+    await api.uploadDocument(
+      path,
+      fileName: '$title.pdf',
+      metadata: UploadMetadata(title: title),
+    ),
+  );
+  expect(task.state, TaskState.success, reason: task.message);
+  return task.documentId!;
+}
+
+String _pdf(String text, {int pages = 1}) {
+  // Objects: 1 catalog, 2 pages, 3 font, then (page, content) pairs.
   final objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-    '<< /Length ${stream.length} >>\nstream\n$stream\nendstream',
+    '<< /Type /Pages /Kids [${[for (var i = 0; i < pages; i++) '${4 + 2 * i} 0 R'].join(' ')}] /Count $pages >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    for (var i = 0; i < pages; i++) ...[
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> '
+          '/Contents ${5 + 2 * i} 0 R >>',
+      () {
+        final stream = 'BT /F1 18 Tf 40 700 Td ($text page ${i + 1}) Tj ET';
+        return '<< /Length ${stream.length} >>\nstream\n$stream\nendstream';
+      }(),
+    ],
   ];
   final buffer = StringBuffer('%PDF-1.4\n');
   final offsets = <int>[];

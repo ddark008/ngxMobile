@@ -77,3 +77,47 @@ Future<ProfileSession> mockSession(MockPaperless mock, AppDatabase db, {Director
     api: mockApi(mock),
   );
 }
+
+/// Custom fields with values on the sample documents.
+class CustomFieldSample {
+  CustomFieldSample(this.mock, this.data) {
+    amount = mock.addCustomField('Amount', 'monetary', extra: {'default_currency': 'EUR'});
+    status = mock.addCustomField(
+      'Status',
+      'select',
+      extra: {
+        'select_options': [
+          {'id': 'opt-open', 'label': 'Open'},
+          {'id': 'opt-paid', 'label': 'Paid'},
+        ],
+      },
+    );
+    due = mock.addCustomField('Due', 'date');
+    paid = mock.addCustomField('Paid', 'boolean');
+    contract = mock.addCustomField('Contract no', 'string');
+    related = mock.addCustomField('Related', 'documentlink');
+    mock.serverEdit(data.electricity, {
+      'custom_fields': [
+        {'field': amount, 'value': 'EUR90.28'},
+        {'field': status, 'value': 'opt-open'},
+        {'field': due, 'value': '2026-12-01'},
+        {'field': paid, 'value': false},
+      ],
+    });
+    mock.serverEdit(data.policy, {
+      'custom_fields': [
+        {'field': amount, 'value': 'EUR412.60'},
+        {'field': status, 'value': 'opt-paid'},
+        {'field': contract, 'value': 'NI-2027-554'},
+        {
+          'field': related,
+          'value': [data.electricity],
+        },
+      ],
+    });
+  }
+
+  final MockPaperless mock;
+  final SampleData data;
+  late final int amount, status, due, paid, contract, related;
+}

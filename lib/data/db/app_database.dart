@@ -41,6 +41,9 @@ class CachedDocuments extends Table {
   IntColumn get ownerId => integer().nullable()();
   BoolColumn get userCanChange => boolean().withDefault(const Constant(true))();
   IntColumn get notesCount => integer().withDefault(const Constant(0))();
+
+  /// Custom field values as JSON (`[{"field": 1, "value": …}]`).
+  TextColumn get customFields => text().withDefault(const Constant('[]'))();
   DateTimeColumn get cachedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -64,6 +67,17 @@ class CachedLabels extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {profileId, kind, id};
+}
+
+/// Custom field definitions; [definition] holds the API JSON.
+@DataClassName('CachedCustomFieldRow')
+class CachedCustomFields extends Table {
+  IntColumn get profileId => integer()();
+  IntColumn get id => integer()();
+  TextColumn get definition => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId, id};
 }
 
 @DataClassName('FavoriteRow')
@@ -258,6 +272,7 @@ class LetterTemplates extends Table {
     ServerProfiles,
     CachedDocuments,
     CachedLabels,
+    CachedCustomFields,
     Favorites,
     RecentDocuments,
     OfflineFiles,
@@ -278,7 +293,7 @@ class AppDatabase extends _$AppDatabase {
   static const databaseName = 'ngxmobile';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -296,6 +311,13 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(contacts);
         await m.createTable(letters);
         await m.createTable(letterTemplates);
+      }
+      if (from < 3) {
+        // 1.3: custom fields. The mirror runs again from scratch so existing
+        // documents receive their custom field values.
+        await m.addColumn(cachedDocuments, cachedDocuments.customFields);
+        await m.createTable(cachedCustomFields);
+        await customStatement("DELETE FROM sync_state WHERE key = 'mirror.lastModified'");
       }
     },
     beforeOpen: (details) async {
@@ -315,6 +337,7 @@ class AppDatabase extends _$AppDatabase {
     for (final TableInfo<Table, Object?> table in [
       cachedDocuments,
       cachedLabels,
+      cachedCustomFields,
       favorites,
       recentDocuments,
       offlineFiles,
