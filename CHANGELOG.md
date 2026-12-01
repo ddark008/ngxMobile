@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-01
+
 ### Added
 - Introduction on the first start: four short pages about the app (skippable), before the server
   setup.
