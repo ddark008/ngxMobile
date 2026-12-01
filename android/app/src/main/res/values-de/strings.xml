@@ -3,4 +3,11 @@
     <string name="shortcut_scan">Dokument scannen</string>
     <string name="shortcut_upload">Hochladen</string>
     <string name="shortcut_search">Suchen</string>
+    <string name="widget_inbox">Posteingang</string>
+    <string name="widget_scan">Scannen</string>
+    <string name="widget_upload">Hochladen</string>
+    <string name="widget_updated">Stand %1$s</string>
+    <string name="widget_not_signed_in">Nicht angemeldet</string>
+    <string name="widget_hidden">Durch App-Sperre ausgeblendet</string>
+    <string name="widget_description">Anzahl im Posteingang mit Knöpfen zum Scannen und Hochladen</string>
 </resources>

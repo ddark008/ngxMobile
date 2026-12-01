@@ -3,4 +3,11 @@
     <string name="shortcut_scan">Scan document</string>
     <string name="shortcut_upload">Upload</string>
     <string name="shortcut_search">Search</string>
+    <string name="widget_inbox">Inbox</string>
+    <string name="widget_scan">Scan</string>
+    <string name="widget_upload">Upload</string>
+    <string name="widget_updated">Updated %1$s</string>
+    <string name="widget_not_signed_in">Not signed in</string>
+    <string name="widget_hidden">Hidden by the app lock</string>
+    <string name="widget_description">Inbox count with buttons for scanning and uploading</string>
 </resources>

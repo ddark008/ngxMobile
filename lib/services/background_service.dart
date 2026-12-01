@@ -19,6 +19,7 @@ import '../data/repositories/settings_store.dart';
 import '../data/repositories/sync_engine.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/sync_models.dart';
+import 'inbox_widget.dart';
 import 'notification_service.dart';
 import 'notification_texts.dart';
 import 'profile_session.dart';
@@ -112,6 +113,7 @@ abstract final class BackgroundRunner {
     final notifications = NotificationService();
     await notifications.initialize();
     final texts = notificationTextsFor(settings.localeCode ?? PlatformDispatcher.instance.locale.languageCode);
+    final activeProfileId = await SettingsStore(SharedPreferencesAsync()).activeProfileId();
     final secure = SecureStore();
     final profiles = ProfileRepository(db: db, secure: secure);
     final files = FileStore(
@@ -169,6 +171,14 @@ abstract final class BackgroundRunner {
               texts: texts.texts,
               preview: settings.notificationPreview,
               sound: settings.notificationSound,
+            );
+          }
+          if (profile.id == activeProfileId) {
+            final stats = await session.api.getStatistics();
+            await InboxWidget.update(
+              inbox: stats.documentsInbox ?? 0,
+              profile: profile.name,
+              hidden: settings.lockEnabled,
             );
           }
         } catch (e) {

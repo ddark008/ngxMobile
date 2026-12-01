@@ -17,6 +17,7 @@ import '../features/upload/upload_page.dart';
 import '../services/app_lock_service.dart';
 import '../services/background_service.dart';
 import '../services/documents_provider_host.dart';
+import '../services/inbox_widget.dart';
 import '../services/platform_integration.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -147,6 +148,25 @@ class _NgxMobileAppState extends ConsumerState<NgxMobileApp> {
     super.dispose();
   }
 
+  void _updateInboxWidget() {
+    final session = ref.read(sessionProvider);
+    if (session == null) {
+      unawaited(InboxWidget.update(inbox: null));
+      return;
+    }
+    // Offline: keep the last known count instead of clearing it.
+    final stats = ref.read(statisticsProvider).value;
+    if (stats == null) return;
+    unawaited(
+      InboxWidget.update(
+        // Servers without an inbox tag report no inbox count.
+        inbox: stats.documentsInbox ?? 0,
+        profile: session.profile.name,
+        hidden: ref.read(settingsProvider).lockEnabled,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
@@ -176,6 +196,14 @@ class _NgxMobileAppState extends ConsumerState<NgxMobileApp> {
       }
     });
     ref.listen(appLockProvider, (_, locked) => PlatformIntegration.reportLockState(locked: locked));
+    // Home screen widget: keeps the statistics alive while the app runs and
+    // refreshes them after every sync.
+    ref.listen(statisticsProvider, (_, next) => _updateInboxWidget());
+    ref.listen(syncControllerProvider.select((s) => s.lastSuccess), (_, _) => ref.invalidate(statisticsProvider));
+    ref.listen(settingsProvider.select((s) => s.lockEnabled), (_, _) => _updateInboxWidget());
+    ref.listen(sessionProvider, (_, session) {
+      if (session == null) _updateInboxWidget();
+    });
     ref.listen(profilesProvider, (_, _) => _configureFilePicker());
 
     return DynamicColorBuilder(

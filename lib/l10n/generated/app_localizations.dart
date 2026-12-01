@@ -140,6 +140,18 @@ abstract class AppLocalizations {
   /// **'Add to favorites'**
   String get addFavorite;
 
+  /// No description provided for @addHomeWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget to home screen'**
+  String get addHomeWidget;
+
+  /// No description provided for @addHomeWidgetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox count with buttons for scanning and uploading'**
+  String get addHomeWidgetSubtitle;
+
   /// No description provided for @addNote.
   ///
   /// In en, this message translates to:

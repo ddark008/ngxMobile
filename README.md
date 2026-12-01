@@ -58,6 +58,7 @@ _Real screenshots of the app (Android 15 emulator) running against a Paperless-n
 - **Letters** – write letters (DIN 5008 A/B, AT, CH, FR, UK, US Letter, fold marks, multi-page, formatted text) with address book and templates and file them in Paperless with correspondent and tags.
 - **Receipt & ASN scanner** – file digital receipts from their QR code; scan ASN stickers on paper originals to jump to the document (offline too).
 - **Show in file picker** (Android) – other apps can pick your Paperless documents directly in the system file picker, e.g. to upload or attach them, without saving them first.
+- **Home screen widget** (Android) – number of documents in the inbox, updated by every sync, with buttons for scanning and uploading. The count is hidden while the app lock is enabled.
 - **Multiple servers**, German & English, in-app changelog, "recommend" sharing, update check via GitHub Releases, tablet layout (navigation rail).
 
 ## Design

@@ -34,6 +34,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFavorite => 'Add to favorites';
 
   @override
+  String get addHomeWidget => 'Add widget to home screen';
+
+  @override
+  String get addHomeWidgetSubtitle => 'Inbox count with buttons for scanning and uploading';
+
+  @override
   String get addNote => 'Add a note';
 
   @override

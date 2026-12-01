@@ -34,6 +34,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addFavorite => 'Zu Favoriten hinzufügen';
 
   @override
+  String get addHomeWidget => 'Widget zum Startbildschirm hinzufügen';
+
+  @override
+  String get addHomeWidgetSubtitle => 'Anzahl im Posteingang mit Knöpfen zum Scannen und Hochladen';
+
+  @override
   String get addNote => 'Notiz hinzufügen';
 
   @override

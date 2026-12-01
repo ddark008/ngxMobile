@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../core/l10n.dart';
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/document_filter.dart';
+import '../../services/inbox_widget.dart';
 import '../documents/filter_bar.dart';
 import 'settings_widgets.dart';
 
@@ -18,6 +19,8 @@ String dashboardSectionLabel(AppLocalizations l, DashboardSection s) => switch (
   DashboardSection.favorites => l.navFavorites,
   DashboardSection.savedSearches => l.savedSearches,
 };
+
+final _canPinWidgetProvider = FutureProvider.autoDispose<bool>((ref) => InboxWidget.canPin());
 
 class GeneralSettingsPage extends ConsumerWidget {
   const GeneralSettingsPage({super.key});
@@ -69,6 +72,14 @@ class GeneralSettingsPage extends ConsumerWidget {
                 value: s.showInFilePicker,
                 onChanged: (v) => updateSettings(ref, (x) => x.copyWith(showInFilePicker: v)),
               ),
+              if (ref.watch(_canPinWidgetProvider).value ?? false)
+                SettingsTile(
+                  icon: Icons.widgets_outlined,
+                  title: l.addHomeWidget,
+                  subtitle: l.addHomeWidgetSubtitle,
+                  chevron: false,
+                  onTap: InboxWidget.pin,
+                ),
             ],
           ),
         SettingsGroup(

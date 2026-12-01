@@ -8,6 +8,8 @@
   "add": "Add",
   "addCustomField": "Add field",
   "addFavorite": "Add to favorites",
+  "addHomeWidget": "Add widget to home screen",
+  "addHomeWidgetSubtitle": "Inbox count with buttons for scanning and uploading",
   "addNote": "Add a note",
   "addServer": "Add server",
   "added": "Added",

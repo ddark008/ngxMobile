@@ -114,7 +114,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: Routes.documents,
                 pageBuilder: (c, s) => fade(
                   s,
-                  DocumentsPage(initialFilter: s.extra is DocumentFilter ? s.extra! as DocumentFilter : null),
+                  DocumentsPage(
+                    initialFilter: s.extra is DocumentFilter
+                        ? s.extra! as DocumentFilter
+                        // ngxmobile://app/documents?inbox=1 (home screen widget).
+                        : s.uri.queryParameters['inbox'] == '1'
+                        ? const DocumentFilter(inboxOnly: true, sortField: SortField.added)
+                        : null,
+                  ),
                 ),
               ),
             ],

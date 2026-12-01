@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Home screen widget (Android): shows the number of documents in the inbox and opens the inbox on
+  tap, with buttons for scanning and uploading. The app and the background sync keep it up to date;
+  with the app lock enabled the count is hidden. Add it from the launcher's widget list or via
+  Settings → General → "Add widget to home screen".
+
 ### Changed
 - Redesigned settings and the More tab in the Material 3 Expressive style: grouped rounded cards,
   tinted round icons, a large title that collapses while scrolling, current values shown at the end

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_background">#FFF6F8F6</color>
+    <color name="widget_container">#FFDCEFE4</color>
+    <color name="widget_primary">#FF1B6B4C</color>
+    <color name="widget_on_primary">#FFFFFFFF</color>
+    <color name="widget_on_container">#FF0D2A1E</color>
+    <color name="widget_on_container_variant">#FF3F5248</color>
+    <dimen name="widget_radius">24dp</dimen>
+    <dimen name="widget_inner_radius">16dp</dimen>
+</resources>
