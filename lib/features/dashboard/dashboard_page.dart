@@ -16,15 +16,17 @@ import '../../domain/models/document_filter.dart';
 import '../../domain/models/label.dart';
 import '../../shared/widgets/document_thumbnail.dart';
 import '../../shared/widgets/document_tile.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/states.dart';
 import '../documents/document_list_controller.dart';
-import '../scan/scan_actions.dart';
 import '../settings/profile_switcher.dart';
-import '../upload/upload_actions.dart';
+import '../upload/add_document_sheet.dart';
 
 const _recentlyAddedFilter = DocumentFilter(sortField: SortField.added);
 const _inboxFilter = DocumentFilter(inboxOnly: true, sortField: SortField.added);
 
+/// Start page: inbox status, sync state, recent documents and a "+" button
+/// for adding documents.
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
 
@@ -43,8 +45,21 @@ class DashboardPage extends ConsumerWidget {
     final sections = ref.watch(settingsProvider.select((s) => s.dashboardSections));
     final session = ref.watch(sessionProvider);
     final offline = ref.watch(isOfflineProvider);
+    final background = settingsBackground(Theme.of(context).colorScheme);
+
+    Widget padded(Widget child) => SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      sliver: child,
+    );
 
     return Scaffold(
+      backgroundColor: background,
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'add-document',
+        tooltip: l.addDocument,
+        onPressed: () => showAddDocumentSheet(context, ref),
+        child: const Icon(Icons.add),
+      ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),
         child: CustomScrollView(
@@ -52,6 +67,7 @@ class DashboardPage extends ConsumerWidget {
             // Server name in one row with the settings and profile buttons.
             SliverAppBar(
               pinned: true,
+              backgroundColor: background,
               title: Text(session?.profile.name ?? l.appTitle),
               actions: [
                 IconButton(
@@ -65,10 +81,12 @@ class DashboardPage extends ConsumerWidget {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(Insets.page, 0, Insets.page, Insets.sm),
+                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.md, Insets.md),
                 child: SearchBar(
                   hintText: l.searchDocuments,
                   leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll(0),
+                  backgroundColor: WidgetStatePropertyAll(settingsCardColor(Theme.of(context).colorScheme)),
                   onTap: () => context.go(Routes.search),
                   // Opening the search tab is the action; no typing here.
                   readOnly: true,
@@ -79,28 +97,26 @@ class DashboardPage extends ConsumerWidget {
             if (offline) const SliverToBoxAdapter(child: OfflineBanner()),
             for (final section in sections)
               ...switch (section) {
-                DashboardSection.overview => [const SliverToBoxAdapter(child: _Overview())],
-                DashboardSection.quickActions => [const SliverToBoxAdapter(child: _QuickActions())],
+                DashboardSection.overview => [padded(const SliverToBoxAdapter(child: _Overview()))],
+                DashboardSection.quickActions => [padded(const SliverToBoxAdapter(child: _QuickAccess()))],
                 DashboardSection.recentlyAdded => [const SliverToBoxAdapter(child: _RecentlyAdded())],
-                DashboardSection.inbox => const [_InboxSection()],
+                DashboardSection.inbox => [padded(const _InboxSection())],
                 DashboardSection.recentlyOpened => [
-                  _DocumentSection(
-                    title: l.recentlyOpened,
-                    provider: recentDocumentsProvider,
-                    emptyText: l.noRecentDocuments,
-                  ),
+                  padded(_DocumentSection(title: l.recentlyOpened, provider: recentDocumentsProvider)),
                 ],
                 DashboardSection.favorites => [
-                  _DocumentSection(
-                    title: l.navFavorites,
-                    provider: favoritesProvider,
-                    emptyText: l.noFavoritesShort,
-                    onShowAll: () => context.go(Routes.favorites),
+                  padded(
+                    _DocumentSection(
+                      title: l.navFavorites,
+                      provider: favoritesProvider,
+                      onShowAll: () => context.go(Routes.favorites),
+                    ),
                   ),
                 ],
-                DashboardSection.savedSearches => const [_SavedSearches()],
+                DashboardSection.savedSearches => [padded(const _SavedSearches())],
               },
-            SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + Insets.xxl)),
+            // Room for the "+" button.
+            SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 96)),
           ],
         ),
       ),
@@ -108,6 +124,7 @@ class DashboardPage extends ConsumerWidget {
   }
 }
 
+/// Inbox card plus document count and sync state.
 class _Overview extends ConsumerWidget {
   const _Overview();
 
@@ -120,129 +137,241 @@ class _Overview extends ConsumerWidget {
     final sync = ref.watch(syncControllerProvider);
     final pending = sync.pendingCount + sync.conflictCount + sync.failedCount;
     final uploads = ref.watch(uploadJobsProvider).value?.where((j) => j.isActive).length ?? 0;
+    final inbox = stats?.documentsInbox ?? (stats == null ? null : 0);
+    final hasInbox = (inbox ?? 0) > 0;
+    final (fg, bg) = hasInbox
+        ? (scheme.onPrimaryContainer, scheme.primaryContainer)
+        : (scheme.onSurface, settingsCardColor(scheme));
 
-    Widget stat(String value, String label, {VoidCallback? onTap, Color? color}) => Expanded(
-      child: InkWell(
-        borderRadius: Radii.all(Radii.md),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Insets.md, horizontal: Insets.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value, style: theme.textTheme.headlineSmall?.copyWith(color: color ?? scheme.onSurface)),
-              Text(label, style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    final syncText = sync.isSyncing
+    final problem = sync.conflictCount > 0 || sync.lastError != null;
+    final syncValue = sync.isSyncing
         ? l.syncing
         : sync.conflictCount > 0
         ? l.conflictsNeedAttention(sync.conflictCount)
         : sync.lastError != null
         ? l.syncFailedShort
-        : l.lastSynced(formatRelative(context, sync.lastSuccess));
+        : pending > 0
+        ? '$pending ${l.pendingChanges}'
+        : formatRelative(context, sync.lastSuccess);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.page, Insets.sm, Insets.page, 0),
-      child: Container(
-        decoration: BoxDecoration(color: scheme.surfaceContainerLow, borderRadius: Radii.all(Radii.lg)),
-        padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.xs, Insets.sm, Insets.xs),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                stat(
-                  stats?.documentsTotal == null ? '—' : formatNumber(context, stats!.documentsTotal!),
-                  l.documents,
-                  onTap: () => context.go(Routes.documents),
-                ),
-                stat(
-                  stats?.documentsInbox == null ? '—' : formatNumber(context, stats!.documentsInbox!),
-                  l.inbox,
-                  onTap: () => context.go(Routes.documents, extra: _inboxFilter),
-                ),
-                stat(
-                  '$pending',
-                  l.pendingChanges,
-                  color: sync.conflictCount > 0 ? scheme.error : null,
-                  onTap: () => context.push(Routes.sync),
-                ),
-                if (uploads > 0) stat('$uploads', l.uploadsShort, onTap: () => context.push(Routes.uploads)),
-              ],
-            ),
-            const Divider(height: 1),
-            InkWell(
-              borderRadius: Radii.all(Radii.md),
-              onTap: () => context.push(Routes.sync),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.md),
-                child: Row(
-                  children: [
-                    if (sync.isSyncing)
-                      const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    else
-                      Icon(
-                        sync.conflictCount > 0 || sync.lastError != null
-                            ? Icons.sync_problem
-                            : Icons.cloud_done_outlined,
-                        size: 18,
-                        color: sync.conflictCount > 0 || sync.lastError != null ? scheme.error : scheme.primary,
-                      ),
-                    const SizedBox(width: Insets.md),
-                    Expanded(child: Text(syncText, style: theme.textTheme.bodyMedium)),
-                    IconButton(
-                      tooltip: l.syncNow,
-                      onPressed: sync.isSyncing
-                          ? null
-                          : () => ref.read(syncControllerProvider.notifier).sync(manual: true),
-                      icon: const Icon(Icons.sync),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: bg,
+          shape: RoundedRectangleBorder(borderRadius: Radii.all(Radii.xl)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.go(Routes.documents, extra: _inboxFilter),
+            child: Padding(
+              padding: const EdgeInsets.all(Insets.xl - 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.inbox_outlined, size: 20, color: fg),
+                            const SizedBox(width: Insets.sm),
+                            Text(l.inbox, style: theme.textTheme.titleSmall?.copyWith(color: fg)),
+                          ],
+                        ),
+                        const SizedBox(height: Insets.sm),
+                        Text(
+                          inbox == null ? '—' : formatNumber(context, inbox),
+                          style: theme.textTheme.displaySmall?.copyWith(color: fg, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: Insets.xs),
+                        Text(
+                          inbox == null ? l.inbox : (hasInbox ? l.inboxWaiting(inbox) : l.inboxAllDone),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: fg.withValues(alpha: 0.85)),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: Insets.md),
+                  if (hasInbox)
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(color: scheme.primary, shape: BoxShape.circle),
+                      child: Icon(Icons.arrow_forward, color: scheme.onPrimary),
+                    )
+                  else
+                    Icon(Icons.task_alt, size: 44, color: scheme.primary),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: Insets.sm),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _StatCard(
+                icon: Icons.description_outlined,
+                tone: SettingsTone.blue,
+                label: l.documents,
+                value: stats?.documentsTotal == null ? '—' : formatNumber(context, stats!.documentsTotal!),
+                onTap: () => context.go(Routes.documents),
+              ),
+            ),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: _StatCard(
+                icon: problem ? Icons.sync_problem : Icons.cloud_done_outlined,
+                tone: problem ? SettingsTone.red : SettingsTone.green,
+                label: l.syncedLabel,
+                value: syncValue,
+                busy: sync.isSyncing,
+                onTap: () => context.push(Routes.sync),
+                onLongPress: sync.isSyncing ? null : () => ref.read(syncControllerProvider.notifier).sync(manual: true),
               ),
             ),
           ],
+        ),
+        if (uploads > 0) ...[
+          const SizedBox(height: Insets.sm),
+          SettingsGroup(
+            tone: SettingsTone.violet,
+            children: [
+              SettingsTile(
+                icon: Icons.cloud_upload_outlined,
+                title: l.activeUploads(uploads),
+                onTap: () => context.push(Routes.uploads),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.tone,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.onLongPress,
+    this.busy = false,
+  });
+
+  final IconData icon;
+  final SettingsTone tone;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: settingsCardColor(scheme),
+      shape: RoundedRectangleBorder(borderRadius: Radii.all(Radii.xl)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.all(Insets.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              busy
+                  ? const SizedBox.square(
+                      dimension: 40,
+                      child: Padding(padding: EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2.5)),
+                    )
+                  : SettingsIcon(icon, tone: tone),
+              const SizedBox(height: Insets.md),
+              Text(
+                value,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              Text(label, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _QuickActions extends ConsumerWidget {
-  const _QuickActions();
+/// Shortcuts to the archive structure.
+class _QuickAccess extends StatelessWidget {
+  const _QuickAccess();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    Widget action(IconData icon, String label, VoidCallback onTap) => Padding(
-      padding: const EdgeInsets.only(right: Insets.sm),
-      child: FilledButton.tonalIcon(
-        style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-        onPressed: onTap,
-        icon: Icon(icon, size: 20),
-        label: Text(label),
+    final theme = Theme.of(context);
+    Widget item(IconData icon, SettingsTone tone, String label, VoidCallback onTap) => Expanded(
+      child: InkWell(
+        borderRadius: Radii.all(Radii.lg),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Insets.md, horizontal: Insets.xs),
+          child: Column(
+            children: [
+              SettingsIcon(icon, tone: tone),
+              const SizedBox(height: Insets.sm),
+              // Long words such as "Korrespondenten" shrink instead of being cut.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, maxLines: 1, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
+              ),
+            ],
+          ),
+        ),
       ),
     );
-    return SizedBox(
-      height: 64,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(Insets.page, Insets.md, Insets.page, Insets.xs),
-        children: [
-          action(Icons.document_scanner_outlined, l.scan, () => scanAndUpload(context, ref)),
-          action(Icons.qr_code_scanner, l.scanReceipt, () => scanReceipt(context, ref)),
-          action(Icons.sell_outlined, l.scanAsn, () => scanAsnSticker(context, ref)),
-          action(Icons.mail_outline, l.letters, () => context.push(Routes.letters)),
-          action(Icons.upload_file_outlined, l.upload, () => context.push(Routes.upload)),
-          action(Icons.inbox_outlined, l.inbox, () => context.go(Routes.documents, extra: _inboxFilter)),
-          action(Icons.sell_outlined, l.tags, () => context.push(Routes.labels(LabelKind.tag))),
-          action(Icons.person_outline, l.correspondents, () => context.push(Routes.labels(LabelKind.correspondent))),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(title: l.sectionQuickActions),
+        Material(
+          color: settingsCardColor(theme.colorScheme),
+          shape: RoundedRectangleBorder(borderRadius: Radii.all(Radii.xl)),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.all(Insets.sm),
+            child: Row(
+              children: [
+                item(
+                  Icons.sell_outlined,
+                  SettingsTone.orange,
+                  l.tags,
+                  () => context.push(Routes.labels(LabelKind.tag)),
+                ),
+                item(
+                  Icons.person_outline,
+                  SettingsTone.blue,
+                  l.correspondents,
+                  () => context.push(Routes.labels(LabelKind.correspondent)),
+                ),
+                item(
+                  Icons.category_outlined,
+                  SettingsTone.violet,
+                  l.documentTypes,
+                  () => context.push(Routes.labels(LabelKind.documentType)),
+                ),
+                item(Icons.mail_outline, SettingsTone.pink, l.letters, () => context.push(Routes.letters)),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -260,11 +389,12 @@ class _RecentlyAdded extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(
-          title: l.recentlyAdded,
-          trailing: TextButton(
-            onPressed: () => context.go(Routes.documents, extra: _recentlyAddedFilter),
-            child: Text(l.showAll),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+          child: SectionTitle(
+            title: l.recentlyAdded,
+            action: l.showAll,
+            onAction: () => context.go(Routes.documents, extra: _recentlyAddedFilter),
           ),
         ),
         SizedBox(
@@ -274,7 +404,7 @@ class _RecentlyAdded extends ConsumerWidget {
               : CarouselView(
                   itemExtent: 156,
                   shrinkExtent: 120,
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
+                  padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
                   shape: RoundedRectangleBorder(borderRadius: Radii.all(Radii.xl)),
                   onTap: (i) => context.push(Routes.document(docs[i].id)),
                   children: [
@@ -335,81 +465,58 @@ class _InboxSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final state = ref.watch(documentListProvider(_inboxFilter));
-    final layout = ref.watch(settingsProvider.select((s) => s.listLayout));
     final docs = state.items.take(5).toList();
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(
-          child: SectionHeader(
+    // The overview card already says when the inbox is empty.
+    if (docs.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(
             title: state.total > 0 ? '${l.inbox} · ${state.total}' : l.inbox,
-            trailing: TextButton(
-              onPressed: () => context.go(Routes.documents, extra: _inboxFilter),
-              child: Text(l.showAll),
-            ),
+            action: l.showAll,
+            onAction: () => context.go(Routes.documents, extra: _inboxFilter),
           ),
-        ),
-        if (state.isLoading && docs.isEmpty)
-          const SliverToBoxAdapter(child: SizedBox(height: 160, child: DocumentListSkeleton(count: 2)))
-        else if (docs.isEmpty)
-          SliverToBoxAdapter(
-            child: _EmptyLine(text: l.inboxEmpty, icon: Icons.inbox_outlined),
-          )
-        else
-          SliverList.list(
-            children: [
-              for (final d in docs)
-                DocumentTile(
-                  document: d,
-                  layout: layout == DocumentListLayout.grid ? DocumentListLayout.comfortable : layout,
-                  onTap: () => context.push(Routes.document(d.id)),
-                ),
-            ],
-          ),
-      ],
+          _DocumentCards(documents: docs),
+        ],
+      ),
     );
   }
 }
 
 class _DocumentSection extends ConsumerWidget {
-  const _DocumentSection({required this.title, required this.provider, required this.emptyText, this.onShowAll});
+  const _DocumentSection({required this.title, required this.provider, this.onShowAll});
 
   final String title;
   final StreamProvider<List<PaperlessDocument>> provider;
-  final String emptyText;
   final VoidCallback? onShowAll;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final docs = ref.watch(provider).value ?? const [];
-    final l = context.l10n;
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(
-          child: SectionHeader(
-            title: title,
-            trailing: onShowAll != null && docs.isNotEmpty
-                ? TextButton(onPressed: onShowAll, child: Text(l.showAll))
-                : null,
-          ),
-        ),
-        if (docs.isEmpty)
-          SliverToBoxAdapter(
-            child: _EmptyLine(text: emptyText, icon: Icons.history),
-          )
-        else
-          SliverList.list(
-            children: [
-              for (final d in docs.take(5))
-                DocumentTile(
-                  document: d,
-                  layout: DocumentListLayout.compact,
-                  onTap: () => context.push(Routes.document(d.id)),
-                ),
-            ],
-          ),
-      ],
+    if (docs.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(title: title, action: context.l10n.showAll, onAction: onShowAll),
+          _DocumentCards(documents: docs.take(5).toList()),
+        ],
+      ),
     );
   }
+}
+
+/// Documents as a grouped card list.
+class _DocumentCards extends StatelessWidget {
+  const _DocumentCards({required this.documents});
+
+  final List<PaperlessDocument> documents;
+
+  @override
+  Widget build(BuildContext context) => SettingsGroup(
+    children: [for (final d in documents) DocumentTile(document: d, onTap: () => context.push(Routes.document(d.id)))],
+  );
 }
 
 class _SavedSearches extends ConsumerWidget {
@@ -424,45 +531,18 @@ class _SavedSearches extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(title: l.savedSearches),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-            child: Wrap(
-              spacing: Insets.sm,
-              runSpacing: Insets.sm,
-              children: [
-                for (final s in saved)
-                  ActionChip(
-                    avatar: const Icon(Icons.saved_search, size: 18),
-                    label: Text(s.name),
-                    onPressed: () => context.go(Routes.search, extra: s.filter),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyLine extends StatelessWidget {
-  const _EmptyLine({required this.text, required this.icon});
-
-  final String text;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.page, vertical: Insets.sm),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: scheme.onSurfaceVariant),
-          const SizedBox(width: Insets.md),
-          Expanded(
-            child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          SectionTitle(title: l.savedSearches),
+          Wrap(
+            spacing: Insets.sm,
+            runSpacing: Insets.sm,
+            children: [
+              for (final s in saved)
+                ActionChip(
+                  avatar: const Icon(Icons.saved_search, size: 18),
+                  label: Text(s.name),
+                  onPressed: () => context.go(Routes.search, extra: s.filter),
+                ),
+            ],
           ),
         ],
       ),

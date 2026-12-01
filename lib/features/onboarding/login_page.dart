@@ -16,6 +16,7 @@ import '../../domain/models/server.dart';
 import '../../domain/models/sso.dart';
 import '../../domain/models/tls_config.dart';
 import '../../services/platform_integration.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/states.dart';
 import '../lock/app_lock_controller.dart';
 import '../settings/tls_settings.dart';
@@ -245,209 +246,251 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final insecure = normalizeServerUrl(_url.text).startsWith('http://');
     final showBack = widget.addingProfile || _editing;
 
-    return Scaffold(
-      appBar: showBack ? AppBar(title: Text(_editing ? l.editServer : l.addServer)) : null,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.xl, vertical: Insets.xl),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: AutofillGroup(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (!showBack) ...[
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                            padding: const EdgeInsets.all(Insets.md),
-                            decoration: BoxDecoration(
-                              color: scheme.primaryContainer,
-                              borderRadius: Radii.all(Radii.lg),
-                            ),
-                            child: Icon(Icons.description_outlined, size: 32, color: scheme.onPrimaryContainer),
-                          ),
-                        ),
-                        const SizedBox(height: Insets.xl),
-                        Text(l.welcomeTitle, style: theme.textTheme.headlineMedium),
-                        const SizedBox(height: Insets.sm),
-                        Text(
-                          l.welcomeMessage,
-                          style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                        const SizedBox(height: Insets.xxl),
-                      ],
-                      TextFormField(
-                        controller: _url,
-                        keyboardType: TextInputType.url,
-                        autocorrect: false,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.url],
-                        decoration: InputDecoration(
-                          labelText: l.serverUrl,
-                          hintText: 'https://paperless.example.com',
-                          prefixIcon: const Icon(Icons.dns_outlined),
-                        ),
-                        validator: _validateUrl,
-                        onChanged: (_) {
-                          setState(() => _tested = null);
-                          _scheduleDiscovery();
-                        },
-                      ),
-                      if (_options.hasSso || _discovering) ...[
-                        const SizedBox(height: Insets.lg),
-                        _SsoCard(options: _options, discovering: _discovering, busy: _busy, onSignIn: _signInWithSso),
-                      ],
-                      if (insecure) ...[
-                        const SizedBox(height: Insets.sm),
-                        _Hint(icon: Icons.warning_amber_rounded, text: l.httpWarning, color: scheme.error),
-                      ],
-                      const SizedBox(height: Insets.lg),
-                      SegmentedButton<_AuthMethod>(
-                        segments: [
-                          if (_options.passwordLoginEnabled)
-                            ButtonSegment(
-                              value: _AuthMethod.password,
-                              label: Text(l.authPassword),
-                              icon: const Icon(Icons.person_outline),
-                            ),
-                          ButtonSegment(
-                            value: _AuthMethod.token,
-                            label: Text(l.authToken),
-                            icon: const Icon(Icons.key),
-                          ),
-                        ],
-                        selected: {_method},
-                        onSelectionChanged: (s) => setState(() {
-                          _method = s.first;
-                          _tested = null;
-                        }),
-                      ),
-                      const SizedBox(height: Insets.lg),
-                      if (_method == _AuthMethod.token) ...[
-                        TextFormField(
-                          controller: _token,
-                          obscureText: _obscure,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          decoration: InputDecoration(
-                            labelText: l.apiToken,
-                            prefixIcon: const Icon(Icons.key_outlined),
-                            suffixIcon: IconButton(
-                              tooltip: _obscure ? l.show : l.hide,
-                              icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                              onPressed: () => setState(() => _obscure = !_obscure),
-                            ),
-                          ),
-                          validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
-                        ),
-                        const SizedBox(height: Insets.sm),
-                        _Hint(icon: Icons.info_outline, text: l.apiTokenHint),
-                      ] else ...[
-                        TextFormField(
-                          controller: _username,
-                          autocorrect: false,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.username],
-                          decoration: InputDecoration(
-                            labelText: l.username,
-                            prefixIcon: const Icon(Icons.person_outline),
-                          ),
-                          validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
-                        ),
-                        const SizedBox(height: Insets.lg),
-                        TextFormField(
-                          controller: _password,
-                          obscureText: _obscure,
-                          autofillHints: const [AutofillHints.password],
-                          onFieldSubmitted: (_) => _connect(),
-                          decoration: InputDecoration(
-                            labelText: l.password,
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              tooltip: _obscure ? l.show : l.hide,
-                              icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                              onPressed: () => setState(() => _obscure = !_obscure),
-                            ),
-                          ),
-                          validator: (v) => (v?.isEmpty ?? true) ? l.fieldRequired : null,
-                        ),
-                        const SizedBox(height: Insets.sm),
-                        _Hint(icon: Icons.shield_outlined, text: l.passwordNotStoredHint),
-                      ],
-                      const SizedBox(height: Insets.lg),
-                      TextFormField(
-                        controller: _name,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: l.profileNameOptional,
-                          prefixIcon: const Icon(Icons.label_outline),
-                        ),
-                      ),
-                      const SizedBox(height: Insets.sm),
-                      _CertificatesSection(
-                        expanded: _tlsExpanded,
-                        onExpand: (v) => setState(() => _tlsExpanded = v),
-                        tls: _tls,
-                        serverUrl: _url.text,
-                        onChanged: (v) {
-                          setState(() {
-                            _tls = v;
-                            _tested = null;
-                          });
-                          _scheduleDiscovery();
-                        },
-                      ),
-                      const SizedBox(height: Insets.lg),
-                      AnimatedSwitcher(
-                        duration: Motion.of(context, Motion.medium),
-                        child: _error != null
-                            ? _ResultBox(
-                                key: const ValueKey('error'),
-                                icon: Icons.error_outline,
-                                color: scheme.errorContainer,
-                                onColor: scheme.onErrorContainer,
-                                title: l.connectionFailed,
-                                message: _errorText(l, _error!),
-                              )
-                            : _tested != null
-                            ? _ResultBox(
-                                key: const ValueKey('ok'),
-                                icon: Icons.check_circle_outline,
-                                color: scheme.primaryContainer,
-                                onColor: scheme.onPrimaryContainer,
-                                title: l.connectionOk,
-                                message: l.connectionDetails(
-                                  _tested!.serverVersion ?? '?',
-                                  _tested!.negotiatedApiVersion,
-                                  _tested!.username ?? '?',
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                      const SizedBox(height: Insets.lg),
-                      FilledButton(
-                        onPressed: _busy ? null : _connect,
-                        child: _busy
-                            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
-                            : Text(_editing ? l.save : l.connect),
-                      ),
-                      const SizedBox(height: Insets.sm),
-                      OutlinedButton.icon(
-                        onPressed: _busy ? null : _test,
-                        icon: const Icon(Icons.network_check),
-                        label: Text(l.testConnection),
-                      ),
-                    ],
-                  ),
-                ),
+    final background = settingsBackground(scheme);
+
+    final urlSection = _Section(
+      title: l.serverSection,
+      icon: Icons.dns_outlined,
+      children: [
+        TextFormField(
+          controller: _url,
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.url],
+          decoration: InputDecoration(
+            labelText: l.serverUrl,
+            hintText: 'https://paperless.example.com',
+            prefixIcon: const Icon(Icons.link),
+          ),
+          validator: _validateUrl,
+          onChanged: (_) {
+            setState(() => _tested = null);
+            _scheduleDiscovery();
+          },
+        ),
+        if (_options.hasSso || _discovering) ...[
+          const SizedBox(height: Insets.md),
+          _SsoCard(options: _options, discovering: _discovering, busy: _busy, onSignIn: _signInWithSso),
+        ],
+        if (insecure) ...[
+          const SizedBox(height: Insets.sm),
+          _Hint(icon: Icons.warning_amber_rounded, text: l.httpWarning, color: scheme.error),
+        ],
+      ],
+    );
+
+    final signInSection = _Section(
+      title: l.signIn,
+      icon: Icons.login,
+      children: [
+        SegmentedButton<_AuthMethod>(
+          segments: [
+            if (_options.passwordLoginEnabled)
+              ButtonSegment(
+                value: _AuthMethod.password,
+                label: Text(l.authPassword),
+                icon: const Icon(Icons.person_outline),
+              ),
+            ButtonSegment(value: _AuthMethod.token, label: Text(l.authToken), icon: const Icon(Icons.key)),
+          ],
+          selected: {_method},
+          onSelectionChanged: (s) => setState(() {
+            _method = s.first;
+            _tested = null;
+          }),
+        ),
+        const SizedBox(height: Insets.lg),
+        if (_method == _AuthMethod.token) ...[
+          TextFormField(
+            controller: _token,
+            obscureText: _obscure,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l.apiToken,
+              prefixIcon: const Icon(Icons.key_outlined),
+              suffixIcon: IconButton(
+                tooltip: _obscure ? l.show : l.hide,
+                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                onPressed: () => setState(() => _obscure = !_obscure),
               ),
             ),
+            validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
+          ),
+          const SizedBox(height: Insets.sm),
+          _Hint(icon: Icons.info_outline, text: l.apiTokenHint),
+        ] else ...[
+          TextFormField(
+            controller: _username,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.username],
+            decoration: InputDecoration(labelText: l.username, prefixIcon: const Icon(Icons.person_outline)),
+            validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
+          ),
+          const SizedBox(height: Insets.md),
+          TextFormField(
+            controller: _password,
+            obscureText: _obscure,
+            autofillHints: const [AutofillHints.password],
+            onFieldSubmitted: (_) => _connect(),
+            decoration: InputDecoration(
+              labelText: l.password,
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                tooltip: _obscure ? l.show : l.hide,
+                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+            validator: (v) => (v?.isEmpty ?? true) ? l.fieldRequired : null,
+          ),
+          const SizedBox(height: Insets.sm),
+          _Hint(icon: Icons.shield_outlined, text: l.passwordNotStoredHint),
+        ],
+      ],
+    );
+
+    final optionalSection = _Section(
+      title: l.optional,
+      icon: Icons.tune,
+      children: [
+        TextFormField(
+          controller: _name,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(labelText: l.profileNameOptional, prefixIcon: const Icon(Icons.label_outline)),
+        ),
+        const SizedBox(height: Insets.xs),
+        _CertificatesSection(
+          expanded: _tlsExpanded,
+          onExpand: (v) => setState(() => _tlsExpanded = v),
+          tls: _tls,
+          serverUrl: _url.text,
+          onChanged: (v) {
+            setState(() {
+              _tls = v;
+              _tested = null;
+            });
+            _scheduleDiscovery();
+          },
+        ),
+      ],
+    );
+
+    final form = AutofillGroup(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!showBack) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ClipRRect(
+                  borderRadius: Radii.all(Radii.lg),
+                  child: Image.asset('assets/images/app_icon.png', width: 64, height: 64),
+                ),
+              ),
+              const SizedBox(height: Insets.xl),
+              Text(l.welcomeTitle, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600)),
+              const SizedBox(height: Insets.sm),
+              Text(l.welcomeMessage, style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
+              const SizedBox(height: Insets.xl),
+            ] else ...[
+              Text(l.welcomeMessage, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              const SizedBox(height: Insets.lg),
+            ],
+            urlSection,
+            const SizedBox(height: Insets.md),
+            signInSection,
+            const SizedBox(height: Insets.md),
+            optionalSection,
+            AnimatedSwitcher(
+              duration: Motion.of(context, Motion.medium),
+              child: _error != null
+                  ? Padding(
+                      key: const ValueKey('error'),
+                      padding: const EdgeInsets.only(top: Insets.md),
+                      child: _ResultBox(
+                        icon: Icons.error_outline,
+                        color: scheme.errorContainer,
+                        onColor: scheme.onErrorContainer,
+                        title: l.connectionFailed,
+                        message: _errorText(l, _error!),
+                      ),
+                    )
+                  : _tested != null
+                  ? Padding(
+                      key: const ValueKey('ok'),
+                      padding: const EdgeInsets.only(top: Insets.md),
+                      child: _ResultBox(
+                        icon: Icons.check_circle_outline,
+                        color: scheme.primaryContainer,
+                        onColor: scheme.onPrimaryContainer,
+                        title: l.connectionOk,
+                        message: l.connectionDetails(
+                          _tested!.serverVersion ?? '?',
+                          _tested!.negotiatedApiVersion,
+                          _tested!.username ?? '?',
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            const SizedBox(height: Insets.xl),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+              onPressed: _busy ? null : _connect,
+              child: _busy
+                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+                  : Text(_editing ? l.save : l.connect),
+            ),
+            const SizedBox(height: Insets.sm),
+            TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: _busy ? null : _test,
+              icon: const Icon(Icons.network_check),
+              label: Text(l.testConnection),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Widget constrained(Widget child) => Center(
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: child),
+    );
+
+    if (!showBack) {
+      return Scaffold(
+        backgroundColor: background,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.xl),
+            child: constrained(form),
           ),
         ),
+      );
+    }
+    return Scaffold(
+      backgroundColor: background,
+      body: CustomScrollView(
+        slivers: [
+          AppBarTheme(
+            data: AppBarThemeData(
+              backgroundColor: background,
+              scrolledUnderElevation: 0,
+              centerTitle: false,
+              systemOverlayStyle: theme.appBarTheme.systemOverlayStyle,
+            ),
+            child: SliverAppBar.large(title: Text(_editing ? l.editServer : l.addServer)),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, MediaQuery.paddingOf(context).bottom + Insets.xl),
+            sliver: SliverToBoxAdapter(child: constrained(form)),
+          ),
+        ],
       ),
     );
   }
@@ -596,7 +639,6 @@ class _Hint extends StatelessWidget {
 
 class _ResultBox extends StatelessWidget {
   const _ResultBox({
-    super.key,
     required this.icon,
     required this.color,
     required this.onColor,
@@ -641,6 +683,45 @@ class _ResultBox extends StatelessWidget {
                 showSnack(context, context.l10n.copied);
               },
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A titled card on the setup screen.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.icon, required this.children});
+
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: settingsCardColor(scheme),
+      shape: RoundedRectangleBorder(borderRadius: Radii.all(Radii.xl)),
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 20, color: scheme.primary),
+                const SizedBox(width: Insets.sm),
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            const SizedBox(height: Insets.md),
+            ...children,
           ],
         ),
       ),

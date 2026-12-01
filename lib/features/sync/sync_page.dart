@@ -265,6 +265,7 @@ class _ChangeTile extends ConsumerWidget {
 
   Future<void> _resolve(BuildContext context, WidgetRef ref, LabelStore store) async {
     final choice = await showModalBottomSheet<ConflictChoice>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

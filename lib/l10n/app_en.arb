@@ -5,12 +5,27 @@
   "accentColor": "Accent color",
   "account": "Account",
   "active": "Active",
+  "activeUploads": "{count, plural, =1{1 upload in progress} other{{count} uploads in progress}}",
+  "@activeUploads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "add": "Add",
   "addCustomField": "Add field",
+  "addDocument": "Add document",
+  "addDocumentSubtitle": "How should the document get into Paperless?",
   "addFavorite": "Add to favorites",
+  "addFile": "Upload file",
+  "addFileSubtitle": "PDF, images or other files from this device",
   "addHomeWidget": "Add widget to home screen",
   "addHomeWidgetSubtitle": "Inbox count with buttons for scanning and uploading",
   "addNote": "Add a note",
+  "addReceiptSubtitle": "Read the QR code of a receipt",
+  "addScanner": "Scanner",
+  "addScannerSubtitle": "Capture pages with the camera – edges are detected",
   "addServer": "Add server",
   "added": "Added",
   "addressBook": "Address book",
@@ -414,6 +429,9 @@
       }
     }
   },
+  "detailsAssignment": "Assignment",
+  "detailsDates": "Dates",
+  "detailsFile": "File",
   "diagnostics": "Diagnostics",
   "diagnosticsExplanation": "Technical information for troubleshooting. The log only exists in memory, is redacted (no tokens or passwords) and is never sent automatically.",
   "disable": "Disable",
@@ -574,9 +592,18 @@
   "httpWarning": "Unencrypted connection: token and documents are transmitted in plain text. Only use HTTP in trusted local networks or via VPN.",
   "httpWarningShort": "Unencrypted connection (HTTP)",
   "inbox": "Inbox",
+  "inboxAllDone": "All done – nothing new in your inbox",
   "inboxEmpty": "Your inbox is empty.",
   "inboxTag": "Inbox tag",
   "inboxTagHint": "New documents receive this tag automatically.",
+  "inboxWaiting": "{count, plural, =1{1 document is waiting for you} other{{count} documents are waiting for you}}",
+  "@inboxWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "includePrereleases": "Include pre-releases",
   "info": "Information",
   "integration": "Integration",
@@ -896,10 +923,22 @@
       }
     }
   },
+  "onboarding1Text": "ngxMobile is the app for your own Paperless-ngx server: browse, search and edit your archive wherever you are.",
+  "onboarding1Title": "Your documents, always at hand",
+  "onboarding2Text": "Scan letters with the camera, read receipts or share files from other apps – Paperless-ngx takes care of the text recognition.",
+  "onboarding2Title": "Scan and upload",
+  "onboarding3Text": "Your archive is mirrored on the device. Changes made without a connection are synced as soon as you are back online.",
+  "onboarding3Title": "Works offline",
+  "onboarding4Text": "No cloud, no tracking: your documents only go to your own server. The app lock, client certificates and a securely stored access token protect your data.",
+  "onboarding4Title": "Private and secure",
+  "onboardingNext": "Next",
+  "onboardingSkip": "Skip",
+  "onboardingStart": "Get started",
   "open": "Open",
   "openDocument": "Open document",
   "openInBrowser": "Open in browser",
   "openWithOtherApp": "Open with another app",
+  "optional": "Optional",
   "organize": "Organize",
   "originalFile": "Original file",
   "ownAddress": "Own address",
@@ -1182,6 +1221,7 @@
     }
   },
   "serverRemoved": "Server removed",
+  "serverSection": "Server",
   "serverUrl": "Server address",
   "serverVersion": "Server",
   "servers": "Servers",
@@ -1199,6 +1239,7 @@
   "showInFilePickerLockHint": "With the app lock enabled, documents are available for a few minutes after unlocking.",
   "showInFilePickerSubtitle": "Other apps can pick your documents directly from ngxMobile – for example for an upload or an e-mail attachment – without saving them first.",
   "showingOfflineCopy": "Server not reachable – showing the offline copy.",
+  "signIn": "Sign in",
   "somethingWentWrong": "Something went wrong",
   "sort": "Sort",
   "sortAdded": "Date added",
@@ -1310,6 +1351,7 @@
   "syncStepLabels": "Updating tags and correspondents…",
   "syncStepMirror": "Updating offline data…",
   "syncStepPush": "Sending changes…",
+  "syncedLabel": "Synced",
   "synchronization": "Synchronization",
   "syncing": "Synchronizing…",
   "systemLanguage": "System language",
@@ -1448,6 +1490,8 @@
   "welcomeTitle": "Connect to Paperless-ngx",
   "wifiOnly": "Wi-Fi only",
   "wifiOnlySubtitle": "Automatic sync does not use mobile data. Manual sync is always possible.",
+  "writeLetter": "Write letter",
+  "writeLetterSubtitle": "Compose a letter and file it as PDF",
   "yes": "Yes",
   "yesterday": "yesterday",
   "yourChange": "Your change"

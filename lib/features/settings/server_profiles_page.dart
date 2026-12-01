@@ -93,97 +93,71 @@ class _ProfileCard extends ConsumerWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.md),
-      child: Card(
-        color: active ? scheme.secondaryContainer : settingsCardColor(scheme),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  ProfileAvatar(profile: profile, radius: 20),
-                  const SizedBox(width: Insets.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(profile.name, style: theme.textTheme.titleMedium),
-                        Text(profile.baseUrl, style: theme.textTheme.bodySmall),
-                      ],
-                    ),
-                  ),
-                  if (active) Chip(label: Text(l.active)),
-                ],
-              ),
-              const SizedBox(height: Insets.md),
-              Text(
-                [
-                  if (profile.username != null) l.loggedInAs(profile.username!),
-                  if (profile.serverVersion != null) 'Paperless-ngx ${profile.serverVersion}',
-                  if (profile.apiVersion != null) 'API v${profile.apiVersion}',
-                ].join(' · '),
-                style: theme.textTheme.bodySmall,
-              ),
-              if (!profile.usesHttps)
-                Padding(
-                  padding: const EdgeInsets.only(top: Insets.sm),
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded, size: 16, color: scheme.error),
-                      const SizedBox(width: Insets.xs),
-                      Expanded(
-                        child: Text(
-                          l.httpWarningShort,
-                          style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: Insets.md),
-              Wrap(
-                spacing: Insets.sm,
-                runSpacing: Insets.sm,
-                children: [
-                  if (!active)
-                    FilledButton.tonal(
-                      onPressed: () => ref.read(sessionProvider.notifier).activate(profile),
-                      child: Text(l.switchTo),
-                    ),
-                  OutlinedButton.icon(
-                    onPressed: () => _test(context, ref),
-                    icon: const Icon(Icons.network_check, size: 18),
-                    label: Text(l.testConnection),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        Navigator.of(context)
-                            .push(MaterialPageRoute<void>(builder: (_) => LoginPage(editing: profile))),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: Text(l.edit),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        Navigator.of(context)
-                            .push(MaterialPageRoute<void>(builder: (_) => TlsSettingsPage(profile: profile))),
-                    icon: const Icon(Icons.verified_user_outlined, size: 18),
-                    label: Text(l.certificates),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => _remove(context, ref),
-                    icon: Icon(Icons.delete_outline, size: 18, color: scheme.error),
-                    label: Text(l.remove, style: TextStyle(color: scheme.error)),
-                  ),
-                ],
-              ),
-            ],
+    final info = [
+      if (profile.username != null) l.loggedInAs(profile.username!),
+      if (profile.serverVersion != null) 'Paperless-ngx ${profile.serverVersion}',
+      if (profile.apiVersion != null) 'API v${profile.apiVersion}',
+    ].join(' · ');
+    return SettingsGroup(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.md, Insets.sm),
+          leading: ProfileAvatar(profile: profile, radius: 24),
+          title: Text(
+            profile.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
+          subtitle: Text(profile.baseUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: active
+              ? Container(
+                  padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.xs),
+                  decoration: BoxDecoration(color: scheme.primary, borderRadius: Radii.all(Radii.full)),
+                  child: Text(l.active, style: theme.textTheme.labelMedium?.copyWith(color: scheme.onPrimary)),
+                )
+              : FilledButton.tonal(
+                  onPressed: () => ref.read(sessionProvider.notifier).activate(profile),
+                  child: Text(l.switchTo),
+                ),
         ),
-      ),
+        if (info.isNotEmpty)
+          ListTile(
+            leading: const SettingsIcon(Icons.info_outline, tone: SettingsTone.neutral),
+            title: Text(info, style: theme.textTheme.bodyMedium),
+          ),
+        if (!profile.usesHttps)
+          ListTile(
+            leading: const SettingsIcon(Icons.warning_amber_rounded, tone: SettingsTone.red),
+            title: Text(l.httpWarningShort, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error)),
+          ),
+        SettingsTile(
+          icon: Icons.network_check,
+          tone: SettingsTone.green,
+          title: l.testConnection,
+          chevron: false,
+          onTap: () => _test(context, ref),
+        ),
+        SettingsTile(
+          icon: Icons.edit_outlined,
+          title: l.edit,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LoginPage(editing: profile))),
+        ),
+        SettingsTile(
+          icon: Icons.verified_user_outlined,
+          tone: SettingsTone.violet,
+          title: l.certificates,
+          onTap: () =>
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TlsSettingsPage(profile: profile))),
+        ),
+        SettingsTile(
+          icon: Icons.delete_outline,
+          tone: SettingsTone.red,
+          title: l.remove,
+          chevron: false,
+          onTap: () => _remove(context, ref),
+        ),
+      ],
     );
   }
 }

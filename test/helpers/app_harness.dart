@@ -36,6 +36,7 @@ class AppHarness {
     AppSettings settings = const AppSettings(dynamicColor: false, autoSync: false),
     Size size = const Size(412, 915),
     List<Override> overrides = const [],
+    bool onboardingDone = true,
   }) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     FlutterSecureStorage.setMockInitialValues({});
@@ -60,7 +61,9 @@ class AppHarness {
         overrides: [
           databaseProvider.overrideWithValue(db),
           storageDirProvider.overrideWithValue(dir),
-          initialSettingsProvider.overrideWithValue(settings.copyWith(autoUpdateCheck: false)),
+          initialSettingsProvider.overrideWithValue(
+            settings.copyWith(autoUpdateCheck: false, onboardingDone: onboardingDone),
+          ),
           appVersionProvider.overrideWithValue('1.0.0'),
           shareIntakeEnabledProvider.overrideWithValue(false),
           connectivityProvider.overrideWith(

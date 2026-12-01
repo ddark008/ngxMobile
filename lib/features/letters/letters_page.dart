@@ -25,6 +25,7 @@ class LettersPage extends ConsumerWidget {
   Future<void> _actions(BuildContext context, WidgetRef ref, Letter letter) async {
     final l = context.l10n;
     final action = await showModalBottomSheet<String>(
+      useRootNavigator: true,
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(

@@ -25,13 +25,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get active => 'Active';
 
   @override
+  String activeUploads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploads in progress',
+      one: '1 upload in progress',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get add => 'Add';
 
   @override
   String get addCustomField => 'Add field';
 
   @override
+  String get addDocument => 'Add document';
+
+  @override
+  String get addDocumentSubtitle => 'How should the document get into Paperless?';
+
+  @override
   String get addFavorite => 'Add to favorites';
+
+  @override
+  String get addFile => 'Upload file';
+
+  @override
+  String get addFileSubtitle => 'PDF, images or other files from this device';
 
   @override
   String get addHomeWidget => 'Add widget to home screen';
@@ -41,6 +64,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addNote => 'Add a note';
+
+  @override
+  String get addReceiptSubtitle => 'Read the QR code of a receipt';
+
+  @override
+  String get addScanner => 'Scanner';
+
+  @override
+  String get addScannerSubtitle => 'Capture pages with the camera – edges are detected';
 
   @override
   String get addServer => 'Add server';
@@ -801,6 +833,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get detailsAssignment => 'Assignment';
+
+  @override
+  String get detailsDates => 'Dates';
+
+  @override
+  String get detailsFile => 'File';
+
+  @override
   String get diagnostics => 'Diagnostics';
 
   @override
@@ -1124,6 +1165,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inbox => 'Inbox';
 
   @override
+  String get inboxAllDone => 'All done – nothing new in your inbox';
+
+  @override
   String get inboxEmpty => 'Your inbox is empty.';
 
   @override
@@ -1131,6 +1175,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxTagHint => 'New documents receive this tag automatically.';
+
+  @override
+  String inboxWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents are waiting for you',
+      one: '1 document is waiting for you',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get includePrereleases => 'Include pre-releases';
@@ -1781,6 +1836,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get onboarding1Text =>
+      'ngxMobile is the app for your own Paperless-ngx server: browse, search and edit your archive wherever you are.';
+
+  @override
+  String get onboarding1Title => 'Your documents, always at hand';
+
+  @override
+  String get onboarding2Text =>
+      'Scan letters with the camera, read receipts or share files from other apps – Paperless-ngx takes care of the text recognition.';
+
+  @override
+  String get onboarding2Title => 'Scan and upload';
+
+  @override
+  String get onboarding3Text =>
+      'Your archive is mirrored on the device. Changes made without a connection are synced as soon as you are back online.';
+
+  @override
+  String get onboarding3Title => 'Works offline';
+
+  @override
+  String get onboarding4Text =>
+      'No cloud, no tracking: your documents only go to your own server. The app lock, client certificates and a securely stored access token protect your data.';
+
+  @override
+  String get onboarding4Title => 'Private and secure';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
   String get open => 'Open';
 
   @override
@@ -1791,6 +1883,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openWithOtherApp => 'Open with another app';
+
+  @override
+  String get optional => 'Optional';
 
   @override
   String get organize => 'Organize';
@@ -2243,6 +2338,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverRemoved => 'Server removed';
 
   @override
+  String get serverSection => 'Server';
+
+  @override
   String get serverUrl => 'Server address';
 
   @override
@@ -2294,6 +2392,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showingOfflineCopy => 'Server not reachable – showing the offline copy.';
+
+  @override
+  String get signIn => 'Sign in';
 
   @override
   String get somethingWentWrong => 'Something went wrong';
@@ -2450,6 +2551,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncStepPush => 'Sending changes…';
+
+  @override
+  String get syncedLabel => 'Synced';
 
   @override
   String get synchronization => 'Synchronization';
@@ -2704,6 +2808,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wifiOnlySubtitle => 'Automatic sync does not use mobile data. Manual sync is always possible.';
+
+  @override
+  String get writeLetter => 'Write letter';
+
+  @override
+  String get writeLetterSubtitle => 'Compose a letter and file it as PDF';
 
   @override
   String get yes => 'Yes';

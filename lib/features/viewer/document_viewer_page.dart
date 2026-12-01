@@ -144,6 +144,7 @@ class _ViewerState extends ConsumerState<_Viewer> {
     final file = _file;
     if (file == null) return;
     showModalBottomSheet<void>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

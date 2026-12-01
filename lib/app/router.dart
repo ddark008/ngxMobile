@@ -17,6 +17,7 @@ import '../features/labels/labels_page.dart';
 import '../features/letters/letters_page.dart';
 import '../features/more/more_page.dart';
 import '../features/onboarding/login_page.dart';
+import '../features/onboarding/onboarding_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/appearance_settings_page.dart';
@@ -42,6 +43,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 abstract final class Routes {
   static const setup = '/setup';
+  static const welcome = '/welcome';
   static const home = '/home';
   static const documents = '/documents';
   static const search = '/search';
@@ -83,21 +85,28 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   final start = startLocation(ref.read(initialSettingsProvider).startPage);
 
+  // The introduction is shown once, before the first server is connected.
+  String signedOutLocation() => ref.read(settingsProvider).onboardingDone ? Routes.setup : Routes.welcome;
+
   Page<void> fade(GoRouterState state, Widget child) => MaterialPage(key: state.pageKey, child: child);
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: ref.read(sessionProvider) == null ? Routes.setup : start,
+    initialLocation: ref.read(sessionProvider) == null ? signedOutLocation() : start,
     refreshListenable: listenable,
     debugLogDiagnostics: kDebugMode,
     redirect: (context, state) {
       final hasSession = ref.read(sessionProvider) != null;
-      final atSetup = state.matchedLocation == Routes.setup;
-      if (!hasSession && !atSetup) return Routes.setup;
+      final location = state.matchedLocation;
+      final atSetup = location == Routes.setup;
+      final atWelcome = location == Routes.welcome;
+      if (!hasSession && !atSetup && !atWelcome) return signedOutLocation();
+      if (hasSession && atWelcome) return start;
       if (hasSession && atSetup && state.uri.queryParameters['add'] != '1') return start;
       return null;
     },
     routes: [
+      GoRoute(path: Routes.welcome, builder: (context, state) => const OnboardingPage()),
       GoRoute(
         path: Routes.setup,
         builder: (context, state) => LoginPage(addingProfile: state.uri.queryParameters['add'] == '1'),

@@ -32,6 +32,7 @@ String describeCondition(BuildContext context, CustomField? field, CustomFieldCo
 /// or null when dismissed.
 Future<List<CustomFieldCondition>?> editCustomFieldFilter(BuildContext context, List<CustomFieldCondition> current) =>
     showModalBottomSheet<List<CustomFieldCondition>>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

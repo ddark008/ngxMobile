@@ -5,10 +5,12 @@ import 'package:ngx_mobile/core/l10n.dart';
 import 'package:ngx_mobile/domain/models/app_settings.dart';
 import 'package:ngx_mobile/domain/models/sso.dart';
 import 'package:ngx_mobile/features/documents/document_detail_page.dart';
+import 'package:ngx_mobile/features/documents/documents_page.dart';
 import 'package:ngx_mobile/features/lock/app_lock_controller.dart';
 import 'package:ngx_mobile/features/lock/lock_screen.dart';
 import 'package:ngx_mobile/features/settings/profile_switcher.dart';
 import 'package:ngx_mobile/features/settings/security_settings_page.dart';
+import 'package:ngx_mobile/features/upload/upload_page.dart';
 import 'package:ngx_mobile/shared/widgets/states.dart';
 
 import '../helpers/app_harness.dart';
@@ -20,6 +22,7 @@ void main() {
       await app.start(loggedIn: false);
       expect(find.text('Connect to Paperless-ngx'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Connect'));
       await app.tap(find.text('Connect'));
       expect(find.text('This field is required'), findsWidgets);
 
@@ -29,6 +32,60 @@ void main() {
 
       await app.tap(find.text('API token'));
       expect(find.textContaining('API Auth Token'), findsOneWidget);
+    });
+  });
+
+  group('Introduction', () {
+    testWidgets('is shown on the first start and leads to the server setup', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(loggedIn: false, onboardingDone: false);
+      expect(find.text('Your documents, always at hand'), findsOneWidget);
+      for (var i = 0; i < 3; i++) {
+        await app.tap(find.text('Next'));
+      }
+      expect(find.text('Private and secure'), findsOneWidget);
+      await app.tap(find.text('Get started'));
+      expect(find.text('Connect to Paperless-ngx'), findsOneWidget);
+      expect(app.container.read(settingsProvider).onboardingDone, isTrue);
+    });
+
+    testWidgets('can be skipped', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(loggedIn: false, onboardingDone: false);
+      await app.tap(find.text('Skip'));
+      expect(find.text('Connect to Paperless-ngx'), findsOneWidget);
+    });
+
+    testWidgets('is not shown when a server is already connected', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(onboardingDone: false);
+      expect(find.text('Your documents, always at hand'), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+  });
+
+  group('Dashboard', () {
+    testWidgets('the + button offers scanner, receipt, file upload and letter', (tester) async {
+      final app = AppHarness(tester);
+      await app.start();
+      await app.tap(find.byTooltip('Add document'));
+      expect(find.text('Add document'), findsWidgets);
+      for (final option in ['Scanner', 'Scan receipt', 'Upload file', 'Write letter']) {
+        expect(find.text(option), findsOneWidget, reason: option);
+      }
+      await app.tap(find.text('Upload file'));
+      expect(find.text('Add document'), findsNothing, reason: 'sheet closed');
+      expect(find.byType(UploadPage), findsOneWidget);
+    });
+
+    testWidgets('inbox card shows the inbox count and opens the inbox', (tester) async {
+      final app = AppHarness(tester);
+      await app.start();
+      final inbox = app.container.read(statisticsProvider).value!.documentsInbox!;
+      expect(find.text('$inbox'), findsWidgets);
+      await app.tap(find.textContaining('waiting for you'));
+      final page = tester.widget<DocumentsPage>(find.byType(DocumentsPage));
+      expect(page.initialFilter?.inboxOnly, isTrue);
     });
   });
 
@@ -95,7 +152,7 @@ void main() {
       await app.start();
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(find.byType(NavigationRail), findsNothing);
-      expect(find.text('Recently added'), findsOneWidget);
+      expect(find.textContaining('waiting for you'), findsOneWidget);
 
       await app.tap(find.text('Documents').last);
       expect(find.text('Electricity bill October'), findsOneWidget);

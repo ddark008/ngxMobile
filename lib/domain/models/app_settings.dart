@@ -32,6 +32,7 @@ class AppSettings {
     this.listLayout = DocumentListLayout.comfortable,
     this.reduceMotion = false,
     this.floatingNavBar = false,
+    this.onboardingDone = false,
     this.localeCode,
     this.defaultSort = SortField.created,
     this.defaultSortDescending = true,
@@ -83,6 +84,9 @@ class AppSettings {
 
   /// Bottom navigation as a floating, rounded bar above the content.
   final bool floatingNavBar;
+
+  /// The introduction shown on the very first start was completed or skipped.
+  final bool onboardingDone;
 
   /// `null` follows the system language.
   final String? localeCode;
@@ -159,6 +163,7 @@ class AppSettings {
     DocumentListLayout? listLayout,
     bool? reduceMotion,
     bool? floatingNavBar,
+    bool? onboardingDone,
     Object? localeCode = _unset,
     SortField? defaultSort,
     bool? defaultSortDescending,
@@ -199,6 +204,7 @@ class AppSettings {
     listLayout: listLayout ?? this.listLayout,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     floatingNavBar: floatingNavBar ?? this.floatingNavBar,
+    onboardingDone: onboardingDone ?? this.onboardingDone,
     localeCode: identical(localeCode, _unset) ? this.localeCode : localeCode as String?,
     defaultSort: defaultSort ?? this.defaultSort,
     defaultSortDescending: defaultSortDescending ?? this.defaultSortDescending,
@@ -241,6 +247,7 @@ class AppSettings {
     'listLayout': listLayout.name,
     'reduceMotion': reduceMotion,
     'floatingNavBar': floatingNavBar,
+    'onboardingDone': onboardingDone,
     'localeCode': localeCode,
     'defaultSort': defaultSort.name,
     'defaultSortDescending': defaultSortDescending,
@@ -293,6 +300,7 @@ class AppSettings {
       listLayout: pickEnum(DocumentListLayout.values, 'listLayout', d.listLayout),
       reduceMotion: pick('reduceMotion', d.reduceMotion),
       floatingNavBar: pick('floatingNavBar', d.floatingNavBar),
+      onboardingDone: pick('onboardingDone', d.onboardingDone),
       localeCode: j['localeCode'] is String ? j['localeCode']! as String : null,
       defaultSort: pickEnum(SortField.values, 'defaultSort', d.defaultSort),
       defaultSortDescending: pick('defaultSortDescending', d.defaultSortDescending),

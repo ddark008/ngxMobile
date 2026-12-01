@@ -122,6 +122,12 @@ abstract class AppLocalizations {
   /// **'Active'**
   String get active;
 
+  /// No description provided for @activeUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 upload in progress} other{{count} uploads in progress}}'**
+  String activeUploads(int count);
+
   /// No description provided for @add.
   ///
   /// In en, this message translates to:
@@ -134,11 +140,35 @@ abstract class AppLocalizations {
   /// **'Add field'**
   String get addCustomField;
 
+  /// No description provided for @addDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Add document'**
+  String get addDocument;
+
+  /// No description provided for @addDocumentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should the document get into Paperless?'**
+  String get addDocumentSubtitle;
+
   /// No description provided for @addFavorite.
   ///
   /// In en, this message translates to:
   /// **'Add to favorites'**
   String get addFavorite;
+
+  /// No description provided for @addFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get addFile;
+
+  /// No description provided for @addFileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, images or other files from this device'**
+  String get addFileSubtitle;
 
   /// No description provided for @addHomeWidget.
   ///
@@ -157,6 +187,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a note'**
   String get addNote;
+
+  /// No description provided for @addReceiptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the QR code of a receipt'**
+  String get addReceiptSubtitle;
+
+  /// No description provided for @addScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner'**
+  String get addScanner;
+
+  /// No description provided for @addScannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture pages with the camera – edges are detected'**
+  String get addScannerSubtitle;
 
   /// No description provided for @addServer.
   ///
@@ -1430,6 +1478,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Deleted permanently} other{{count} documents deleted permanently}}'**
   String deletedPermanently(int count);
 
+  /// No description provided for @detailsAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get detailsAssignment;
+
+  /// No description provided for @detailsDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get detailsDates;
+
+  /// No description provided for @detailsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get detailsFile;
+
   /// No description provided for @diagnostics.
   ///
   /// In en, this message translates to:
@@ -2012,6 +2078,12 @@ abstract class AppLocalizations {
   /// **'Inbox'**
   String get inbox;
 
+  /// No description provided for @inboxAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done – nothing new in your inbox'**
+  String get inboxAllDone;
+
   /// No description provided for @inboxEmpty.
   ///
   /// In en, this message translates to:
@@ -2029,6 +2101,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New documents receive this tag automatically.'**
   String get inboxTagHint;
+
+  /// No description provided for @inboxWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document is waiting for you} other{{count} documents are waiting for you}}'**
+  String inboxWaiting(int count);
 
   /// No description provided for @includePrereleases.
   ///
@@ -3194,6 +3272,72 @@ abstract class AppLocalizations {
   /// **'On {count} of {total}'**
   String onDocuments(int count, int total);
 
+  /// No description provided for @onboarding1Text.
+  ///
+  /// In en, this message translates to:
+  /// **'ngxMobile is the app for your own Paperless-ngx server: browse, search and edit your archive wherever you are.'**
+  String get onboarding1Text;
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents, always at hand'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding2Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan letters with the camera, read receipts or share files from other apps – Paperless-ngx takes care of the text recognition.'**
+  String get onboarding2Text;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan and upload'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding3Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your archive is mirrored on the device. Changes made without a connection are synced as soon as you are back online.'**
+  String get onboarding3Text;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboarding4Text.
+  ///
+  /// In en, this message translates to:
+  /// **'No cloud, no tracking: your documents only go to your own server. The app lock, client certificates and a securely stored access token protect your data.'**
+  String get onboarding4Text;
+
+  /// No description provided for @onboarding4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Private and secure'**
+  String get onboarding4Title;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingStart;
+
   /// No description provided for @open.
   ///
   /// In en, this message translates to:
@@ -3217,6 +3361,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open with another app'**
   String get openWithOtherApp;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
 
   /// No description provided for @organize.
   ///
@@ -3998,6 +4148,12 @@ abstract class AppLocalizations {
   /// **'Server removed'**
   String get serverRemoved;
 
+  /// No description provided for @serverSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get serverSection;
+
   /// No description provided for @serverUrl.
   ///
   /// In en, this message translates to:
@@ -4099,6 +4255,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Server not reachable – showing the offline copy.'**
   String get showingOfflineCopy;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
 
   /// No description provided for @somethingWentWrong.
   ///
@@ -4369,6 +4531,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending changes…'**
   String get syncStepPush;
+
+  /// No description provided for @syncedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncedLabel;
 
   /// No description provided for @synchronization.
   ///
@@ -4777,6 +4945,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic sync does not use mobile data. Manual sync is always possible.'**
   String get wifiOnlySubtitle;
+
+  /// No description provided for @writeLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Write letter'**
+  String get writeLetter;
+
+  /// No description provided for @writeLetterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose a letter and file it as PDF'**
+  String get writeLetterSubtitle;
 
   /// No description provided for @yes.
   ///

@@ -7,6 +7,7 @@ import '../../app/router.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/server.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/states.dart';
 
 String profileInitials(ServerProfile p) {
@@ -53,8 +54,13 @@ class ProfileSwitcherButton extends ConsumerWidget {
   }
 }
 
-Future<void> showProfileSwitcher(BuildContext context) =>
-    showModalBottomSheet<void>(context: context, useSafeArea: true, builder: (_) => const _ProfileSheet());
+Future<void> showProfileSwitcher(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  useSafeArea: true,
+  isScrollControlled: true,
+  useRootNavigator: true,
+  builder: (_) => const _ProfileSheet(),
+);
 
 class _ProfileSheet extends ConsumerWidget {
   const _ProfileSheet();
@@ -62,53 +68,76 @@ class _ProfileSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final profiles = ref.watch(profilesProvider).value ?? const [];
     final active = ref.watch(sessionProvider)?.profileId;
+    final card = scheme.surfaceContainerHigh;
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.page, 0, Insets.page, Insets.sm),
-            child: Text(l.servers, style: Theme.of(context).textTheme.titleLarge),
-          ),
-          for (final p in profiles)
-            ListTile(
-              leading: ProfileAvatar(profile: p, radius: 20),
-              title: Text(p.name),
-              subtitle: Text([p.username, p.host].whereType<String>().join(' · ')),
-              trailing: p.id == active ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary) : null,
-              onTap: p.id == active
-                  ? () => Navigator.pop(context)
-                  : () async {
-                      Navigator.pop(context);
-                      try {
-                        await ref.read(sessionProvider.notifier).activate(p);
-                        if (context.mounted) showSnack(context, l.switchedTo(p.name));
-                      } catch (e) {
-                        if (context.mounted) showErrorSnack(context, e);
-                      }
-                    },
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, Insets.sm),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, Insets.lg),
+              child: Text(l.switchServer, style: theme.textTheme.headlineSmall),
             ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.add),
-            title: Text(l.addServer),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('${Routes.setup}?add=1');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.dns_outlined),
-            title: Text(l.manageServers),
-            onTap: () {
-              Navigator.pop(context);
-              context.push(Routes.settingsPage('servers'));
-            },
-          ),
-        ],
+            SettingsGroup(
+              color: card,
+              children: [
+                for (final p in profiles)
+                  ListTile(
+                    leading: ProfileAvatar(profile: p, radius: 20),
+                    title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                      [p.username, p.host].whereType<String>().join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: p.id == active ? Icon(Icons.check_circle, color: scheme.primary) : null,
+                    selected: p.id == active,
+                    onTap: p.id == active
+                        ? () => Navigator.pop(context)
+                        : () async {
+                            Navigator.pop(context);
+                            try {
+                              await ref.read(sessionProvider.notifier).activate(p);
+                              if (context.mounted) showSnack(context, l.switchedTo(p.name));
+                            } catch (e) {
+                              if (context.mounted) showErrorSnack(context, e);
+                            }
+                          },
+                  ),
+              ],
+            ),
+            SettingsGroup(
+              color: card,
+              tone: SettingsTone.neutral,
+              children: [
+                SettingsTile(
+                  icon: Icons.add,
+                  tone: SettingsTone.green,
+                  title: l.addServer,
+                  chevron: false,
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('${Routes.setup}?add=1');
+                  },
+                ),
+                SettingsTile(
+                  icon: Icons.dns_outlined,
+                  title: l.manageServers,
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push(Routes.settingsPage('servers'));
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

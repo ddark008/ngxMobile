@@ -46,6 +46,7 @@ class FilterBar extends ConsumerWidget {
     final l = context.l10n;
     final now = DateTime.now();
     final choice = await showModalBottomSheet<Object>(
+      useRootNavigator: true,
       context: context,
       builder: (context) => SafeArea(
         child: Column(

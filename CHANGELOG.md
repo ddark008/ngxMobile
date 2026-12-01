@@ -7,11 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Introduction on the first start: four short pages about the app (skippable), before the server
+  setup.
+- "+" button on the start page: opens "Add document" with scanner, receipt scan, file upload and
+  writing a letter.
 - Floating navigation bar (Settings → Appearance → Navigation): a rounded bar that floats above the
   content instead of the full-width bar.
 
 ### Changed
-- Home: the server name is shown in one row with the settings and profile buttons.
+- Redesigned start page: a large inbox card ("3 documents are waiting for you" / "All done"), cards
+  for the document count and the sync state, shortcuts to tags, correspondents, document types and
+  letters, and documents in grouped cards with previews. Empty sections are hidden. The server name
+  is shown in one row with the settings and profile buttons.
+- Redesigned document details: larger preview, date, correspondent and type at a glance, "Open" and
+  "Edit" side by side, and the details grouped into assignment, custom fields, dates and file.
+- Redesigned server list, server switcher and "Add server" / "Edit server": grouped cards with clear
+  actions, and the sign-in form split into server, sign-in and optional settings.
+- Bottom sheets open above the navigation bar.
 
 ## [1.4.0] - 2026-12-01
 

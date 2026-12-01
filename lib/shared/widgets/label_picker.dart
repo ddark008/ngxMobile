@@ -30,6 +30,7 @@ Future<LabelSelection?> pickLabel(
   bool allowNone = true,
   bool allowCreate = true,
 }) => showModalBottomSheet<LabelSelection>(
+  useRootNavigator: true,
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
@@ -44,6 +45,7 @@ Future<Set<int>?> pickLabels(
   bool allowCreate = true,
   String? title,
 }) => showModalBottomSheet<Set<int>>(
+  useRootNavigator: true,
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

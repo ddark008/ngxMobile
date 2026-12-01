@@ -19,6 +19,7 @@ import '../../domain/models/label.dart';
 import '../../domain/models/sync_models.dart';
 import '../../shared/widgets/custom_field_widgets.dart';
 import '../../shared/widgets/document_thumbnail.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/label_chips.dart';
 import '../../shared/widgets/states.dart';
 import 'document_actions.dart';
@@ -79,12 +80,16 @@ class _DetailScaffold extends ConsumerWidget {
     final pending = ref.watch(documentPendingProvider(doc.id));
     final offline = ref.watch(isOfflineProvider);
     final scheme = Theme.of(context).colorScheme;
+    final background = settingsBackground(scheme);
 
     final tabs = [l.tabDetails, l.tabContent, l.tabNotes, l.tabHistory];
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
+        backgroundColor: background,
         appBar: AppBar(
+          backgroundColor: background,
+          scrolledUnderElevation: 0,
           actions: [
             IconButton(
               tooltip: isFavorite ? l.removeFavorite : l.addFavorite,
@@ -178,9 +183,10 @@ class _DetailScaffold extends ConsumerWidget {
                 TabBar(
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
+                  dividerColor: Colors.transparent,
                   tabs: [for (final t in tabs) Tab(text: t)],
                 ),
-                Theme.of(context).colorScheme.surface,
+                background,
               ),
             ),
           ],
@@ -215,64 +221,103 @@ class _Header extends ConsumerWidget {
     final available = ref.watch(documentOfflineAvailableProvider(doc.id)).value ?? false;
     final offline = ref.watch(isOfflineProvider);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.page, Insets.sm, Insets.page, Insets.lg),
+    final type = store.find(LabelKind.documentType, doc.documentTypeId);
+    Widget meta(IconData icon, String text) => Padding(
+      padding: const EdgeInsets.only(top: Insets.xs),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            button: true,
-            label: l.openDocument,
-            child: GestureDetector(
-              onTap: () => context.push(Routes.documentView(doc.id)),
-              child: DocumentThumbnail(document: doc, width: 104, height: 140, radius: Radii.md),
+          Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+          const SizedBox(width: Insets.sm),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
-          const SizedBox(width: Insets.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SelectableText(
-                  doc.title.isEmpty ? l.untitled : doc.title,
-                  style: theme.textTheme.titleLarge,
-                  maxLines: 4,
-                ),
-                const SizedBox(height: Insets.xs),
-                Text(
-                  [correspondent?.name, formatDate(context, doc.created)].whereType<String>().join(' · '),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-                if (tags.isNotEmpty) ...[
-                  const SizedBox(height: Insets.sm),
-                  TagPillRow(tags: tags, dense: false, maxCount: 12),
-                ],
-                const SizedBox(height: Insets.md),
-                Wrap(
-                  spacing: Insets.sm,
-                  runSpacing: Insets.sm,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: offline && !available ? null : () => context.push(Routes.documentView(doc.id)),
-                      icon: const Icon(Icons.chrome_reader_mode_outlined),
-                      label: Text(l.open),
+        ],
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.page, Insets.xs, Insets.page, Insets.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                button: true,
+                label: l.openDocument,
+                child: GestureDetector(
+                  onTap: offline && !available ? null : () => context.push(Routes.documentView(doc.id)),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: Radii.all(Radii.lg),
+                      boxShadow: [
+                        BoxShadow(
+                          color: scheme.shadow.withValues(alpha: 0.25),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                    if (doc.userCanChange)
-                      FilledButton.tonalIcon(
-                        onPressed: () => context.push(Routes.documentEdit(doc.id)),
-                        icon: const Icon(Icons.edit_outlined),
-                        label: Text(l.edit),
-                      ),
+                    child: DocumentThumbnail(document: doc, width: 112, height: 150, radius: Radii.lg),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Insets.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SelectableText(
+                      doc.title.isEmpty ? l.untitled : doc.title,
+                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 4,
+                    ),
+                    const SizedBox(height: Insets.xs),
+                    meta(Icons.event_outlined, formatDate(context, doc.created)),
+                    if (correspondent != null) meta(Icons.person_outline, correspondent.name),
+                    if (type != null) meta(Icons.category_outlined, type.name),
+                    if (tags.isNotEmpty) ...[
+                      const SizedBox(height: Insets.sm),
+                      TagPillRow(tags: tags, dense: false, maxCount: 12),
+                    ],
                   ],
                 ),
-                if (offline && !available)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.sm),
-                    child: Text(l.fileNotOffline, style: theme.textTheme.bodySmall?.copyWith(color: scheme.error)),
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
+          const SizedBox(height: Insets.lg),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: offline && !available ? null : () => context.push(Routes.documentView(doc.id)),
+                  icon: const Icon(Icons.chrome_reader_mode_outlined),
+                  label: Text(l.open),
+                ),
+              ),
+              if (doc.userCanChange) ...[
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => context.push(Routes.documentEdit(doc.id)),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: Text(l.edit),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (offline && !available)
+            Padding(
+              padding: const EdgeInsets.only(top: Insets.sm),
+              child: Text(l.fileNotOffline, style: theme.textTheme.bodySmall?.copyWith(color: scheme.error)),
+            ),
         ],
       ),
     );
@@ -360,57 +405,88 @@ class _DetailsTab extends ConsumerWidget {
       );
     }
 
+    final custom = [
+      for (final v in doc.customFields)
+        if (fields[v.fieldId] case final field?) _customFieldRow(context, field, v.value),
+    ];
+    final tags = [for (final id in doc.tagIds) ?store.tags[id]];
+
     return ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + Insets.xl),
+      padding: EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, MediaQuery.paddingOf(context).bottom + Insets.xl),
       children: [
-        _InfoRow(icon: Icons.event_outlined, title: l.created, value: formatDate(context, doc.created)),
-        _InfoRow(icon: Icons.add_circle_outline, title: l.added, value: formatDateTime(context, doc.added)),
-        _InfoRow(icon: Icons.update, title: l.modified, value: formatDateTime(context, doc.modified)),
-        labelRow(Icons.person_outline, l.correspondent, LabelKind.correspondent, doc.correspondentId),
-        labelRow(Icons.category_outlined, l.documentType, LabelKind.documentType, doc.documentTypeId),
-        labelRow(Icons.folder_outlined, l.storagePath, LabelKind.storagePath, doc.storagePathId),
-        _InfoRow(icon: Icons.tag, title: l.asn, value: doc.archiveSerialNumber?.toString() ?? l.notAssigned),
-        for (final v in doc.customFields)
-          if (fields[v.fieldId] case final field?) _customFieldRow(context, field, v.value),
-        if (doc.pageCount != null)
-          _InfoRow(icon: Icons.auto_stories_outlined, title: l.pages, value: '${doc.pageCount}'),
-        _InfoRow(
-          icon: Icons.insert_drive_file_outlined,
-          title: l.originalFile,
-          value: doc.originalFileName ?? '—',
-          subtitle: [
-            meta?.originalMimeType ?? doc.mimeType,
-            if (meta?.originalSize != null) formatBytes(context, meta!.originalSize!),
-          ].whereType<String>().join(' · '),
-        ),
-        if (meta?.hasArchiveVersion ?? doc.archivedFileName != null)
-          _InfoRow(
-            icon: Icons.picture_as_pdf_outlined,
-            title: l.archivedFile,
-            value: doc.archivedFileName ?? 'PDF/A',
-            subtitle: meta?.archiveSize == null ? null : formatBytes(context, meta!.archiveSize!),
-          ),
-        if (meta?.originalChecksum != null)
-          _InfoRow(icon: Icons.fingerprint, title: l.checksum, value: meta!.originalChecksum!, copyable: true),
-        if (meta?.lang != null) _InfoRow(icon: Icons.translate, title: l.language, value: meta!.lang!),
-        _InfoRow(icon: Icons.numbers, title: l.documentId, value: '${doc.id}', copyable: true),
-        if (doc.tagIds.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.page, Insets.md, Insets.page, 0),
-            child: Wrap(
-              spacing: Insets.sm,
-              runSpacing: Insets.sm,
-              children: [
-                for (final id in doc.tagIds)
-                  if (store.tags[id] case final tag?)
-                    ActionChip(
-                      avatar: CircleAvatar(backgroundColor: tag.color, radius: 6),
-                      label: Text(tag.name),
-                      onPressed: () => context.push(Routes.labelDocuments(LabelKind.tag, tag.id)),
-                    ),
-              ],
+        SettingsGroup(
+          title: l.detailsAssignment,
+          tone: SettingsTone.blue,
+          children: [
+            labelRow(Icons.person_outline, l.correspondent, LabelKind.correspondent, doc.correspondentId),
+            labelRow(Icons.category_outlined, l.documentType, LabelKind.documentType, doc.documentTypeId),
+            labelRow(Icons.folder_outlined, l.storagePath, LabelKind.storagePath, doc.storagePathId),
+            _InfoRow(
+              icon: Icons.tag,
+              title: l.asn,
+              value: doc.archiveSerialNumber?.toString() ?? l.notAssigned,
+              copyable: doc.archiveSerialNumber != null,
             ),
-          ),
+            if (tags.isNotEmpty)
+              ListTile(
+                leading: const SettingsIcon(Icons.sell_outlined),
+                title: Text(l.tags, style: _InfoRow.titleStyle(context)),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: Insets.xs),
+                  child: Wrap(
+                    spacing: Insets.sm,
+                    runSpacing: Insets.sm,
+                    children: [
+                      for (final tag in tags)
+                        ActionChip(
+                          avatar: CircleAvatar(backgroundColor: tag.color, radius: 6),
+                          label: Text(tag.name),
+                          onPressed: () => context.push(Routes.labelDocuments(LabelKind.tag, tag.id)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (custom.isNotEmpty) SettingsGroup(title: l.customFields, tone: SettingsTone.violet, children: custom),
+        SettingsGroup(
+          title: l.detailsDates,
+          tone: SettingsTone.green,
+          children: [
+            _InfoRow(icon: Icons.event_outlined, title: l.created, value: formatDate(context, doc.created)),
+            _InfoRow(icon: Icons.add_circle_outline, title: l.added, value: formatDateTime(context, doc.added)),
+            _InfoRow(icon: Icons.update, title: l.modified, value: formatDateTime(context, doc.modified)),
+          ],
+        ),
+        SettingsGroup(
+          title: l.detailsFile,
+          tone: SettingsTone.neutral,
+          children: [
+            if (doc.pageCount != null)
+              _InfoRow(icon: Icons.auto_stories_outlined, title: l.pages, value: '${doc.pageCount}'),
+            _InfoRow(
+              icon: Icons.insert_drive_file_outlined,
+              title: l.originalFile,
+              value: doc.originalFileName ?? '—',
+              subtitle: [
+                meta?.originalMimeType ?? doc.mimeType,
+                if (meta?.originalSize != null) formatBytes(context, meta!.originalSize!),
+              ].whereType<String>().join(' · '),
+            ),
+            if (meta?.hasArchiveVersion ?? doc.archivedFileName != null)
+              _InfoRow(
+                icon: Icons.picture_as_pdf_outlined,
+                title: l.archivedFile,
+                value: doc.archivedFileName ?? 'PDF/A',
+                subtitle: meta?.archiveSize == null ? null : formatBytes(context, meta!.archiveSize!),
+              ),
+            if (meta?.originalChecksum != null)
+              _InfoRow(icon: Icons.fingerprint, title: l.checksum, value: meta!.originalChecksum!, copyable: true),
+            if (meta?.lang != null) _InfoRow(icon: Icons.translate, title: l.language, value: meta!.lang!),
+            _InfoRow(icon: Icons.numbers, title: l.documentId, value: '${doc.id}', copyable: true),
+          ],
+        ),
       ],
     );
   }
@@ -420,8 +496,7 @@ Widget _customFieldRow(BuildContext context, CustomField field, Object? value) {
   final theme = Theme.of(context);
   if (field.type == CustomFieldType.documentLink && asIntList(value).isNotEmpty) {
     return ListTile(
-      dense: true,
-      leading: Icon(customFieldIcon(field.type), size: 22),
+      leading: SettingsIcon(customFieldIcon(field.type)),
       title: Text(field.name, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       subtitle: Wrap(
         spacing: Insets.xs,
@@ -468,19 +543,26 @@ class _InfoRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool copyable;
 
+  static TextStyle? titleStyle(BuildContext context) =>
+      Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final unset = value == context.l10n.notAssigned;
     return ListTile(
-      dense: true,
-      leading: Icon(icon, size: 22),
-      title: Text(title, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      leading: SettingsIcon(icon),
+      title: Text(title, style: titleStyle(context)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: theme.textTheme.bodyLarge),
+          Text(
+            value,
+            style: theme.textTheme.bodyLarge?.copyWith(color: unset ? scheme.onSurfaceVariant : scheme.onSurface),
+          ),
           if (subtitle != null && subtitle!.isNotEmpty)
-            Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         ],
       ),
       trailing: onTap != null

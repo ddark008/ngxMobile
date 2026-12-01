@@ -47,6 +47,7 @@ class TlsEditor extends ConsumerWidget {
     if (!PlatformIntegration.isAndroid) return _pickClient(context, ref);
     final l = context.l10n;
     final source = await showModalBottomSheet<String>(
+      useRootNavigator: true,
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(

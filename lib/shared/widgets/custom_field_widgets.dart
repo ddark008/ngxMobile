@@ -70,6 +70,7 @@ class LinkedDocumentTitle extends ConsumerWidget {
 /// Bottom sheet listing the server's custom fields (minus [exclude]).
 Future<CustomField?> pickCustomField(BuildContext context, {Set<int> exclude = const {}}) =>
     showModalBottomSheet<CustomField>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -396,6 +397,7 @@ class _CustomFieldEditorState extends State<CustomFieldEditor> {
 /// Searches documents by title (online, local mirror as fallback).
 Future<PaperlessDocument?> pickDocument(BuildContext context, {Set<int> exclude = const {}}) =>
     showModalBottomSheet<PaperlessDocument>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
