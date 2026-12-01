@@ -109,6 +109,19 @@ class AppearanceSettingsPage extends ConsumerWidget {
           ],
         ),
         SettingsGroup(
+          title: l.navigation,
+          tone: SettingsTone.green,
+          children: [
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.space_dashboard_outlined),
+              title: Text(l.floatingNavBar),
+              subtitle: Text(l.floatingNavBarSubtitle),
+              value: s.floatingNavBar,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(floatingNavBar: v)),
+            ),
+          ],
+        ),
+        SettingsGroup(
           title: l.documentList,
           tone: SettingsTone.blue,
           children: [

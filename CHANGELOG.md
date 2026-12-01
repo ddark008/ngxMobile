@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Floating navigation bar (Settings → Appearance → Navigation): a rounded bar that floats above the
+  content instead of the full-width bar.
+
+### Changed
+- Home: the server name is shown in one row with the settings and profile buttons.
+
 ## [1.4.0] - 2026-12-01
 
 ### Added

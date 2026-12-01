@@ -135,6 +135,41 @@ void main() {
       expect(tester.getSize(find.byType(NavigationBar)).height, 72 + 24);
     });
 
+    testWidgets('floating navigation bar (Appearance setting)', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(settings: const AppSettings(dynamicColor: false, autoSync: false, floatingNavBar: true));
+      final bar = find.byKey(const ValueKey('floating-navigation-bar'));
+      expect(bar, findsOneWidget);
+      final rect = tester.getRect(bar);
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(rect.left, greaterThan(0), reason: 'inset from the screen edges');
+      expect(rect.bottom, lessThan(screen.height), reason: 'floats above the bottom edge');
+      expect(rect.height, 68);
+      // Floating action buttons stay above the floating bar.
+      await app.tap(find.text('Documents').last);
+      final fab = tester.getRect(find.byType(FloatingActionButton).last);
+      expect(fab.bottom, lessThanOrEqualTo(tester.getRect(bar).top));
+      await app.tap(find.text('More').last);
+      expect(find.text('Correspondents'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Off again: the regular, full-width bar.
+      await tester.runAsync(
+        () => app.container.read(settingsProvider.notifier).update((s) => s.copyWith(floatingNavBar: false)),
+      );
+      await app.settle();
+      expect(bar, findsNothing);
+      expect(tester.getRect(find.byType(NavigationBar)).width, screen.width);
+    });
+
+    testWidgets('dashboard shows the server name in one row with settings and profile', (tester) async {
+      final app = AppHarness(tester);
+      await app.start();
+      final title = tester.getCenter(find.text(app.session!.profile.name).first);
+      final settings = tester.getCenter(find.byTooltip('Settings').first);
+      expect((title.dy - settings.dy).abs(), lessThan(4));
+    });
+
     testWidgets('navigation rail on tablets', (tester) async {
       final app = AppHarness(tester);
       await app.start(size: const Size(1280, 800));

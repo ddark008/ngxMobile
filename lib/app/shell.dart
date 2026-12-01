@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n.dart';
 import '../core/theme/tokens.dart';
+import 'providers.dart';
 import 'router.dart';
 
 class _Destination {
@@ -35,29 +36,79 @@ class AppShell extends ConsumerWidget {
     final size = WindowSize.of(context);
 
     if (size.isCompact) {
+      final floating = ref.watch(settingsProvider.select((s) => s.floatingNavBar));
+      final labels = [for (final d in destinations) d.label];
+      Widget navigationBar({double? height, Color? background}) => NavigationBar(
+        height: height,
+        backgroundColor: background,
+        elevation: background == null ? null : 0,
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: _go,
+        destinations: [
+          for (final d in destinations)
+            NavigationDestination(
+              icon: Icon(d.icon),
+              selectedIcon: Icon(d.selectedIcon),
+              label: d.label,
+              tooltip: d.label,
+            ),
+        ],
+      );
       return Scaffold(
-        body: shell,
+        // The floating bar lies above the content; the body gets its height
+        // as bottom padding so lists can scroll out from under it.
+        extendBody: floating,
+        // Scaffold adds the bar height to the body's padding, but floating
+        // action buttons of the pages only respect the view padding – lift
+        // them above the floating bar as well.
+        body: floating
+            ? Builder(
+                builder: (context) {
+                  final media = MediaQuery.of(context);
+                  return MediaQuery(
+                    data: media.copyWith(
+                      viewPadding: media.viewPadding.copyWith(
+                        bottom: media.padding.bottom > media.viewPadding.bottom
+                            ? media.padding.bottom
+                            : media.viewPadding.bottom,
+                      ),
+                    ),
+                    child: shell,
+                  );
+                },
+              )
+            : shell,
         // The Builder's context is inside the Scaffold, whose MediaQuery no
         // longer contains the status bar inset – copying the shell's
         // MediaQuery would add that inset on top of the navigation bar.
         bottomNavigationBar: Builder(
-          builder: (context) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: navLabelScaler(context, [for (final d in destinations) d.label])),
-            child: NavigationBar(
-              selectedIndex: shell.currentIndex,
-              onDestinationSelected: _go,
-              destinations: [
-                for (final d in destinations)
-                  NavigationDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
-                    label: d.label,
-                    tooltip: d.label,
-                  ),
-              ],
-            ),
-          ),
+          builder: (context) {
+            final media = MediaQuery.of(context);
+            if (!floating) {
+              return MediaQuery(
+                data: media.copyWith(textScaler: navLabelScaler(context, labels)),
+                child: navigationBar(),
+              );
+            }
+            final scheme = Theme.of(context).colorScheme;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, media.padding.bottom + Insets.md),
+              child: Material(
+                key: const ValueKey('floating-navigation-bar'),
+                color: scheme.surfaceContainerHigh,
+                elevation: 3,
+                shadowColor: scheme.shadow,
+                shape: const StadiumBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: MediaQuery(
+                  data: media
+                      .removePadding(removeBottom: true, removeLeft: true, removeRight: true)
+                      .copyWith(textScaler: navLabelScaler(context, labels, width: media.size.width - 2 * Insets.lg)),
+                  child: navigationBar(height: 68, background: Colors.transparent),
+                ),
+              ),
+            );
+          },
         ),
       );
     }
@@ -121,13 +172,13 @@ class AppShell extends ConsumerWidget {
 /// as far as the longest label still fits on one line (capped at 1.3), so
 /// large font settings never wrap labels like "Dokumente" or "Favoriten".
 @visibleForTesting
-TextScaler navLabelScaler(BuildContext context, List<String> labels) {
+TextScaler navLabelScaler(BuildContext context, List<String> labels, {double? width}) {
   final media = MediaQuery.of(context);
   final style =
       (Theme.of(context).navigationBarTheme.labelTextStyle?.resolve({WidgetState.selected}) ??
       Theme.of(context).textTheme.labelMedium)!;
   // Each destination gets an equal share of the width minus a little padding.
-  final available = media.size.width / labels.length - 8;
+  final available = (width ?? media.size.width) / labels.length - 8;
   var widest = 0.0;
   for (final label in labels) {
     final painter = TextPainter(

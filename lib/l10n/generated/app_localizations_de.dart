@@ -1039,6 +1039,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get flashlight => 'Taschenlampe';
 
   @override
+  String get floatingNavBar => 'Schwebende Navigationsleiste';
+
+  @override
+  String get floatingNavBarSubtitle => 'Abgerundete Leiste, die über dem Inhalt schwebt';
+
+  @override
   String get formatBold => 'Fett';
 
   @override
@@ -1507,6 +1513,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navSearch => 'Suche';
+
+  @override
+  String get navigation => 'Navigation';
 
   @override
   String get never => 'Nie';

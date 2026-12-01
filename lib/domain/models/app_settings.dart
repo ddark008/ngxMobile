@@ -31,6 +31,7 @@ class AppSettings {
     this.accentColor = 0xFF17845C,
     this.listLayout = DocumentListLayout.comfortable,
     this.reduceMotion = false,
+    this.floatingNavBar = false,
     this.localeCode,
     this.defaultSort = SortField.created,
     this.defaultSortDescending = true,
@@ -79,6 +80,9 @@ class AppSettings {
   final int accentColor;
   final DocumentListLayout listLayout;
   final bool reduceMotion;
+
+  /// Bottom navigation as a floating, rounded bar above the content.
+  final bool floatingNavBar;
 
   /// `null` follows the system language.
   final String? localeCode;
@@ -154,6 +158,7 @@ class AppSettings {
     int? accentColor,
     DocumentListLayout? listLayout,
     bool? reduceMotion,
+    bool? floatingNavBar,
     Object? localeCode = _unset,
     SortField? defaultSort,
     bool? defaultSortDescending,
@@ -193,6 +198,7 @@ class AppSettings {
     accentColor: accentColor ?? this.accentColor,
     listLayout: listLayout ?? this.listLayout,
     reduceMotion: reduceMotion ?? this.reduceMotion,
+    floatingNavBar: floatingNavBar ?? this.floatingNavBar,
     localeCode: identical(localeCode, _unset) ? this.localeCode : localeCode as String?,
     defaultSort: defaultSort ?? this.defaultSort,
     defaultSortDescending: defaultSortDescending ?? this.defaultSortDescending,
@@ -234,6 +240,7 @@ class AppSettings {
     'accentColor': accentColor,
     'listLayout': listLayout.name,
     'reduceMotion': reduceMotion,
+    'floatingNavBar': floatingNavBar,
     'localeCode': localeCode,
     'defaultSort': defaultSort.name,
     'defaultSortDescending': defaultSortDescending,
@@ -285,6 +292,7 @@ class AppSettings {
       accentColor: pick('accentColor', d.accentColor),
       listLayout: pickEnum(DocumentListLayout.values, 'listLayout', d.listLayout),
       reduceMotion: pick('reduceMotion', d.reduceMotion),
+      floatingNavBar: pick('floatingNavBar', d.floatingNavBar),
       localeCode: j['localeCode'] is String ? j['localeCode']! as String : null,
       defaultSort: pickEnum(SortField.values, 'defaultSort', d.defaultSort),
       defaultSortDescending: pick('defaultSortDescending', d.defaultSortDescending),

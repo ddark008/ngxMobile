@@ -1036,6 +1036,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get flashlight => 'Flashlight';
 
   @override
+  String get floatingNavBar => 'Floating navigation bar';
+
+  @override
+  String get floatingNavBarSubtitle => 'Rounded bar that floats above the content';
+
+  @override
   String get formatBold => 'Bold';
 
   @override
@@ -1500,6 +1506,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSearch => 'Search';
+
+  @override
+  String get navigation => 'Navigation';
 
   @override
   String get never => 'Never';

@@ -49,7 +49,9 @@ class DashboardPage extends ConsumerWidget {
         onRefresh: () => _refresh(ref),
         child: CustomScrollView(
           slivers: [
-            SliverAppBar.medium(
+            // Server name in one row with the settings and profile buttons.
+            SliverAppBar(
+              pinned: true,
               title: Text(session?.profile.name ?? l.appTitle),
               actions: [
                 IconButton(

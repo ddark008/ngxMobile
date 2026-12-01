@@ -1850,6 +1850,18 @@ abstract class AppLocalizations {
   /// **'Flashlight'**
   String get flashlight;
 
+  /// No description provided for @floatingNavBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Floating navigation bar'**
+  String get floatingNavBar;
+
+  /// No description provided for @floatingNavBarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded bar that floats above the content'**
+  String get floatingNavBarSubtitle;
+
   /// No description provided for @formatBold.
   ///
   /// In en, this message translates to:
@@ -2707,6 +2719,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get navSearch;
+
+  /// No description provided for @navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get navigation;
 
   /// No description provided for @never.
   ///
