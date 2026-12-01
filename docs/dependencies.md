@@ -75,6 +75,7 @@ The full license texts are shown in the app under Settings → About → Open-so
 | [glob](https://pub.dev/packages/glob) | 2.2.0 | BSD-3-Clause |  |
 | [go_router](https://pub.dev/packages/go_router) | 18.1.4 | BSD-3-Clause | yes |
 | [graphs](https://pub.dev/packages/graphs) | 2.3.2 | BSD-3-Clause |  |
+| [home_widget](https://pub.dev/packages/home_widget) | 0.10.0 | BSD-3-Clause | yes |
 | [hooks](https://pub.dev/packages/hooks) | 2.2.0 | BSD-3-Clause |  |
 | [http](https://pub.dev/packages/http) | 1.6.0 | BSD-3-Clause |  |
 | [http_multi_server](https://pub.dev/packages/http_multi_server) | 3.2.3 | BSD-3-Clause |  |
