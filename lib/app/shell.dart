@@ -37,21 +37,26 @@ class AppShell extends ConsumerWidget {
     if (size.isCompact) {
       return Scaffold(
         body: shell,
-        bottomNavigationBar: MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: navLabelScaler(context, [for (final d in destinations) d.label])),
-          child: NavigationBar(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: _go,
-            destinations: [
-              for (final d in destinations)
-                NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
-                  label: d.label,
-                  tooltip: d.label,
-                ),
-            ],
+        // The Builder's context is inside the Scaffold, whose MediaQuery no
+        // longer contains the status bar inset – copying the shell's
+        // MediaQuery would add that inset on top of the navigation bar.
+        bottomNavigationBar: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: navLabelScaler(context, [for (final d in destinations) d.label])),
+            child: NavigationBar(
+              selectedIndex: shell.currentIndex,
+              onDestinationSelected: _go,
+              destinations: [
+                for (final d in destinations)
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label,
+                    tooltip: d.label,
+                  ),
+              ],
+            ),
           ),
         ),
       );

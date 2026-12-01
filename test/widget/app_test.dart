@@ -122,6 +122,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('bottom navigation bar does not include the status bar inset', (tester) async {
+      // AppHarness uses a device pixel ratio of 2.625: 40 dp top, 24 dp bottom.
+      tester.view.padding = const FakeViewPadding(top: 105, bottom: 63);
+      addTearDown(tester.view.resetPadding);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final app = AppHarness(tester);
+      await app.start();
+      // Theme height 72 plus the bottom inset, nothing on top.
+      expect(tester.getSize(find.byType(NavigationBar)).height, 72 + 24);
+    });
+
     testWidgets('navigation rail on tablets', (tester) async {
       final app = AppHarness(tester);
       await app.start(size: const Size(1280, 800));
