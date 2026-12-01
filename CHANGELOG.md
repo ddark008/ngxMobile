@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-01
+
 ### Added
 - Home screen widget (Android): shows the number of documents in the inbox and opens the inbox on
   tap, with buttons for scanning and uploading. The app and the background sync keep it up to date;
