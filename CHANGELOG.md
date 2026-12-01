@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Redesigned settings and the More tab in the Material 3 Expressive style: grouped rounded cards,
+  tinted round icons, a large title that collapses while scrolling, current values shown at the end
+  of a row instead of in a second line, and switches with a check mark.
+
 ### Fixed
 - The bottom navigation bar was too tall: it reserved the height of the status bar above the icons.
 

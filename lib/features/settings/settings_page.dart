@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/l10n.dart';
-import '../../shared/widgets/states.dart';
+import '../../domain/models/app_settings.dart';
 import 'about_page.dart';
+import 'profile_switcher.dart';
+import 'settings_widgets.dart';
 import 'update_controller.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -18,59 +20,105 @@ class SettingsPage extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final settings = ref.watch(settingsProvider);
     final update = ref.watch(updateControllerProvider).result;
+    void open(String page) => context.push(Routes.settingsPage(page));
 
-    Widget tile(IconData icon, String title, String subtitle, String page, {Widget? trailing}) => ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: trailing,
-      onTap: () => context.push(Routes.settingsPage(page)),
-    );
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l.settings)),
-      body: ListView(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
-        children: [
-          SectionHeader(title: l.account),
-          tile(Icons.dns_outlined, l.servers, session?.profile.name ?? l.noServer, 'servers'),
-          tile(Icons.lock_outline, l.security, settings.lockEnabled ? l.appLockOn : l.appLockOff, 'security'),
-          SectionHeader(title: l.app),
-          tile(Icons.palette_outlined, l.appearance, l.appearanceSubtitle, 'appearance'),
-          tile(
-            Icons.sync,
-            l.syncAndOffline,
-            settings.autoSync ? l.autoSyncEvery(settings.syncIntervalMinutes) : l.autoSyncOff,
-            'sync',
-          ),
-          tile(
-            Icons.notifications_outlined,
-            l.notifications,
-            settings.notifyNewDocuments ? l.newDocumentNotificationsOn : l.newDocumentNotificationsOff,
-            'notifications',
-          ),
-          tile(Icons.mail_outline, l.letters, l.lettersSettingsSubtitle, 'letters'),
-          tile(Icons.receipt_long_outlined, l.receiptsAndAsn, l.receiptsAndAsnSubtitle, 'scanner'),
-          tile(Icons.tune, l.general, l.generalSubtitle, 'general'),
-          SectionHeader(title: l.info),
-          tile(
-            Icons.info_outline,
-            l.aboutApp,
-            l.versionLabel(ref.watch(appVersionProvider)),
-            'about',
-            trailing: update?.updateAvailable ?? false ? Badge(label: Text(l.updateBadge)) : null,
-          ),
-          tile(Icons.new_releases_outlined, l.changelog, l.changelogSubtitle, 'changelog'),
-          Builder(
-            builder: (context) => ListTile(
-              leading: const Icon(Icons.favorite_outline),
-              title: Text(l.recommendApp),
-              subtitle: Text(l.recommendAppSubtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-              onTap: () => recommendApp(context, ref),
+    return SettingsScaffold(
+      title: l.settings,
+      children: [
+        SettingsGroup(
+          children: [
+            ListTile(
+              leading: session == null
+                  ? const SettingsIcon(Icons.dns_outlined)
+                  : ProfileAvatar(profile: session.profile, radius: 20),
+              title: Text(session?.profile.name ?? l.noServer),
+              subtitle: Text(
+                session == null
+                    ? l.servers
+                    : [session.profile.username, session.profile.host].whereType<String>().join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => open('servers'),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+        SettingsGroup(
+          children: [
+            SettingsTile(
+              icon: Icons.palette_outlined,
+              tone: SettingsTone.violet,
+              title: l.appearance,
+              value: switch (settings.themeMode) {
+                AppThemeMode.system => l.themeSystem,
+                AppThemeMode.light => l.themeLight,
+                AppThemeMode.dark => l.themeDark,
+              },
+              onTap: () => open('appearance'),
+            ),
+            SettingsTile(
+              icon: Icons.sync,
+              tone: SettingsTone.green,
+              title: l.syncAndOffline,
+              subtitle: settings.autoSync ? l.autoSyncEvery(settings.syncIntervalMinutes) : l.autoSyncOff,
+              onTap: () => open('sync'),
+            ),
+            SettingsTile(
+              icon: Icons.notifications_outlined,
+              tone: SettingsTone.orange,
+              title: l.notifications,
+              subtitle: settings.notifyNewDocuments ? l.newDocumentNotificationsOn : l.newDocumentNotificationsOff,
+              onTap: () => open('notifications'),
+            ),
+            SettingsTile(
+              icon: Icons.lock_outline,
+              tone: SettingsTone.red,
+              title: l.security,
+              subtitle: settings.lockEnabled ? l.appLockOn : l.appLockOff,
+              onTap: () => open('security'),
+            ),
+          ],
+        ),
+        SettingsGroup(
+          children: [
+            SettingsTile(
+              icon: Icons.mail_outline,
+              tone: SettingsTone.pink,
+              title: l.letters,
+              onTap: () => open('letters'),
+            ),
+            SettingsTile(
+              icon: Icons.receipt_long_outlined,
+              tone: SettingsTone.teal,
+              title: l.receiptsAndAsn,
+              onTap: () => open('scanner'),
+            ),
+            SettingsTile(icon: Icons.tune, tone: SettingsTone.neutral, title: l.general, onTap: () => open('general')),
+          ],
+        ),
+        SettingsGroup(
+          children: [
+            SettingsTile(
+              icon: Icons.info_outline,
+              title: l.aboutApp,
+              subtitle: l.versionLabel(ref.watch(appVersionProvider)),
+              trailing: update?.updateAvailable ?? false ? Badge(label: Text(l.updateBadge)) : null,
+              onTap: () => open('about'),
+            ),
+            SettingsTile(icon: Icons.new_releases_outlined, title: l.changelog, onTap: () => open('changelog')),
+            Builder(
+              builder: (context) => SettingsTile(
+                icon: Icons.favorite_outline,
+                tone: SettingsTone.pink,
+                title: l.recommendApp,
+                chevron: false,
+                onTap: () => recommendApp(context, ref),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

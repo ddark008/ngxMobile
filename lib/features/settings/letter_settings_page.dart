@@ -7,50 +7,45 @@ import '../../core/theme/tokens.dart';
 import '../../domain/models/label.dart';
 import '../../domain/models/profile_options.dart';
 import '../../shared/widgets/label_picker.dart';
-import '../../shared/widgets/states.dart';
 import '../letters/address_book_page.dart';
 import '../letters/letter_editor_page.dart';
 import '../letters/letters_page.dart';
 import 'settings_widgets.dart';
 
 /// Tiles for a document type and tags of the active server.
-class _FilingTiles extends ConsumerWidget {
-  const _FilingTiles({required this.typeId, required this.tagIds, required this.onType, required this.onTags});
-
-  final int? typeId;
-  final List<int> tagIds;
-  final ValueChanged<int?> onType;
-  final ValueChanged<List<int>> onTags;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final labels = ref.watch(labelStoreProvider);
-    final tagNames = [for (final id in tagIds) labels.find(LabelKind.tag, id)?.name ?? '#$id'];
-    return Column(
-      children: [
-        ListTile(
-          leading: const Icon(Icons.category_outlined),
-          title: Text(l.documentType),
-          subtitle: Text(labels.find(LabelKind.documentType, typeId)?.name ?? l.none),
-          onTap: () async {
-            final result = await pickLabel(context, kind: LabelKind.documentType, selected: typeId);
-            if (result != null) onType(result.id);
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.sell_outlined),
-          title: Text(l.tags),
-          subtitle: Text(tagNames.isEmpty ? l.none : tagNames.join(', ')),
-          onTap: () async {
-            final result = await pickLabels(context, kind: LabelKind.tag, selected: tagIds.toSet());
-            if (result != null) onTags(result.toList());
-          },
-        ),
-      ],
-    );
-  }
-}
+List<Widget> filingTiles({
+  required int? typeId,
+  required List<int> tagIds,
+  required ValueChanged<int?> onType,
+  required ValueChanged<List<int>> onTags,
+}) => [
+  Consumer(
+    builder: (context, ref, _) => SettingsTile(
+      icon: Icons.category_outlined,
+      title: context.l10n.documentType,
+      value: ref.watch(labelStoreProvider).find(LabelKind.documentType, typeId)?.name ?? context.l10n.none,
+      onTap: () async {
+        final result = await pickLabel(context, kind: LabelKind.documentType, selected: typeId);
+        if (result != null) onType(result.id);
+      },
+    ),
+  ),
+  Consumer(
+    builder: (context, ref, _) {
+      final labels = ref.watch(labelStoreProvider);
+      final names = [for (final id in tagIds) labels.find(LabelKind.tag, id)?.name ?? '#$id'];
+      return SettingsTile(
+        icon: Icons.sell_outlined,
+        title: context.l10n.tags,
+        subtitle: names.isEmpty ? context.l10n.none : names.join(', '),
+        onTap: () async {
+          final result = await pickLabels(context, kind: LabelKind.tag, selected: tagIds.toSet());
+          if (result != null) onTags(result.toList());
+        },
+      );
+    },
+  ),
+];
 
 /// Settings → Letters.
 class LetterSettingsPage extends ConsumerWidget {
@@ -68,52 +63,64 @@ class LetterSettingsPage extends ConsumerWidget {
     return SettingsScaffold(
       title: l.letters,
       children: [
-        SectionHeader(title: l.letterDefaults),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-          child: LetterLayoutFields(
-            format: s.letterFormat,
-            font: s.letterFont,
-            fontSize: s.letterFontSize,
-            style: s.letterStyle,
-            onChanged: (format, font, size, style) => updateSettings(
-              ref,
-              (x) => x.copyWith(letterFormat: format, letterFont: font, letterFontSize: size, letterStyle: style),
+        SettingsGroup(
+          title: l.letterDefaults,
+          tone: SettingsTone.pink,
+          footer: l.letterDefaultsHint,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(Insets.lg),
+              child: LetterLayoutFields(
+                format: s.letterFormat,
+                font: s.letterFont,
+                fontSize: s.letterFontSize,
+                style: s.letterStyle,
+                onChanged: (format, font, size, style) => updateSettings(
+                  ref,
+                  (x) => x.copyWith(letterFormat: format, letterFont: font, letterFontSize: size, letterStyle: style),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-          child: Text(l.letterDefaultsHint, style: Theme.of(context).textTheme.bodySmall),
-        ),
-        if (session != null) ...[
-          SectionHeader(title: l.letterFiling(session.profile.name)),
-          _FilingTiles(
-            typeId: options.letterDocumentTypeId,
-            tagIds: options.letterTagIds,
-            onType: (id) => change((o) => o.copyWith(letterDocumentTypeId: id)),
-            onTags: (ids) => change((o) => o.copyWith(letterTagIds: ids)),
+        if (session != null)
+          SettingsGroup(
+            title: l.letterFiling(session.profile.name),
+            tone: SettingsTone.blue,
+            children: [
+              ...filingTiles(
+                typeId: options.letterDocumentTypeId,
+                tagIds: options.letterTagIds,
+                onType: (id) => change((o) => o.copyWith(letterDocumentTypeId: id)),
+                onTags: (ids) => change((o) => o.copyWith(letterTagIds: ids)),
+              ),
+              SwitchListTile(
+                secondary: const SettingsIcon(Icons.inbox_outlined),
+                title: Text(l.lettersToInbox),
+                subtitle: Text(l.lettersToInboxSubtitle),
+                value: options.letterInbox,
+                onChanged: (v) => change((o) => o.copyWith(letterInbox: v)),
+              ),
+            ],
           ),
-          SwitchListTile(
-            secondary: const Icon(Icons.inbox_outlined),
-            title: Text(l.lettersToInbox),
-            subtitle: Text(l.lettersToInboxSubtitle),
-            value: options.letterInbox,
-            onChanged: (v) => change((o) => o.copyWith(letterInbox: v)),
-          ),
-        ],
-        SectionHeader(title: l.more),
-        ListTile(
-          leading: const Icon(Icons.description_outlined),
-          title: Text(l.letterTemplates),
-          subtitle: Text(l.letterTemplatesSubtitle),
-          onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const LetterTemplatesPage())),
-        ),
-        ListTile(
-          leading: const Icon(Icons.contacts_outlined),
-          title: Text(l.addressBook),
-          subtitle: Text(l.addressBookSubtitle),
-          onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AddressBookPage())),
+        SettingsGroup(
+          title: l.more,
+          tone: SettingsTone.violet,
+          children: [
+            SettingsTile(
+              icon: Icons.description_outlined,
+              title: l.letterTemplates,
+              subtitle: l.letterTemplatesSubtitle,
+              onTap: () =>
+                  Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const LetterTemplatesPage())),
+            ),
+            SettingsTile(
+              icon: Icons.contacts_outlined,
+              title: l.addressBook,
+              subtitle: l.addressBookSubtitle,
+              onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AddressBookPage())),
+            ),
+          ],
         ),
       ],
     );
@@ -147,31 +154,39 @@ class _ScannerSettingsPageState extends ConsumerState<ScannerSettingsPage> {
     return SettingsScaffold(
       title: l.receiptsAndAsn,
       children: [
-        if (session != null) ...[
-          SectionHeader(title: l.receiptFiling(session.profile.name)),
-          _FilingTiles(
-            typeId: options.receiptDocumentTypeId,
-            tagIds: options.receiptTagIds,
-            onType: (id) => change((o) => o.copyWith(receiptDocumentTypeId: id)),
-            onTags: (ids) => change((o) => o.copyWith(receiptTagIds: ids)),
+        if (session != null)
+          SettingsGroup(
+            title: l.receiptFiling(session.profile.name),
+            tone: SettingsTone.teal,
+            children: [
+              ...filingTiles(
+                typeId: options.receiptDocumentTypeId,
+                tagIds: options.receiptTagIds,
+                onType: (id) => change((o) => o.copyWith(receiptDocumentTypeId: id)),
+                onTags: (ids) => change((o) => o.copyWith(receiptTagIds: ids)),
+              ),
+              SwitchListTile(
+                secondary: const SettingsIcon(Icons.bolt_outlined),
+                title: Text(l.receiptAutoUpload),
+                subtitle: Text(l.receiptAutoUploadSubtitle),
+                value: options.receiptAutoUpload,
+                onChanged: (v) => change((o) => o.copyWith(receiptAutoUpload: v)),
+              ),
+            ],
           ),
-          SwitchListTile(
-            secondary: const Icon(Icons.bolt_outlined),
-            title: Text(l.receiptAutoUpload),
-            subtitle: Text(l.receiptAutoUploadSubtitle),
-            value: options.receiptAutoUpload,
-            onChanged: (v) => change((o) => o.copyWith(receiptAutoUpload: v)),
-          ),
-        ],
-        SectionHeader(title: l.asnStickers),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-          child: TextField(
-            controller: _prefix,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(labelText: l.asnPrefix, helperText: l.asnPrefixHint, helperMaxLines: 3),
-            onChanged: (v) => updateSettings(ref, (x) => x.copyWith(asnPrefix: v.trim())),
-          ),
+        SettingsGroup(
+          title: l.asnStickers,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(Insets.lg),
+              child: TextField(
+                controller: _prefix,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(labelText: l.asnPrefix, helperText: l.asnPrefixHint, helperMaxLines: 3),
+                onChanged: (v) => updateSettings(ref, (x) => x.copyWith(asnPrefix: v.trim())),
+              ),
+            ),
+          ],
         ),
       ],
     );

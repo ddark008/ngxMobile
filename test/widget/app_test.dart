@@ -7,6 +7,7 @@ import 'package:ngx_mobile/domain/models/sso.dart';
 import 'package:ngx_mobile/features/documents/document_detail_page.dart';
 import 'package:ngx_mobile/features/lock/app_lock_controller.dart';
 import 'package:ngx_mobile/features/lock/lock_screen.dart';
+import 'package:ngx_mobile/features/settings/profile_switcher.dart';
 import 'package:ngx_mobile/features/settings/security_settings_page.dart';
 import 'package:ngx_mobile/shared/widgets/states.dart';
 
@@ -311,7 +312,7 @@ void main() {
       final app = AppHarness(tester);
       await app.start();
       await app.tap(find.byTooltip('Settings').first);
-      await app.tap(find.text('Servers'));
+      await app.tap(find.byType(ProfileAvatar).first);
       await app.tap(find.text('Certificates'));
       expect(find.text('Client certificate (mTLS)'), findsWidgets);
       expect(find.text('Own CA certificate'), findsWidgets);

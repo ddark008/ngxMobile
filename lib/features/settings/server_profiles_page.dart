@@ -11,6 +11,7 @@ import '../../domain/models/server.dart';
 import '../../shared/widgets/states.dart';
 import '../onboarding/login_page.dart';
 import 'profile_switcher.dart';
+import 'settings_widgets.dart';
 import 'tls_settings.dart';
 
 class ServerProfilesPage extends ConsumerWidget {
@@ -21,18 +22,16 @@ class ServerProfilesPage extends ConsumerWidget {
     final l = context.l10n;
     final profiles = ref.watch(profilesProvider).value ?? const [];
     final active = ref.watch(sessionProvider)?.profileId;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.servers)),
+    return SettingsScaffold(
+      title: l.servers,
+      bottomPadding: 96,
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-server',
         onPressed: () => context.push('${Routes.setup}?add=1'),
         icon: const Icon(Icons.add),
         label: Text(l.addServer),
       ),
-      body: ListView(
-        padding: EdgeInsets.only(bottom: 96 + MediaQuery.paddingOf(context).bottom),
-        children: [for (final p in profiles) _ProfileCard(profile: p, active: p.id == active)],
-      ),
+      children: [for (final p in profiles) _ProfileCard(profile: p, active: p.id == active)],
     );
   }
 }
@@ -95,9 +94,10 @@ class _ProfileCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.page, Insets.sm, Insets.page, Insets.sm),
+      padding: const EdgeInsets.only(bottom: Insets.md),
       child: Card(
-        color: active ? scheme.secondaryContainer : null,
+        color: active ? scheme.secondaryContainer : settingsCardColor(scheme),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.all(Insets.lg),
           child: Column(

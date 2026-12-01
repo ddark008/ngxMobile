@@ -51,11 +51,11 @@ class _DiagnosticsPageState extends ConsumerState<DiagnosticsPage> {
       title: l.diagnostics,
       children: [
         Padding(
-          padding: const EdgeInsets.all(Insets.page),
+          padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.lg),
           child: Text(l.diagnosticsExplanation, style: theme.textTheme.bodySmall),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Insets.page),
+          padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.lg),
           child: Wrap(
             spacing: Insets.sm,
             runSpacing: Insets.sm,
@@ -76,22 +76,35 @@ class _DiagnosticsPageState extends ConsumerState<DiagnosticsPage> {
             ],
           ),
         ),
-        SectionHeader(title: l.logEntries(records.length)),
-        for (final r in records)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.page, vertical: 3),
-            child: Text(
-              '${r.time.toIso8601String().substring(11, 19)} ${r.level.name.toUpperCase()} [${r.tag}] ${r.message}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
-                color: switch (r.level) {
-                  LogLevel.error => theme.colorScheme.error,
-                  LogLevel.warning => theme.colorScheme.tertiary,
-                  _ => null,
-                },
+        SettingsGroup(
+          title: l.logEntries(records.length),
+          children: [
+            if (records.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(Insets.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final r in records)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Text(
+                          '${r.time.toIso8601String().substring(11, 19)} ${r.level.name.toUpperCase()} [${r.tag}] ${r.message}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontFamily: 'monospace',
+                            color: switch (r.level) {
+                              LogLevel.error => theme.colorScheme.error,
+                              LogLevel.warning => theme.colorScheme.tertiary,
+                              _ => null,
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ),
+          ],
+        ),
       ],
     );
   }

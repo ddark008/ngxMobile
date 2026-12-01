@@ -48,77 +48,85 @@ class SecuritySettingsPage extends ConsumerWidget {
     return SettingsScaffold(
       title: l.security,
       children: [
-        SwitchListTile(
-          secondary: const Icon(Icons.pin_outlined),
-          title: Text(l.appLock),
-          subtitle: Text(l.appLockSubtitle),
-          value: s.lockEnabled,
-          onChanged: (v) => _toggleLock(context, ref, v),
-        ),
-        ListTile(
-          enabled: s.lockEnabled,
-          leading: const Icon(Icons.password),
-          title: Text(l.changePin),
-          onTap: () async {
-            final pin = await showDialog<String>(context: context, builder: (_) => const PinSetupDialog());
-            if (pin == null) return;
-            await ref.read(appLockServiceProvider).setPin(pin);
-            if (context.mounted) showSnack(context, l.pinChanged);
-          },
-        ),
-        SwitchListTile(
-          secondary: const Icon(Icons.fingerprint),
-          title: Text(l.biometricUnlock),
-          subtitle: Text(switch (biometrics) {
-            BiometricAvailability.available => l.biometricUnlockSubtitle,
-            BiometricAvailability.notEnrolled => l.biometricNotEnrolled,
-            BiometricAvailability.unsupported => l.biometricUnsupported,
-            null => l.loading,
-          }),
-          value: s.biometricsEnabled,
-          onChanged: s.lockEnabled && biometrics == BiometricAvailability.available
-              ? (v) async {
-                  if (v) {
-                    final ok = await ref.read(appLockServiceProvider).authenticateBiometric(l.confirmBiometric);
-                    if (!ok) return;
-                  }
-                  updateSettings(ref, (x) => x.copyWith(biometricsEnabled: v));
-                }
-              : null,
-        ),
-        ChoiceTile<int>(
-          icon: Icons.timer_outlined,
-          title: l.lockTimeout,
-          enabled: s.lockEnabled,
-          value: s.lockTimeoutSeconds,
-          options: [
-            (0, l.lockImmediately),
-            (30, l.seconds(30)),
-            (60, l.minutes(1)),
-            (300, l.minutes(5)),
-            (900, l.minutes(15)),
+        SettingsGroup(
+          title: l.appLock,
+          tone: SettingsTone.red,
+          children: [
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.pin_outlined),
+              title: Text(l.appLock),
+              subtitle: Text(l.appLockSubtitle),
+              value: s.lockEnabled,
+              onChanged: (v) => _toggleLock(context, ref, v),
+            ),
+            ListTile(
+              enabled: s.lockEnabled,
+              leading: const SettingsIcon(Icons.password),
+              title: Text(l.changePin),
+              onTap: () async {
+                final pin = await showDialog<String>(context: context, builder: (_) => const PinSetupDialog());
+                if (pin == null) return;
+                await ref.read(appLockServiceProvider).setPin(pin);
+                if (context.mounted) showSnack(context, l.pinChanged);
+              },
+            ),
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.fingerprint),
+              title: Text(l.biometricUnlock),
+              subtitle: Text(switch (biometrics) {
+                BiometricAvailability.available => l.biometricUnlockSubtitle,
+                BiometricAvailability.notEnrolled => l.biometricNotEnrolled,
+                BiometricAvailability.unsupported => l.biometricUnsupported,
+                null => l.loading,
+              }),
+              value: s.biometricsEnabled,
+              onChanged: s.lockEnabled && biometrics == BiometricAvailability.available
+                  ? (v) async {
+                      if (v) {
+                        final ok = await ref.read(appLockServiceProvider).authenticateBiometric(l.confirmBiometric);
+                        if (!ok) return;
+                      }
+                      updateSettings(ref, (x) => x.copyWith(biometricsEnabled: v));
+                    }
+                  : null,
+            ),
+            ChoiceTile<int>(
+              icon: Icons.timer_outlined,
+              title: l.lockTimeout,
+              enabled: s.lockEnabled,
+              value: s.lockTimeoutSeconds,
+              options: [
+                (0, l.lockImmediately),
+                (30, l.seconds(30)),
+                (60, l.minutes(1)),
+                (300, l.minutes(5)),
+                (900, l.minutes(15)),
+              ],
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(lockTimeoutSeconds: v)),
+            ),
           ],
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(lockTimeoutSeconds: v)),
         ),
-        const Divider(),
-        SwitchListTile(
-          secondary: const Icon(Icons.visibility_off_outlined),
-          title: Text(l.hideInAppSwitcher),
-          subtitle: Text(l.hideInAppSwitcherSubtitle),
-          value: s.hideInAppSwitcher,
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(hideInAppSwitcher: v)),
-        ),
-        if (isAndroid)
-          SwitchListTile(
-            secondary: const Icon(Icons.screenshot_monitor_outlined),
-            title: Text(l.blockScreenshots),
-            subtitle: Text(l.blockScreenshotsSubtitle),
-            value: s.blockScreenshots,
-            onChanged: (v) => updateSettings(ref, (x) => x.copyWith(blockScreenshots: v)),
-          ),
-        Padding(
-          padding: const EdgeInsets.all(Insets.page),
-          child: Text(l.securityExplanation, style: Theme.of(context).textTheme.bodySmall),
+        SettingsGroup(
+          title: l.privacy,
+          tone: SettingsTone.violet,
+          footer: l.securityExplanation,
+          children: [
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.visibility_off_outlined),
+              title: Text(l.hideInAppSwitcher),
+              subtitle: Text(l.hideInAppSwitcherSubtitle),
+              value: s.hideInAppSwitcher,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(hideInAppSwitcher: v)),
+            ),
+            if (isAndroid)
+              SwitchListTile(
+                secondary: const SettingsIcon(Icons.screenshot_monitor_outlined),
+                title: Text(l.blockScreenshots),
+                subtitle: Text(l.blockScreenshotsSubtitle),
+                value: s.blockScreenshots,
+                onChanged: (v) => updateSettings(ref, (x) => x.copyWith(blockScreenshots: v)),
+              ),
+          ],
         ),
       ],
     );

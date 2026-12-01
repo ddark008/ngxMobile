@@ -167,84 +167,104 @@ class TlsEditor extends ConsumerWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final hint = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final pad = dense ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: Insets.page);
 
     Widget removeButton(VoidCallback onPressed) =>
         IconButton(tooltip: l.remove, icon: const Icon(Icons.delete_outline), onPressed: onPressed);
 
+    final clientTile = ListTile(
+      contentPadding: dense ? EdgeInsets.zero : null,
+      leading: dense ? const Icon(Icons.badge_outlined) : const SettingsIcon(Icons.badge_outlined),
+      title: Text(l.clientCertificate),
+      subtitle: Text(
+        value.usesKeyChain
+            ? l.clientCertificateSystem(value.keyChainAlias!)
+            : value.hasClientCertificate
+            ? (value.clientCertificateName ?? l.configured)
+            : l.clientCertificateNone,
+      ),
+      onTap: () => _chooseClient(context, ref),
+      trailing: value.hasAnyClientCertificate ? removeButton(() => onChanged(value.withoutClientCertificate())) : null,
+    );
+    final caTile = ListTile(
+      contentPadding: dense ? EdgeInsets.zero : null,
+      leading: dense ? const Icon(Icons.account_balance_outlined) : const SettingsIcon(Icons.account_balance_outlined),
+      title: Text(l.caCertificate),
+      subtitle: Text(value.hasCaCertificate ? (value.caCertificateName ?? l.configured) : l.caCertificateNone),
+      onTap: () => _pickCa(context, ref),
+      trailing: value.hasCaCertificate ? removeButton(() => onChanged(value.withoutCaCertificate())) : null,
+    );
+    final systemTile = SwitchListTile(
+      contentPadding: dense ? EdgeInsets.zero : null,
+      secondary: dense ? const Icon(Icons.public) : const SettingsIcon(Icons.public),
+      title: Text(l.trustSystemCertificates),
+      subtitle: Text(value.trustSystemCertificates ? l.trustSystemCertificatesOn : l.trustSystemCertificatesOff),
+      value: value.trustSystemCertificates,
+      onChanged: (v) => onChanged(value.copyWith(trustSystemCertificates: v)),
+    );
+    const verified = Icon(Icons.verified_outlined);
+    final trustedTiles = [
+      if (value.trustedFingerprints.isEmpty)
+        ListTile(
+          contentPadding: dense ? EdgeInsets.zero : null,
+          leading: dense ? verified : const SettingsIcon(Icons.verified_outlined),
+          title: Text(l.trustedCertificatesNone),
+        ),
+      for (final fp in value.trustedFingerprints)
+        ListTile(
+          contentPadding: dense ? EdgeInsets.zero : null,
+          leading: dense ? verified : const SettingsIcon(Icons.verified_outlined),
+          title: Text(l.certificateFingerprint),
+          subtitle: Text(fp, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+          trailing: removeButton(
+            () => onChanged(
+              value.copyWith(trustedFingerprints: value.trustedFingerprints.where((f) => f != fp).toList()),
+            ),
+          ),
+        ),
+    ];
+
+    if (!dense) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SettingsGroup(
+            title: l.clientCertificate,
+            tone: SettingsTone.violet,
+            footer: l.clientCertificateHint,
+            children: [clientTile],
+          ),
+          SettingsGroup(
+            title: l.caCertificate,
+            tone: SettingsTone.teal,
+            footer: l.caCertificateHint,
+            children: [caTile, systemTile],
+          ),
+          SettingsGroup(
+            title: l.trustedCertificates,
+            tone: SettingsTone.green,
+            footer: l.trustedCertificatesHint,
+            children: trustedTiles,
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!dense) SectionHeader(title: l.clientCertificate),
-        ListTile(
-          contentPadding: dense ? EdgeInsets.zero : null,
-          leading: const Icon(Icons.badge_outlined),
-          title: Text(l.clientCertificate),
-          subtitle: Text(
-            value.usesKeyChain
-                ? l.clientCertificateSystem(value.keyChainAlias!)
-                : value.hasClientCertificate
-                ? (value.clientCertificateName ?? l.configured)
-                : l.clientCertificateNone,
-          ),
-          onTap: () => _chooseClient(context, ref),
-          trailing: value.hasAnyClientCertificate
-              ? removeButton(() => onChanged(value.withoutClientCertificate()))
-              : null,
-        ),
+        clientTile,
+        Text(l.clientCertificateHint, style: hint),
+        const SizedBox(height: Insets.sm),
+        caTile,
+        Text(l.caCertificateHint, style: hint),
+        systemTile,
+        const SizedBox(height: Insets.sm),
         Padding(
-          padding: pad,
-          child: Text(l.clientCertificateHint, style: hint),
+          padding: const EdgeInsets.only(top: Insets.sm),
+          child: Text(l.trustedCertificates, style: theme.textTheme.titleSmall),
         ),
-        if (!dense) SectionHeader(title: l.caCertificate) else const SizedBox(height: Insets.sm),
-        ListTile(
-          contentPadding: dense ? EdgeInsets.zero : null,
-          leading: const Icon(Icons.account_balance_outlined),
-          title: Text(l.caCertificate),
-          subtitle: Text(value.hasCaCertificate ? (value.caCertificateName ?? l.configured) : l.caCertificateNone),
-          onTap: () => _pickCa(context, ref),
-          trailing: value.hasCaCertificate ? removeButton(() => onChanged(value.withoutCaCertificate())) : null,
-        ),
-        Padding(
-          padding: pad,
-          child: Text(l.caCertificateHint, style: hint),
-        ),
-        SwitchListTile(
-          contentPadding: dense ? EdgeInsets.zero : null,
-          secondary: const Icon(Icons.public),
-          title: Text(l.trustSystemCertificates),
-          subtitle: Text(value.trustSystemCertificates ? l.trustSystemCertificatesOn : l.trustSystemCertificatesOff),
-          value: value.trustSystemCertificates,
-          onChanged: (v) => onChanged(value.copyWith(trustSystemCertificates: v)),
-        ),
-        if (!dense) SectionHeader(title: l.trustedCertificates) else const SizedBox(height: Insets.sm),
-        if (dense)
-          Padding(
-            padding: const EdgeInsets.only(top: Insets.sm),
-            child: Text(l.trustedCertificates, style: theme.textTheme.titleSmall),
-          ),
-        if (value.trustedFingerprints.isEmpty)
-          ListTile(
-            contentPadding: dense ? EdgeInsets.zero : null,
-            leading: const Icon(Icons.verified_outlined),
-            title: Text(l.trustedCertificatesNone),
-          ),
-        for (final fp in value.trustedFingerprints)
-          ListTile(
-            contentPadding: dense ? EdgeInsets.zero : null,
-            leading: const Icon(Icons.verified_outlined),
-            title: Text(l.certificateFingerprint),
-            subtitle: Text(fp, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
-            trailing: removeButton(
-              () => onChanged(
-                value.copyWith(trustedFingerprints: value.trustedFingerprints.where((f) => f != fp).toList()),
-              ),
-            ),
-          ),
-        Padding(
-          padding: pad,
-          child: Text(l.trustedCertificatesHint, style: hint),
-        ),
+        ...trustedTiles,
+        Text(l.trustedCertificatesHint, style: hint),
       ],
     );
   }
@@ -462,7 +482,7 @@ class _TlsSettingsPageState extends ConsumerState<TlsSettingsPage> {
       ],
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Insets.page, Insets.sm, Insets.page, 0),
+          padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.md),
           child: Text(widget.profile.baseUrl, style: Theme.of(context).textTheme.bodySmall),
         ),
         if (loaded)

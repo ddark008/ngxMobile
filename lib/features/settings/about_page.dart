@@ -14,7 +14,6 @@ import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../services/update_service.dart';
-import '../../shared/widgets/states.dart';
 import '../lock/app_lock_controller.dart';
 import 'settings_widgets.dart';
 import 'update_controller.dart';
@@ -73,7 +72,7 @@ class AboutPage extends ConsumerWidget {
       title: l.aboutApp,
       children: [
         Padding(
-          padding: const EdgeInsets.all(Insets.page),
+          padding: const EdgeInsets.fromLTRB(Insets.xs, Insets.sm, Insets.xs, Insets.xl),
           child: Row(
             children: [
               ClipRRect(
@@ -94,85 +93,104 @@ class AboutPage extends ConsumerWidget {
             ],
           ),
         ),
-        const _UpdateSection(),
-        SwitchListTile(
-          secondary: const Icon(Icons.update),
-          title: Text(l.autoUpdateCheck),
-          subtitle: Text(l.autoUpdateCheckSubtitle),
-          value: settings.autoUpdateCheck,
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(autoUpdateCheck: v)),
+        const Padding(
+          padding: EdgeInsets.only(bottom: Insets.lg),
+          child: _UpdateSection(),
         ),
-        SwitchListTile(
-          secondary: const Icon(Icons.science_outlined),
-          title: Text(l.includePrereleases),
-          value: settings.includePrereleases,
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(includePrereleases: v)),
-        ),
-        SectionHeader(title: l.info),
-        ListTile(
-          leading: const Icon(Icons.new_releases_outlined),
-          title: Text(l.changelog),
-          subtitle: Text(l.changelogSubtitle),
-          onTap: () => context.push(Routes.settingsPage('changelog')),
-        ),
-        Builder(
-          builder: (context) => ListTile(
-            leading: const Icon(Icons.favorite_outline),
-            title: Text(l.recommendApp),
-            subtitle: Text(l.recommendAppSubtitle),
-            onTap: () => recommendApp(context, ref),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: Text(l.privacy),
-          onTap: () => showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(l.privacy),
-              content: SingleChildScrollView(child: Text(l.privacyText)),
-              actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l.ok))],
+        SettingsGroup(
+          tone: SettingsTone.green,
+          children: [
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.update),
+              title: Text(l.autoUpdateCheck),
+              subtitle: Text(l.autoUpdateCheckSubtitle),
+              value: settings.autoUpdateCheck,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(autoUpdateCheck: v)),
             ),
-          ),
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.science_outlined),
+              title: Text(l.includePrereleases),
+              value: settings.includePrereleases,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(includePrereleases: v)),
+            ),
+          ],
         ),
-        ListTile(
-          leading: const Icon(Icons.gavel_outlined),
-          title: Text(l.licenses),
-          subtitle: const Text('Apache License 2.0'),
-          onTap: () => showLicensePage(
-            context: context,
-            applicationName: AppConstants.appName,
-            applicationVersion: version,
-            applicationLegalese: l.legalese,
-          ),
+        SettingsGroup(
+          title: l.info,
+          children: [
+            SettingsTile(
+              icon: Icons.new_releases_outlined,
+              title: l.changelog,
+              onTap: () => context.push(Routes.settingsPage('changelog')),
+            ),
+            Builder(
+              builder: (context) => SettingsTile(
+                icon: Icons.favorite_outline,
+                tone: SettingsTone.pink,
+                title: l.recommendApp,
+                chevron: false,
+                onTap: () => recommendApp(context, ref),
+              ),
+            ),
+            SettingsTile(
+              icon: Icons.privacy_tip_outlined,
+              tone: SettingsTone.violet,
+              title: l.privacy,
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(l.privacy),
+                  content: SingleChildScrollView(child: Text(l.privacyText)),
+                  actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l.ok))],
+                ),
+              ),
+            ),
+            SettingsTile(
+              icon: Icons.gavel_outlined,
+              tone: SettingsTone.neutral,
+              title: l.licenses,
+              value: 'Apache 2.0',
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: AppConstants.appName,
+                applicationVersion: version,
+                applicationLegalese: l.legalese,
+              ),
+            ),
+            SettingsTile(
+              icon: Icons.code,
+              tone: SettingsTone.neutral,
+              title: l.sourceCode,
+              subtitle: AppConstants.githubUrl,
+              onTap: () => _open(AppConstants.githubUrl),
+            ),
+          ],
         ),
-        ListTile(
-          leading: const Icon(Icons.code),
-          title: Text(l.sourceCode),
-          subtitle: const Text(AppConstants.githubUrl),
-          onTap: () => _open(AppConstants.githubUrl),
-        ),
-        SectionHeader(title: l.support),
-        ListTile(
-          leading: const Icon(Icons.bug_report_outlined),
-          title: Text(l.reportBug),
-          subtitle: Text(l.reportBugSubtitle),
-          onTap: () => _reportBug(ref),
-        ),
-        ListTile(
-          leading: const Icon(Icons.security_outlined),
-          title: Text(l.reportVulnerability),
-          subtitle: Text(l.reportVulnerabilitySubtitle),
-          onTap: () => _open(AppConstants.securityPolicyUrl),
-        ),
-        ListTile(
-          leading: const Icon(Icons.monitor_heart_outlined),
-          title: Text(l.diagnostics),
-          onTap: () => context.push(Routes.settingsPage('diagnostics')),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(Insets.page),
-          child: Text(l.paperlessDisclaimer, style: theme.textTheme.bodySmall),
+        SettingsGroup(
+          title: l.support,
+          tone: SettingsTone.orange,
+          footer: l.paperlessDisclaimer,
+          children: [
+            SettingsTile(
+              icon: Icons.bug_report_outlined,
+              title: l.reportBug,
+              subtitle: l.reportBugSubtitle,
+              onTap: () => _reportBug(ref),
+            ),
+            SettingsTile(
+              icon: Icons.security_outlined,
+              tone: SettingsTone.red,
+              title: l.reportVulnerability,
+              subtitle: l.reportVulnerabilitySubtitle,
+              onTap: () => _open(AppConstants.securityPolicyUrl),
+            ),
+            SettingsTile(
+              icon: Icons.monitor_heart_outlined,
+              tone: SettingsTone.teal,
+              title: l.diagnostics,
+              onTap: () => context.push(Routes.settingsPage('diagnostics')),
+            ),
+          ],
         ),
       ],
     );
@@ -216,29 +234,26 @@ class _UpdateSection extends ConsumerWidget {
       content = _ReleaseDetails(release: latest);
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-      child: Container(
-        padding: const EdgeInsets.all(Insets.lg),
-        decoration: BoxDecoration(
-          color: result?.updateAvailable ?? false ? scheme.primaryContainer : scheme.surfaceContainerLow,
-          borderRadius: Radii.all(Radii.lg),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            content,
-            const SizedBox(height: Insets.md),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: state.checking ? null : () => ref.read(updateControllerProvider.notifier).check(),
-                icon: const Icon(Icons.refresh, size: 18),
-                label: Text(l.checkForUpdates),
-              ),
+    return Container(
+      padding: const EdgeInsets.all(Insets.lg),
+      decoration: BoxDecoration(
+        color: result?.updateAvailable ?? false ? scheme.primaryContainer : settingsCardColor(scheme),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          content,
+          const SizedBox(height: Insets.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: state.checking ? null : () => ref.read(updateControllerProvider.notifier).check(),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: Text(l.checkForUpdates),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

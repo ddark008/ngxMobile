@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/l10n.dart';
-import '../../core/theme/tokens.dart';
 import '../../domain/models/document_filter.dart';
 import '../../services/notification_texts.dart';
 import '../../shared/widgets/states.dart';
@@ -59,73 +58,86 @@ class NotificationSettingsPage extends ConsumerWidget {
       title: l.notifications,
       children: [
         if (permission == false)
-          ListTile(
-            leading: Icon(Icons.notifications_off_outlined, color: Theme.of(context).colorScheme.error),
-            title: Text(l.notificationsBlocked),
-            subtitle: Text(l.notificationsBlockedSubtitle),
-            trailing: TextButton(
-              onPressed: () async {
-                await ref.read(notificationServiceProvider).requestPermission();
-                ref.invalidate(_permissionProvider);
-              },
-              child: Text(l.allow),
-            ),
+          SettingsGroup(
+            tone: SettingsTone.red,
+            children: [
+              ListTile(
+                leading: const SettingsIcon(Icons.notifications_off_outlined),
+                title: Text(l.notificationsBlocked),
+                subtitle: Text(l.notificationsBlockedSubtitle),
+                trailing: TextButton(
+                  onPressed: () async {
+                    await ref.read(notificationServiceProvider).requestPermission();
+                    ref.invalidate(_permissionProvider);
+                  },
+                  child: Text(l.allow),
+                ),
+              ),
+            ],
           ),
-        SwitchListTile(
-          secondary: const Icon(Icons.fiber_new_outlined),
-          title: Text(l.notifyNewDocuments),
-          subtitle: Text(l.notifyNewDocumentsSubtitle),
-          value: s.notifyNewDocuments,
-          onChanged: (v) => _enableNewDocuments(context, ref, v),
+        SettingsGroup(
+          tone: SettingsTone.orange,
+          children: [
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.fiber_new_outlined),
+              title: Text(l.notifyNewDocuments),
+              subtitle: Text(l.notifyNewDocumentsSubtitle),
+              value: s.notifyNewDocuments,
+              onChanged: (v) => _enableNewDocuments(context, ref, v),
+            ),
+            ChoiceTile<int>(
+              icon: Icons.schedule,
+              title: l.checkInterval,
+              enabled: s.notifyNewDocuments,
+              value: s.checkIntervalMinutes,
+              options: intervalOptions(l),
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(checkIntervalMinutes: v)),
+            ),
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.preview_outlined),
+              title: Text(l.notificationPreview),
+              subtitle: Text(l.notificationPreviewSubtitle),
+              value: s.notificationPreview,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(notificationPreview: v)),
+            ),
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.volume_up_outlined),
+              title: Text(l.notificationSound),
+              value: s.notificationSound,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(notificationSound: v)),
+            ),
+            SettingsTile(
+              icon: Icons.notifications_active_outlined,
+              title: l.sendTestNotification,
+              chevron: false,
+              onTap: () => _preview(context, ref),
+            ),
+          ],
         ),
-        ChoiceTile<int>(
-          icon: Icons.schedule,
-          title: l.checkInterval,
-          enabled: s.notifyNewDocuments,
-          value: s.checkIntervalMinutes,
-          options: intervalOptions(l),
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(checkIntervalMinutes: v)),
-        ),
-        SwitchListTile(
-          secondary: const Icon(Icons.preview_outlined),
-          title: Text(l.notificationPreview),
-          subtitle: Text(l.notificationPreviewSubtitle),
-          value: s.notificationPreview,
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(notificationPreview: v)),
-        ),
-        SwitchListTile(
-          secondary: const Icon(Icons.volume_up_outlined),
-          title: Text(l.notificationSound),
-          value: s.notificationSound,
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(notificationSound: v)),
-        ),
-        ListTile(
-          leading: const Icon(Icons.notifications_active_outlined),
-          title: Text(l.sendTestNotification),
-          onTap: () => _preview(context, ref),
-        ),
-        const Divider(),
-        SwitchListTile(
-          secondary: const Icon(Icons.cloud_done_outlined),
-          title: Text(l.notifyUploads),
-          value: s.notifyUploads,
-          onChanged: (v) async {
-            if (v) await ref.read(notificationServiceProvider).requestPermission();
-            updateSettings(ref, (x) => x.copyWith(notifyUploads: v));
-          },
-        ),
-        SwitchListTile(
-          secondary: const Icon(Icons.sync_problem_outlined),
-          title: Text(l.notifySyncErrors),
-          value: s.notifySyncErrors,
-          onChanged: (v) async {
-            if (v) await ref.read(notificationServiceProvider).requestPermission();
-            updateSettings(ref, (x) => x.copyWith(notifySyncErrors: v));
-          },
-        ),
-        Padding(
-          padding: const EdgeInsets.all(Insets.page),
-          child: Text(l.notificationLimitations, style: Theme.of(context).textTheme.bodySmall),
+        SettingsGroup(
+          title: l.more,
+          tone: SettingsTone.blue,
+          footer: l.notificationLimitations,
+          children: [
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.cloud_done_outlined),
+              title: Text(l.notifyUploads),
+              value: s.notifyUploads,
+              onChanged: (v) async {
+                if (v) await ref.read(notificationServiceProvider).requestPermission();
+                updateSettings(ref, (x) => x.copyWith(notifyUploads: v));
+              },
+            ),
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.sync_problem_outlined),
+              title: Text(l.notifySyncErrors),
+              value: s.notifySyncErrors,
+              onChanged: (v) async {
+                if (v) await ref.read(notificationServiceProvider).requestPermission();
+                updateSettings(ref, (x) => x.copyWith(notifySyncErrors: v));
+              },
+            ),
+          ],
         ),
       ],
     );

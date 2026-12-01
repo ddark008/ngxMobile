@@ -6,7 +6,6 @@ import '../../app/providers.dart';
 import '../../core/l10n.dart';
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/document_filter.dart';
-import '../../shared/widgets/states.dart';
 import '../documents/filter_bar.dart';
 import 'settings_widgets.dart';
 
@@ -30,66 +29,79 @@ class GeneralSettingsPage extends ConsumerWidget {
     return SettingsScaffold(
       title: l.general,
       children: [
-        ChoiceTile<String?>(
-          icon: Icons.language,
-          title: l.language,
-          value: s.localeCode,
-          options: [(null, l.systemLanguage), ('de', 'Deutsch'), ('en', 'English')],
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(localeCode: v)),
-        ),
-        ChoiceTile<StartPage>(
-          icon: Icons.home_outlined,
-          title: l.startPage,
-          value: s.startPage,
-          options: [
-            (StartPage.dashboard, l.navHome),
-            (StartPage.documents, l.navDocuments),
-            (StartPage.search, l.navSearch),
-            (StartPage.favorites, l.navFavorites),
-          ],
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(startPage: v)),
-        ),
-        if (defaultTargetPlatform == TargetPlatform.android) ...[
-          SectionHeader(title: l.integration),
-          SwitchListTile(
-            secondary: const Icon(Icons.folder_open_outlined),
-            title: Text(l.showInFilePicker),
-            subtitle: Text(
-              s.lockEnabled
-                  ? '${l.showInFilePickerSubtitle} ${l.showInFilePickerLockHint}'
-                  : l.showInFilePickerSubtitle,
+        SettingsGroup(
+          tone: SettingsTone.neutral,
+          children: [
+            ChoiceTile<String?>(
+              icon: Icons.language,
+              title: l.language,
+              value: s.localeCode,
+              options: [(null, l.systemLanguage), ('de', 'Deutsch'), ('en', 'English')],
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(localeCode: v)),
             ),
-            value: s.showInFilePicker,
-            onChanged: (v) => updateSettings(ref, (x) => x.copyWith(showInFilePicker: v)),
+            ChoiceTile<StartPage>(
+              icon: Icons.home_outlined,
+              title: l.startPage,
+              value: s.startPage,
+              options: [
+                (StartPage.dashboard, l.navHome),
+                (StartPage.documents, l.navDocuments),
+                (StartPage.search, l.navSearch),
+                (StartPage.favorites, l.navFavorites),
+              ],
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(startPage: v)),
+            ),
+          ],
+        ),
+        if (defaultTargetPlatform == TargetPlatform.android)
+          SettingsGroup(
+            title: l.integration,
+            tone: SettingsTone.teal,
+            children: [
+              SwitchListTile(
+                secondary: const SettingsIcon(Icons.folder_open_outlined),
+                title: Text(l.showInFilePicker),
+                subtitle: Text(
+                  s.lockEnabled
+                      ? '${l.showInFilePickerSubtitle} ${l.showInFilePickerLockHint}'
+                      : l.showInFilePickerSubtitle,
+                ),
+                value: s.showInFilePicker,
+                onChanged: (v) => updateSettings(ref, (x) => x.copyWith(showInFilePicker: v)),
+              ),
+            ],
           ),
-        ],
-        SectionHeader(title: l.documentList),
-        ChoiceTile<SortField>(
-          icon: Icons.sort,
-          title: l.defaultSort,
-          value: s.defaultSort,
-          options: [for (final f in SortField.values.where((f) => f != SortField.score)) (f, sortFieldLabel(l, f))],
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultSort: v)),
+        SettingsGroup(
+          title: l.documentList,
+          tone: SettingsTone.blue,
+          children: [
+            ChoiceTile<SortField>(
+              icon: Icons.sort,
+              title: l.defaultSort,
+              value: s.defaultSort,
+              options: [for (final f in SortField.values.where((f) => f != SortField.score)) (f, sortFieldLabel(l, f))],
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultSort: v)),
+            ),
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.swap_vert),
+              title: Text(l.sortDescending),
+              value: s.defaultSortDescending,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultSortDescending: v)),
+            ),
+            SwitchListTile(
+              secondary: const SettingsIcon(Icons.inbox_outlined),
+              title: Text(l.defaultInboxOnly),
+              subtitle: Text(l.defaultInboxOnlySubtitle),
+              value: s.defaultInboxOnly,
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultInboxOnly: v)),
+            ),
+          ],
         ),
-        SwitchListTile(
-          secondary: const Icon(Icons.swap_vert),
-          title: Text(l.sortDescending),
-          value: s.defaultSortDescending,
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultSortDescending: v)),
+        SettingsGroup(
+          title: l.dashboard,
+          footer: l.dashboardSectionsHint,
+          children: [_DashboardSections(sections: s.dashboardSections)],
         ),
-        SwitchListTile(
-          secondary: const Icon(Icons.inbox_outlined),
-          title: Text(l.defaultInboxOnly),
-          subtitle: Text(l.defaultInboxOnlySubtitle),
-          value: s.defaultInboxOnly,
-          onChanged: (v) => updateSettings(ref, (x) => x.copyWith(defaultInboxOnly: v)),
-        ),
-        SectionHeader(title: l.dashboard),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(l.dashboardSectionsHint, style: Theme.of(context).textTheme.bodySmall),
-        ),
-        _DashboardSections(sections: s.dashboardSections),
       ],
     );
   }
