@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0-beta.1] - 2026-12-02
+
 ### Added
 - Releases also include smaller APKs for a single CPU architecture (`arm64-v8a`, `armeabi-v7a`,
   `x86_64`), with checksums in `SHA256SUMS.txt`. The universal APK stays the default download.
