@@ -7,7 +7,7 @@
         android:shortcutShortLabel="@string/shortcut_scan">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="io.github.ngxmobile"
+            android:targetPackage="@string/shortcut_target_package"
             android:targetClass="io.github.ngxmobile.MainActivity"
             android:data="ngxmobile://app/upload?scan=1" />
     </shortcut>
@@ -18,7 +18,7 @@
         android:shortcutShortLabel="@string/shortcut_upload">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="io.github.ngxmobile"
+            android:targetPackage="@string/shortcut_target_package"
             android:targetClass="io.github.ngxmobile.MainActivity"
             android:data="ngxmobile://app/upload" />
     </shortcut>
@@ -29,7 +29,7 @@
         android:shortcutShortLabel="@string/shortcut_search">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="io.github.ngxmobile"
+            android:targetPackage="@string/shortcut_target_package"
             android:targetClass="io.github.ngxmobile.MainActivity"
             android:data="ngxmobile://app/search" />
     </shortcut>

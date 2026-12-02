@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_scan">Сканировать документ</string>
+    <string name="shortcut_upload">Загрузить</string>
+    <string name="shortcut_search">Поиск</string>
+    <string name="widget_inbox">Входящие</string>
+    <string name="widget_scan">Сканировать</string>
+    <string name="widget_upload">Загрузить</string>
+    <string name="widget_updated">Обновлено %1$s</string>
+    <string name="widget_not_signed_in">Вход не выполнен</string>
+    <string name="widget_hidden">Скрыто блокировкой приложения</string>
+    <string name="widget_description">Счётчик входящих с кнопками сканирования и загрузки</string>
+</resources>

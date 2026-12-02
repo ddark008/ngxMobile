@@ -17,6 +17,22 @@ import '../helpers/app_harness.dart';
 
 void main() {
   group('Onboarding', () {
+    testWidgets('shows setup and client certificate options in Russian', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('ru', 'RU')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final app = AppHarness(tester);
+      await app.start(loggedIn: false);
+      expect(find.text('Подключение к Paperless-ngx'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Сертификаты'));
+      await app.tap(find.text('Сертификаты'));
+      final certificate = find.text('Клиентский сертификат (mTLS)');
+      await tester.ensureVisible(certificate);
+      await app.tap(certificate);
+      expect(find.text('Импортировать файл'), findsOneWidget);
+      expect(find.text('Из хранилища сертификатов Android'), findsOneWidget);
+    });
+
     testWidgets('validates input and warns about HTTP', (tester) async {
       final app = AppHarness(tester);
       await app.start(loggedIn: false);
@@ -329,6 +345,41 @@ void main() {
   });
 
   group('Settings', () {
+    testWidgets('switches to Russian and back to the system language', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final app = AppHarness(tester);
+      await app.start();
+      await app.tap(find.byTooltip('Settings').first);
+      await app.tap(find.text('General'));
+      await app.tap(find.text('Language'));
+      await app.tap(find.text('Русский'));
+      expect(app.container.read(settingsProvider).localeCode, 'ru');
+      expect(find.text('Основные'), findsWidgets);
+
+      await app.tap(find.text('Язык'));
+      await app.tap(find.text('Как в системе'));
+      expect(app.container.read(settingsProvider).localeCode, isNull);
+      expect(find.text('General'), findsWidgets);
+    });
+
+    testWidgets('shows document, search, scan and upload actions in Russian', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(settings: const AppSettings(dynamicColor: false, autoSync: false, localeCode: 'ru'));
+
+      await app.tap(find.text('Документы').last);
+      expect(find.text('Electricity bill October'), findsOneWidget);
+      await app.tap(find.text('Поиск').last);
+      expect(find.text('Подсказки по поиску'), findsOneWidget);
+      await app.tap(find.text('Главная').last);
+
+      await app.tap(find.byTooltip('Добавить документ'));
+      expect(find.text('Сканер'), findsOneWidget);
+      await app.tap(find.text('Загрузить файл'));
+      expect(find.byType(UploadPage), findsOneWidget);
+      expect(find.text('Файлы'), findsWidgets);
+    });
+
     testWidgets('theme, language and dialogs', (tester) async {
       final app = AppHarness(tester);
       await app.start();
@@ -431,6 +482,19 @@ void main() {
       await tester.pump();
       expect(find.text('The PINs do not match.'), findsOneWidget);
     });
+  });
+
+  test('Russian counts use one, few and many, including teens and larger numbers', () {
+    final l = lookupAppLocalizations(const Locale('ru'));
+    expect(l.documentCount(0), 'Нет документов');
+    expect(l.documentCount(1), '1 документ');
+    expect(l.documentCount(2), '2 документа');
+    expect(l.documentCount(5), '5 документов');
+    expect(l.documentCount(11), '11 документов');
+    expect(l.documentCount(21), '21 документ');
+    expect(l.deleteDocumentsMessage(21), 'В корзину на сервере будет перемещён 21 документ.');
+    expect(l.uploadFiles(22), 'Загрузить 22 файла');
+    expect(l.pageCount(25), '25 страниц');
   });
 
   group('App lock', () {

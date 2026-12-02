@@ -21,6 +21,7 @@ fun signingValue(key: String, env: String): String? =
 
 val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
 val hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
+val appId = providers.environmentVariable("NGXMOBILE_APPLICATION_ID").getOrElse("io.github.ngxmobile")
 
 android {
     namespace = "io.github.ngxmobile"
@@ -36,11 +37,16 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.ngxmobile"
+        applicationId = appId
+        resValue("string", "shortcut_target_package", appId)
         minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     signingConfigs {
@@ -57,6 +63,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            resValue("string", "shortcut_target_package", "$appId$applicationIdSuffix")
             versionNameSuffix = "-debug"
         }
         release {
