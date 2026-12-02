@@ -84,7 +84,6 @@ void main() {
         for (final abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64'])
           {'name': 'ngxMobile-1.6.0-$abi.apk', 'browser_download_url': 'https://example/$abi', 'size': 1},
         {'name': 'ngxMobile-1.6.0.apk', 'browser_download_url': 'https://example/universal', 'size': 1},
-        {'name': 'ngxMobile-1.6.0.aab', 'browser_download_url': 'https://example/aab', 'size': 1},
       ];
       expect(UpdateService.parseReleases([json]).single.apk?.url, 'https://example/universal');
     });

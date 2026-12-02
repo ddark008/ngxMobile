@@ -23,7 +23,7 @@ fun signingValue(key: String, env: String): String? =
 val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
 val hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
 
-// Version codes: the universal APK and the AAB use the pubspec build number × 10,
+// Version codes: the universal APK uses the pubspec build number × 10,
 // the per-ABI APKs (`--split-per-abi`) add the offset below. Every APK of a release
 // is therefore newer than every APK of the previous one, so users can switch
 // between the universal and the matching per-ABI APK with the next update.

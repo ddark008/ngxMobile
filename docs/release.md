@@ -6,13 +6,13 @@ Versions follow [SemVer](https://semver.org/). Pre-releases use `-beta.N`.
    `CHANGELOG.md` to a new `## [1.1.0] - YYYY-MM-DD` section.
 2. Commit, then tag and push: `git tag v1.1.0 && git push origin main v1.1.0`.
 3. `release.yml` verifies tag = pubspec version = changelog section, runs the tests, builds a
-   **signed** universal APK, one APK per ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and the AAB,
+   **signed** universal APK and one APK per ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`),
    checks that every APK carries the release certificate (`apksigner`), creates `SHA256SUMS.txt`,
    and publishes a GitHub Release with notes taken from the changelog.
 
 ## Version codes
 The build number in `pubspec.yaml` (`+6`) is not used as `versionCode` directly. The universal APK
-and the AAB get build number × 10, the per-ABI APKs add an offset: `armeabi-v7a` +1, `arm64-v8a`
+gets build number × 10, the per-ABI APKs add an offset: `armeabi-v7a` +1, `arm64-v8a`
 +2, `x86_64` +3 (`android/app/build.gradle.kts`). Build number 7 gives 70 for the universal APK
 and 72 for `arm64-v8a`. Every APK of a release is newer than every APK of the previous release, so
 users can move between the universal and their per-ABI APK with the next update. Always raise the

@@ -61,7 +61,7 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-      - name: Build signed APK and AAB
+      - name: Build signed APKs
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -77,8 +77,6 @@ jobs:
           for abi in arm64-v8a armeabi-v7a x86_64; do
             cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/ngxMobile-$v-$abi.apk"
           done
-          flutter build appbundle --release
-          cp build/app/outputs/bundle/release/app-release.aab "dist/ngxMobile-$v.aab"
       - name: Verify signatures and version codes, write checksums
         run: |
           v=${{ needs.verify.outputs.version }}
@@ -121,7 +119,7 @@ jobs:
           {
             echo
             echo "### Downloads"
-            echo "- **Android:** \`ngxMobile-$v.apk\` (direct install, runs on every device) · \`ngxMobile-$v.aab\` (Play Store)"
+            echo "- **Android:** \`ngxMobile-$v.apk\` (direct install, runs on every device)"
             echo "- **Smaller APKs for one CPU architecture:** \`ngxMobile-$v-arm64-v8a.apk\` (almost all current phones) · \`ngxMobile-$v-armeabi-v7a.apk\` (older 32-bit phones) · \`ngxMobile-$v-x86_64.apk\` (emulators, Chromebooks). Not sure? Take the universal APK."
             echo "- Verify with \`sha256sum -c SHA256SUMS.txt\`; the signing certificate is listed in \`signing-certificate.txt\`."
           } >> notes.md
@@ -133,6 +131,5 @@ jobs:
           prerelease: ${{ needs.verify.outputs.prerelease == 'true' }}
           files: |
             dist/ngxMobile-*.apk
-            dist/ngxMobile-*.aab
             dist/SHA256SUMS.txt
             dist/signing-certificate.txt
