@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Releases also include smaller APKs for a single CPU architecture (`arm64-v8a`, `armeabi-v7a`,
+  `x86_64`), with checksums in `SHA256SUMS.txt`. The universal APK stays the default download.
+
+### Changed
+- The update check in the app always offers the universal APK.
+- Android version codes are now the build number × 10 (plus 1–3 for the per-ABI APKs), so you can
+  switch between the universal and the per-ABI APK with an update.
+
 ## [1.5.0] - 2026-12-01
 
 ### Added

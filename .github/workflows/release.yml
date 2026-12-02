@@ -68,16 +68,32 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
-          flutter build apk --release
-          flutter build appbundle --release
-      - name: Verify signature and collect artifacts
-        run: |
           v=${{ needs.verify.outputs.version }}
           mkdir dist
+          # Universal APK first: the per-ABI build below writes to the same folder.
+          flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk "dist/ngxMobile-$v.apk"
+          flutter build apk --release --split-per-abi
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/ngxMobile-$v-$abi.apk"
+          done
+          flutter build appbundle --release
           cp build/app/outputs/bundle/release/app-release.aab "dist/ngxMobile-$v.aab"
-          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs "dist/ngxMobile-$v.apk" | tee dist/signing-certificate.txt
-          cd dist && sha256sum ngxMobile-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Verify signatures and version codes, write checksums
+        run: |
+          v=${{ needs.verify.outputs.version }}
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          cd dist
+          "$tools/apksigner" verify --print-certs "ngxMobile-$v.apk" | tee signing-certificate.txt
+          cert=$(grep 'SHA-256 digest' signing-certificate.txt)
+          for apk in ngxMobile-*.apk; do
+            # Every APK must carry the same certificate, or Android refuses to switch between them.
+            if [ "$("$tools/apksigner" verify --print-certs "$apk" | grep 'SHA-256 digest')" != "$cert" ]; then
+              echo "::error::$apk is not signed with the release certificate"; exit 1
+            fi
+            echo "$apk: $("$tools/aapt2" dump badging "$apk" | grep -o "versionCode='[0-9]*'")"
+          done
+          sha256sum ngxMobile-* > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: android-dist
@@ -105,7 +121,8 @@ jobs:
           {
             echo
             echo "### Downloads"
-            echo "- **Android:** \`ngxMobile-$v.apk\` (direct install) · \`ngxMobile-$v.aab\` (Play Store)"
+            echo "- **Android:** \`ngxMobile-$v.apk\` (direct install, runs on every device) · \`ngxMobile-$v.aab\` (Play Store)"
+            echo "- **Smaller APKs for one CPU architecture:** \`ngxMobile-$v-arm64-v8a.apk\` (almost all current phones) · \`ngxMobile-$v-armeabi-v7a.apk\` (older 32-bit phones) · \`ngxMobile-$v-x86_64.apk\` (emulators, Chromebooks). Not sure? Take the universal APK."
             echo "- Verify with \`sha256sum -c SHA256SUMS.txt\`; the signing certificate is listed in \`signing-certificate.txt\`."
           } >> notes.md
           cat notes.md

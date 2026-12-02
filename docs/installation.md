@@ -6,6 +6,11 @@
 2. Verify: `sha256sum -c SHA256SUMS.txt` (the signing certificate fingerprint is in
    `signing-certificate.txt`).
 3. Open the APK and allow installation from your browser/file manager when asked.
+
+`ngxMobile-<version>.apk` runs on every device. Each release also has smaller APKs that only contain
+the code for one CPU architecture: `-arm64-v8a` for almost all current phones, `-armeabi-v7a` for
+older 32-bit phones and `-x86_64` for emulators and Chromebooks. If you are not sure, take the
+universal APK. All of them are signed with the same key, so later updates can use either file.
 Requires Android 7.0 (API 24) or newer. Dynamic colour needs Android 12+.
 
 ## Connecting to your server

@@ -40,7 +40,15 @@ class ReleaseInfo {
       name.toLowerCase().contains('[security]') ||
       RegExp(r'^#{2,4}\s*security\b', caseSensitive: false, multiLine: true).hasMatch(body);
 
-  ReleaseAsset? get apk => assets.where((a) => a.name.endsWith('.apk')).firstOrNull;
+  /// The universal APK. Releases also carry APKs for single ABIs
+  /// (`ngxMobile-1.6.0-arm64-v8a.apk`), which only run on matching devices;
+  /// older releases only have the universal one.
+  ReleaseAsset? get apk {
+    final apks = assets.where((a) => a.name.toLowerCase().endsWith('.apk')).toList();
+    return apks.where((a) => !_abiApk.hasMatch(a.name)).firstOrNull ?? apks.firstOrNull;
+  }
+
+  static final _abiApk = RegExp(r'-(arm64-v8a|armeabi-v7a|x86_64|x86)\.apk$', caseSensitive: false);
 
   ReleaseAsset? get checksums => assets.where((a) => a.name.toLowerCase().contains('sha256')).firstOrNull;
 }

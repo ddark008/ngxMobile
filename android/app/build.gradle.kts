@@ -1,3 +1,4 @@
+import com.android.build.api.variant.FilterConfiguration
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -22,6 +23,14 @@ fun signingValue(key: String, env: String): String? =
 val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
 val hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
 
+// Version codes: the universal APK and the AAB use the pubspec build number × 10,
+// the per-ABI APKs (`--split-per-abi`) add the offset below. Every APK of a release
+// is therefore newer than every APK of the previous one, so users can switch
+// between the universal and the matching per-ABI APK with the next update.
+// Replaces Flutter's default of ABI × 1000 + build number, which would make the
+// universal APK look older than any per-ABI APK.
+val abiVersionCodeOffsets = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
+
 android {
     namespace = "io.github.ngxmobile"
     // androidx.core 1.19 (pulled in by plugins) requires compileSdk 37.
@@ -39,7 +48,7 @@ android {
         applicationId = "io.github.ngxmobile"
         minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
+        versionCode = flutter.versionCode * 10
         versionName = flutter.versionName
     }
 
@@ -76,6 +85,20 @@ android {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
+    }
+}
+
+// Runs after the Flutter Gradle plugin, so these values win over its per-ABI codes.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier ?: return@forEach
+            val offset = abiVersionCodeOffsets[abi]
+                ?: throw GradleException("ngxMobile: no versionCode offset for ABI $abi")
+            output.versionCode.set(flutter.versionCode * 10 + offset)
+        }
     }
 }
 

@@ -78,6 +78,17 @@ void main() {
       expect(r[0].checksums?.name, 'SHA256SUMS.txt');
     });
 
+    test('offers the universal APK when per-ABI APKs are published too', () {
+      final json = release('v1.6.0');
+      json['assets'] = [
+        for (final abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64'])
+          {'name': 'ngxMobile-1.6.0-$abi.apk', 'browser_download_url': 'https://example/$abi', 'size': 1},
+        {'name': 'ngxMobile-1.6.0.apk', 'browser_download_url': 'https://example/universal', 'size': 1},
+        {'name': 'ngxMobile-1.6.0.aab', 'browser_download_url': 'https://example/aab', 'size': 1},
+      ];
+      expect(UpdateService.parseReleases([json]).single.apk?.url, 'https://example/universal');
+    });
+
     test('network errors become AppException and do not escape as raw errors', () async {
       final dio = Dio()..httpClientAdapter = _FailingAdapter();
       final service = UpdateService(dio: dio, releasesUrl: 'https://api.github.invalid/releases');
