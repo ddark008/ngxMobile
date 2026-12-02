@@ -6,10 +6,12 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/utils/formatters.dart';
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/document_filter.dart';
 import '../../shared/widgets/document_tile.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/states.dart';
 import 'document_list_controller.dart';
 
@@ -142,10 +144,10 @@ class _DocumentListViewState extends ConsumerState<DocumentListView> {
           if (state.items.isNotEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(Insets.page, Insets.xs, Insets.page, Insets.xs),
+                padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.sm, Insets.xl, Insets.xs),
                 child: Text(
                   l.documentCount(state.total),
-                  style: Theme.of(context).textTheme.labelMedium
+                  style: Theme.of(context).textTheme.labelLarge
                       ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -181,7 +183,6 @@ class _DocumentListViewState extends ConsumerState<DocumentListView> {
 
   Widget _list(DocumentListState state, DocumentListLayout layout, DocumentSelection? selection) {
     Widget item(PaperlessDocument listDoc, Widget Function(PaperlessDocument doc) build) => Consumer(
-      key: ValueKey(listDoc.id),
       builder: (context, ref, _) {
         // Live updates from the local database (edits, deletes).
         final live = ref.watch(documentProvider(listDoc.id));
@@ -194,41 +195,100 @@ class _DocumentListViewState extends ConsumerState<DocumentListView> {
 
     if (layout == DocumentListLayout.grid) {
       return SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.page),
+        padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.md, 0),
         sliver: SliverGrid.builder(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 200,
-            childAspectRatio: 0.62,
-            mainAxisSpacing: Insets.md,
-            crossAxisSpacing: Insets.md,
+            childAspectRatio: 0.66,
+            mainAxisSpacing: Insets.sm,
+            crossAxisSpacing: Insets.sm,
           ),
           itemCount: state.items.length,
-          itemBuilder: (context, i) => item(
-            state.items[i],
-            (doc) => DocumentGridTile(
-              document: doc,
-              selectionMode: selection?.active ?? false,
-              selected: selection?.contains(doc.id) ?? false,
-              onTap: () => _open(doc),
-              onLongPress: selection == null ? null : () => selection.toggle(doc),
+          itemBuilder: (context, i) => KeyedSubtree(
+            key: ValueKey(state.items[i].id),
+            child: item(
+              state.items[i],
+              (doc) => DocumentGridTile(
+                document: doc,
+                selectionMode: selection?.active ?? false,
+                selected: selection?.contains(doc.id) ?? false,
+                onTap: () => _open(doc),
+                onLongPress: selection == null ? null : () => selection.toggle(doc),
+              ),
             ),
           ),
         ),
       );
     }
-    return SliverList.builder(
-      itemCount: state.items.length,
-      itemBuilder: (context, i) => item(
-        state.items[i],
-        (doc) => DocumentTile(
-          document: doc,
-          layout: layout,
-          showHighlights: widget.showHighlights,
-          selectionMode: selection?.active ?? false,
-          selected: selection?.contains(doc.id) ?? false,
-          onTap: () => _open(doc),
-          onLongPress: selection == null ? null : () => selection.toggle(doc),
-        ),
+
+    // Grouped cards; sorted by a date, one group per month.
+    final items = state.items;
+    DateTime? month(PaperlessDocument d) {
+      final date = switch (widget.filter.sortField) {
+        SortField.created => d.created,
+        SortField.added => d.added,
+        SortField.modified => d.modified,
+        _ => null,
+      };
+      if (date == null) return null;
+      final local = date.toLocal();
+      return DateTime(local.year, local.month);
+    }
+
+    final grouped = items.any((d) => month(d) != null);
+    final theme = Theme.of(context);
+    final cardColor = settingsCardColor(theme.colorScheme);
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      sliver: SliverList.builder(
+        itemCount: items.length,
+        itemBuilder: (context, i) {
+          final key = grouped ? month(items[i]) : null;
+          final first = i == 0 || (grouped && key != month(items[i - 1]));
+          final last = i == items.length - 1 || (grouped && key != month(items[i + 1]));
+          final card = Material(
+            color: cardColor,
+            clipBehavior: Clip.antiAlias,
+            shape: groupedItemShape(first: first, last: last),
+            child: item(
+              items[i],
+              (doc) => DocumentTile(
+                document: doc,
+                layout: layout,
+                showHighlights: widget.showHighlights,
+                selectionMode: selection?.active ?? false,
+                selected: selection?.contains(doc.id) ?? false,
+                onTap: () => _open(doc),
+                onLongPress: selection == null ? null : () => selection.toggle(doc),
+              ),
+            ),
+          );
+          return Padding(
+            key: ValueKey(items[i].id),
+            padding: EdgeInsets.only(top: first ? 0 : groupedItemGap, bottom: last ? Insets.md : 0),
+            child: first && key != null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            formatMonth(context, key),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      card,
+                    ],
+                  )
+                : card,
+          );
+        },
       ),
     );
   }

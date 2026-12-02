@@ -5,6 +5,15 @@ import '../l10n.dart';
 
 String _locale(BuildContext context) => Localizations.localeOf(context).toLanguageTag();
 
+/// "November 2026"; the year is left out for the current year.
+String formatMonth(BuildContext context, DateTime date) {
+  final local = date.toLocal();
+  final locale = _locale(context);
+  return local.year == DateTime.now().year
+      ? DateFormat.MMMM(locale).format(local)
+      : DateFormat.yMMMM(locale).format(local);
+}
+
 String formatDate(BuildContext context, DateTime? date) =>
     date == null ? '—' : DateFormat.yMMMd(_locale(context)).format(date.toLocal());
 

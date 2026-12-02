@@ -42,6 +42,18 @@ Color settingsBackground(ColorScheme scheme) =>
 Color settingsCardColor(ColorScheme scheme) =>
     scheme.brightness == Brightness.light ? scheme.surfaceContainerLowest : scheme.surfaceContainer;
 
+/// Shape of one card in a grouped list: large corners at the outside of the
+/// group, small ones between neighbouring cards.
+ShapeBorder groupedItemShape({required bool first, required bool last}) => RoundedRectangleBorder(
+  borderRadius: BorderRadius.vertical(
+    top: first ? SettingsGroup.outerRadius : SettingsGroup.innerRadius,
+    bottom: last ? SettingsGroup.outerRadius : SettingsGroup.innerRadius,
+  ),
+);
+
+/// Gap between the cards of a group.
+const double groupedItemGap = 2;
+
 class _GroupTone extends InheritedWidget {
   const _GroupTone({required this.tone, required super.child});
 
@@ -87,9 +99,13 @@ class SettingsGroup extends StatelessWidget {
     this.footer,
     this.tone = SettingsTone.blue,
     this.color,
+    this.action,
   });
 
   final String? title;
+
+  /// Shown at the end of the title row, e.g. a "Clear" button.
+  final Widget? action;
 
   /// Card colour; defaults to [settingsCardColor].
   final Color? color;
@@ -99,8 +115,8 @@ class SettingsGroup extends StatelessWidget {
   final String? footer;
   final SettingsTone tone;
 
-  static const _outer = Radius.circular(24);
-  static const _inner = Radius.circular(6);
+  static const outerRadius = Radius.circular(24);
+  static const innerRadius = Radius.circular(6);
 
   @override
   Widget build(BuildContext context) {
@@ -116,27 +132,32 @@ class SettingsGroup extends StatelessWidget {
           children: [
             if (title != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title!,
-                    style: theme.textTheme.titleSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600),
-                  ),
+                padding: EdgeInsets.fromLTRB(Insets.lg, action == null ? Insets.sm : 0, Insets.sm, Insets.sm),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title!,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    ?action,
+                  ],
                 ),
               ),
             for (final (i, child) in children.indexed)
               Padding(
-                padding: EdgeInsets.only(top: i == 0 ? 0 : 2),
+                padding: EdgeInsets.only(top: i == 0 ? 0 : groupedItemGap),
                 child: Material(
                   color: color ?? settingsCardColor(scheme),
                   clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: i == 0 ? _outer : _inner,
-                      bottom: i == last ? _outer : _inner,
-                    ),
-                  ),
+                  shape: groupedItemShape(first: i == 0, last: i == last),
                   child: ListTileTheme.merge(
                     shape: const RoundedRectangleBorder(),
                     contentPadding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 2),

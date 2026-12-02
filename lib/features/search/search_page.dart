@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_filter.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/states.dart';
 import '../documents/document_list_view.dart';
 import '../documents/filter_bar.dart';
@@ -126,11 +127,28 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     if (mounted) showSnack(context, l.searchSaved);
   }
 
+  void _setMode(SearchMode mode) => _setFilter(
+    _filter.copyWith(
+      searchMode: mode,
+      sortField: mode == SearchMode.fullText
+          ? SortField.score
+          : (_filter.sortField == SortField.score ? SortField.created : null),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final background = settingsBackground(scheme);
     final hasQuery = !_filter.isEmpty;
     final showSuggestions = _focus.hasFocus && _suggestions.isNotEmpty;
+    final modes = [
+      (SearchMode.fullText, l.searchModeFullText, Icons.manage_search),
+      (SearchMode.titleContent, l.searchModeTitleContent, Icons.notes),
+      (SearchMode.title, l.searchModeTitle, Icons.title),
+    ];
+    final (_, modeLabel, modeIcon) = modes.firstWhere((m) => m.$1 == _filter.searchMode, orElse: () => modes.first);
 
     return PopScope(
       canPop: !_selection.active,
@@ -138,15 +156,22 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         if (!didPop) _selection.clear();
       },
       child: Scaffold(
+        backgroundColor: background,
         appBar: _selection.active
             ? SelectionAppBar(selection: _selection, filter: _filter)
             : AppBar(
-                titleSpacing: Insets.sm,
+                backgroundColor: background,
+                scrolledUnderElevation: 0,
+                toolbarHeight: 72,
+                titleSpacing: Insets.md,
                 title: SearchBar(
                   controller: _controller,
                   focusNode: _focus,
                   hintText: _filter.searchMode == SearchMode.fullText ? l.searchFullTextHint : l.searchDocuments,
                   leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll(0),
+                  backgroundColor: WidgetStatePropertyAll(settingsCardColor(scheme)),
+                  constraints: const BoxConstraints(minHeight: 56),
                   textInputAction: TextInputAction.search,
                   onChanged: _onChanged,
                   onSubmitted: _submit,
@@ -163,49 +188,48 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   ],
                 ),
                 actions: [
-                  MenuAnchor(
-                    builder: (context, c, _) => IconButton(
-                      tooltip: l.searchMode,
-                      icon: const Icon(Icons.tune),
-                      onPressed: () => c.isOpen ? c.close() : c.open(),
+                  if (hasQuery)
+                    IconButton(
+                      tooltip: l.saveSearch,
+                      icon: const Icon(Icons.bookmark_add_outlined),
+                      onPressed: _saveSearch,
                     ),
-                    menuChildren: [
-                      for (final (mode, label) in [
-                        (SearchMode.fullText, l.searchModeFullText),
-                        (SearchMode.titleContent, l.searchModeTitleContent),
-                        (SearchMode.title, l.searchModeTitle),
-                      ])
-                        MenuItemButton(
-                          leadingIcon: Icon(
-                            _filter.searchMode == mode ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                          ),
-                          onPressed: () => _setFilter(
-                            _filter.copyWith(
-                              searchMode: mode,
-                              sortField: mode == SearchMode.fullText
-                                  ? SortField.score
-                                  : (_filter.sortField == SortField.score ? SortField.created : null),
-                            ),
-                          ),
-                          child: Text(label),
-                        ),
-                      const Divider(),
-                      MenuItemButton(
-                        leadingIcon: const Icon(Icons.bookmark_add_outlined),
-                        onPressed: hasQuery ? _saveSearch : null,
-                        child: Text(l.saveSearch),
-                      ),
-                    ],
-                  ),
                   SortMenuButton(
                     filter: _filter,
                     onChanged: _setFilter,
                     includeRelevance: _filter.searchMode == SearchMode.fullText,
                   ),
+                  const SizedBox(width: Insets.xs),
                 ],
                 bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(48),
-                  child: FilterBar(filter: _filter, onChanged: _setFilter),
+                  preferredSize: const Size.fromHeight(52),
+                  child: FilterBar(
+                    filter: _filter,
+                    onChanged: _setFilter,
+                    leading: [
+                      MenuAnchor(
+                        builder: (context, c, _) => Tooltip(
+                          message: l.searchMode,
+                          child: FilterPill(
+                            label: modeLabel,
+                            icon: modeIcon,
+                            background: scheme.primaryContainer,
+                            foreground: scheme.onPrimaryContainer,
+                            onTap: () => c.isOpen ? c.close() : c.open(),
+                          ),
+                        ),
+                        menuChildren: [
+                          for (final (mode, label, icon) in modes)
+                            MenuItemButton(
+                              leadingIcon: Icon(icon),
+                              trailingIcon: _filter.searchMode == mode ? const Icon(Icons.check) : null,
+                              onPressed: () => _setMode(mode),
+                              child: Text(label),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
         body: Stack(
@@ -230,25 +254,28 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               ),
             if (showSuggestions)
               Positioned(
-                left: Insets.page,
-                right: Insets.page,
+                left: Insets.md,
+                right: Insets.md,
                 top: 0,
                 child: Material(
                   elevation: 3,
-                  borderRadius: Radii.all(Radii.md),
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(SettingsGroup.outerRadius)),
+                  color: scheme.surfaceContainerHigh,
                   clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final s in _suggestions)
-                        ListTile(
-                          dense: true,
-                          leading: const Icon(Icons.north_west, size: 18),
-                          title: Text(s),
-                          onTap: () => _applySuggestion(s),
-                        ),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final s in _suggestions)
+                          ListTile(
+                            leading: const Icon(Icons.search, size: 20),
+                            title: Text(s),
+                            trailing: const Icon(Icons.north_west, size: 18),
+                            onTap: () => _applySuggestion(s),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -269,54 +296,73 @@ class _SearchStart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final history = ref.watch(searchHistoryProvider).value ?? const [];
     final saved = ref.watch(savedSearchesProvider).value ?? const [];
     final store = ref.watch(searchStoreProvider);
 
     return ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + Insets.xl),
+      padding: EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, MediaQuery.paddingOf(context).bottom + Insets.xl),
       children: [
-        if (saved.isNotEmpty) ...[
-          SectionHeader(title: l.savedSearches),
-          for (final s in saved)
-            ListTile(
-              leading: const Icon(Icons.saved_search),
-              title: Text(s.name),
-              subtitle: s.filter.text.isEmpty
-                  ? null
-                  : Text(s.filter.text, maxLines: 1, overflow: TextOverflow.ellipsis),
-              onTap: () => onFilter(s.filter),
-              trailing: IconButton(
-                tooltip: l.delete,
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => store?.delete(s.id),
-              ),
-            ),
-        ],
-        if (history.isNotEmpty) ...[
-          SectionHeader(
+        if (saved.isNotEmpty)
+          SettingsGroup(
+            title: l.savedSearches,
+            tone: SettingsTone.violet,
+            children: [
+              for (final s in saved)
+                SettingsTile(
+                  icon: Icons.saved_search,
+                  title: s.name,
+                  subtitle: s.filter.text.isEmpty ? null : s.filter.text,
+                  onTap: () => onFilter(s.filter),
+                  trailing: IconButton(
+                    tooltip: l.delete,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => store?.delete(s.id),
+                  ),
+                ),
+            ],
+          ),
+        if (history.isNotEmpty)
+          SettingsGroup(
             title: l.recentSearches,
-            trailing: TextButton(onPressed: () => store?.clearHistory(), child: Text(l.clearHistory)),
+            tone: SettingsTone.neutral,
+            action: TextButton(onPressed: () => store?.clearHistory(), child: Text(l.clearHistory)),
+            children: [
+              for (final q in history)
+                SettingsTile(
+                  icon: Icons.history,
+                  title: q,
+                  onTap: () => onQuery(q),
+                  trailing: IconButton(
+                    tooltip: l.remove,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => store?.removeFromHistory(q),
+                  ),
+                ),
+            ],
           ),
-          for (final q in history)
-            ListTile(
-              leading: const Icon(Icons.history),
-              title: Text(q),
-              onTap: () => onQuery(q),
-              trailing: IconButton(
-                tooltip: l.remove,
-                icon: const Icon(Icons.close),
-                onPressed: () => store?.removeFromHistory(q),
+        SettingsGroup(
+          title: l.searchTips,
+          tone: SettingsTone.orange,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(Insets.lg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SettingsIcon(Icons.lightbulb_outline),
+                  const SizedBox(width: Insets.lg),
+                  Expanded(
+                    child: Text(
+                      l.searchTipsBody,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.45),
+                    ),
+                  ),
+                ],
               ),
             ),
-        ],
-        SectionHeader(title: l.searchTips),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-          child: Text(
-            l.searchTipsBody,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
+          ],
         ),
       ],
     );

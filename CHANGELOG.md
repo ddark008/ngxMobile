@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `x86_64`), with checksums in `SHA256SUMS.txt`. The universal APK stays the default download.
 
 ### Changed
+- Redesigned document list: documents in rounded card groups with month headings when sorted by
+  date, larger previews and rounded filter buttons that show the selection. The grid view uses
+  rounded cards as well.
+- Redesigned search: larger search field, the search mode (full text, title and content, title) as
+  a button next to the filters, the matching text of full-text results as a highlighted quote, and
+  saved searches, recent searches and search tips in card groups. "Save search" is a button in the
+  top bar.
 - The update check in the app always offers the universal APK.
 - Android version codes are now the build number × 10 (plus 1–3 for the per-ABI APKs), so you can
   switch between the universal and the per-ABI APK with an update.

@@ -67,10 +67,10 @@ void main() {
     // The chip is the last one of the horizontally scrolling filter bar
     // (very wide with the test font): scroll to the end.
     final bar = find.descendant(of: find.byType(FilterBar), matching: find.byType(Scrollable));
-    await tester.scrollUntilVisible(find.widgetWithText(FilterChip, 'Fields'), 300, scrollable: bar);
+    await tester.scrollUntilVisible(find.widgetWithText(FilterPill, 'Fields'), 300, scrollable: bar);
     await tester.drag(bar, const Offset(-600, 0));
     await app.settle();
-    await app.tap(find.widgetWithText(FilterChip, 'Fields'));
+    await app.tap(find.widgetWithText(FilterPill, 'Fields'));
     await app.tap(find.text('Add condition'));
     await app.tap(find.text('Amount'));
     await tester.enterText(find.widgetWithText(TextField, 'From'), '100');

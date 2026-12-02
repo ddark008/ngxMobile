@@ -9,6 +9,7 @@ import '../../domain/models/app_settings.dart';
 import '../../domain/models/document.dart';
 import '../../domain/models/label.dart';
 import 'document_thumbnail.dart';
+import 'expressive_list.dart';
 import 'label_chips.dart';
 
 /// Strips the highlight markup of full-text hits (`<b>` in Paperless-ngx 3,
@@ -73,22 +74,26 @@ class DocumentTile extends ConsumerWidget {
 
     final leading = selectionMode
         ? SizedBox(
-            width: compact ? 40 : 44,
-            height: compact ? 40 : 58,
-            child: Icon(
-              selected ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: selected ? scheme.primary : scheme.outline,
+            width: compact ? 40 : 48,
+            height: compact ? 40 : 64,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 150),
+              child: Icon(
+                selected ? Icons.check_circle : Icons.radio_button_unchecked,
+                key: ValueKey(selected),
+                color: selected ? scheme.primary : scheme.outline,
+              ),
             ),
           )
         : compact
         ? null
-        : DocumentThumbnail(document: document);
+        : DocumentThumbnail(document: document, width: 48, height: 64, radius: Radii.md);
 
     return Semantics(
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? scheme.secondaryContainer.withValues(alpha: 0.6) : Colors.transparent,
+        color: selected ? scheme.secondaryContainer : Colors.transparent,
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
@@ -132,21 +137,31 @@ class DocumentTile extends ConsumerWidget {
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                       if (highlight != null && highlight.isNotEmpty) ...[
-                        const SizedBox(height: Insets.xs),
-                        Text.rich(
-                          TextSpan(
-                            children: highlightSpans(
-                              highlight,
-                              theme.textTheme.bodySmall!.copyWith(color: scheme.onSurfaceVariant),
-                              theme.textTheme.bodySmall!.copyWith(
-                                color: scheme.onSurface,
-                                fontWeight: FontWeight.w700,
-                                backgroundColor: scheme.tertiaryContainer.withValues(alpha: 0.6),
+                        const SizedBox(height: Insets.sm),
+                        // Text around the match, as a quote under the metadata.
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerHigh,
+                            borderRadius: Radii.all(Radii.md),
+                          ),
+                          child: Text.rich(
+                            TextSpan(
+                              children: highlightSpans(
+                                highlight,
+                                theme.textTheme.bodySmall!.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
+                                theme.textTheme.bodySmall!.copyWith(
+                                  color: scheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.4,
+                                  backgroundColor: scheme.primaryContainer,
+                                ),
                               ),
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                       if (!compact && tags.isNotEmpty) ...[
@@ -188,8 +203,10 @@ class DocumentGridTile extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final labels = ref.watch(labelStoreProvider);
     final correspondent = labels.find(LabelKind.correspondent, document.correspondentId);
-    return Card(
-      color: selected ? scheme.secondaryContainer : scheme.surfaceContainerLow,
+    return Material(
+      color: selected ? scheme.secondaryContainer : settingsCardColor(scheme),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(SettingsGroup.outerRadius)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -200,14 +217,21 @@ class DocumentGridTile extends ConsumerWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  LayoutBuilder(
-                    builder: (context, c) =>
-                        DocumentThumbnail(document: document, width: c.maxWidth, height: c.maxHeight, radius: 0),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.sm, Insets.sm, 0),
+                    child: LayoutBuilder(
+                      builder: (context, c) => DocumentThumbnail(
+                        document: document,
+                        width: c.maxWidth,
+                        height: c.maxHeight,
+                        radius: Radii.lg,
+                      ),
+                    ),
                   ),
                   if (selectionMode)
                     Positioned(
-                      top: Insets.sm,
-                      right: Insets.sm,
+                      top: Insets.md + 2,
+                      right: Insets.md + 2,
                       child: CircleAvatar(
                         radius: 14,
                         backgroundColor: selected ? scheme.primary : scheme.surface.withValues(alpha: 0.85),
@@ -222,7 +246,7 @@ class DocumentGridTile extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, Insets.md),
+              padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm + 2, Insets.md, Insets.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -230,7 +254,7 @@ class DocumentGridTile extends ConsumerWidget {
                     document.title.isEmpty ? context.l10n.untitled : document.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(

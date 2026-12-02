@@ -8,6 +8,7 @@ import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/document_filter.dart';
+import '../../shared/widgets/expressive_list.dart';
 import 'document_list_view.dart';
 import 'filter_bar.dart';
 import 'selection_app_bar.dart';
@@ -54,6 +55,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final layout = ref.watch(settingsProvider.select((s) => s.listLayout));
+    final background = settingsBackground(Theme.of(context).colorScheme);
 
     return PopScope(
       canPop: !_selection.active,
@@ -61,9 +63,12 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         if (!didPop) _selection.clear();
       },
       child: Scaffold(
+        backgroundColor: background,
         appBar: _selection.active
             ? SelectionAppBar(selection: _selection, filter: _filter)
             : AppBar(
+                backgroundColor: background,
+                scrolledUnderElevation: 0,
                 title: Text(l.navDocuments),
                 actions: [
                   IconButton(
@@ -90,7 +95,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                   ),
                 ],
                 bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(48),
+                  preferredSize: const Size.fromHeight(52),
                   child: FilterBar(filter: _filter, onChanged: _setFilter),
                 ),
               ),

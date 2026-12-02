@@ -6,6 +6,7 @@ import 'package:ngx_mobile/domain/models/app_settings.dart';
 import 'package:ngx_mobile/domain/models/sso.dart';
 import 'package:ngx_mobile/features/documents/document_detail_page.dart';
 import 'package:ngx_mobile/features/documents/documents_page.dart';
+import 'package:ngx_mobile/features/documents/filter_bar.dart';
 import 'package:ngx_mobile/features/lock/app_lock_controller.dart';
 import 'package:ngx_mobile/features/lock/lock_screen.dart';
 import 'package:ngx_mobile/features/settings/profile_switcher.dart';
@@ -260,7 +261,7 @@ void main() {
       await app.start(
         settings: const AppSettings(dynamicColor: false, autoSync: false, startPage: StartPage.documents),
       );
-      await app.tap(find.widgetWithText(FilterChip, 'Inbox'));
+      await app.tap(find.widgetWithText(FilterPill, 'Inbox'));
       expect(find.text('2 documents'), findsOneWidget);
       expect(find.text('Tax assessment 2025'), findsNothing);
       expect(app.mock.requests.last.query['is_in_inbox'], 'true');

@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/l10n.dart';
 import '../../domain/models/document_filter.dart';
 import '../../domain/models/label.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/label_picker.dart';
 import '../documents/document_detail_page.dart';
 import '../documents/document_list_view.dart';
@@ -48,9 +49,12 @@ class _LabelDocumentsPageState extends ConsumerState<LabelDocumentsPage> {
         if (!didPop) _selection.clear();
       },
       child: Scaffold(
+        backgroundColor: settingsBackground(Theme.of(context).colorScheme),
         appBar: _selection.active
             ? SelectionAppBar(selection: _selection, filter: _filter)
             : AppBar(
+                backgroundColor: settingsBackground(Theme.of(context).colorScheme),
+                scrolledUnderElevation: 0,
                 title: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

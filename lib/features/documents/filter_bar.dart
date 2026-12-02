@@ -7,17 +7,98 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../domain/models/document_filter.dart';
 import '../../domain/models/label.dart';
+import '../../shared/widgets/expressive_list.dart';
 import '../../shared/widgets/label_picker.dart';
 import 'custom_field_filter.dart';
 
-/// Horizontal row of filter chips. Each chip opens a picker; active chips
+/// Rounded filter button of the [FilterBar]: tonal when active, with a small
+/// arrow when it opens a picker.
+class FilterPill extends StatelessWidget {
+  const FilterPill({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.selected = false,
+    this.dropdown = true,
+    this.background,
+    this.foreground,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final bool selected;
+  final bool dropdown;
+
+  /// Overrides the colours, e.g. for the search mode.
+  final Color? background;
+  final Color? foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final bg = background ?? (selected ? scheme.secondaryContainer : settingsCardColor(scheme));
+    final fg = foreground ?? (selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: bg,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 36,
+            padding: EdgeInsets.only(
+              left: icon == null ? Insets.lg : Insets.md,
+              right: dropdown ? Insets.sm : Insets.lg,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: Insets.sm - 2)],
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 200),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: selected || foreground != null ? fg : scheme.onSurface,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (dropdown) ...[const SizedBox(width: 2), Icon(Icons.arrow_drop_down, size: 20, color: fg)],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Horizontal row of filter pills. Each pill opens a picker; active pills
 /// show the selection so the current filter is always visible.
 class FilterBar extends ConsumerWidget {
-  const FilterBar({super.key, required this.filter, required this.onChanged, this.showInbox = true});
+  const FilterBar({
+    super.key,
+    required this.filter,
+    required this.onChanged,
+    this.showInbox = true,
+    this.leading = const [],
+  });
 
   final DocumentFilter filter;
   final ValueChanged<DocumentFilter> onChanged;
   final bool showInbox;
+
+  /// Pills shown before the filters, e.g. the search mode.
+  final List<Widget> leading;
 
   String _summary(LabelStore store, LabelKind kind, Set<int> ids, String fallback) {
     if (ids.isEmpty) return fallback;
@@ -103,30 +184,47 @@ class FilterBar extends ConsumerWidget {
         : '${filter.createdFrom == null ? '…' : formatDateShort(context, filter.createdFrom)} – '
               '${filter.createdTo == null ? '…' : formatDateShort(context, filter.createdTo)}';
 
-    Widget chip({required String label, required bool selected, required VoidCallback onTap, IconData? icon}) =>
-        Padding(
-          padding: const EdgeInsets.only(right: Insets.sm),
-          child: FilterChip(
-            label: Text(label),
-            selected: selected,
-            avatar: selected || icon == null ? null : Icon(icon, size: 18),
-            onSelected: (_) => onTap(),
-          ),
-        );
+    Widget chip({
+      required String label,
+      required bool selected,
+      required VoidCallback onTap,
+      IconData? icon,
+      bool dropdown = true,
+    }) => Padding(
+      padding: const EdgeInsets.only(right: Insets.sm),
+      child: FilterPill(
+        label: label,
+        icon: selected ? Icons.check : icon,
+        selected: selected,
+        dropdown: dropdown,
+        onTap: onTap,
+      ),
+    );
 
     return SizedBox(
-      height: 48,
+      height: 52,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Insets.page, vertical: Insets.xs),
+        padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, Insets.sm),
         children: [
+          for (final pill in leading)
+            Padding(
+              padding: const EdgeInsets.only(right: Insets.sm),
+              child: pill,
+            ),
           if (filter.activeFilterCount > 0)
             Padding(
               padding: const EdgeInsets.only(right: Insets.sm),
-              child: ActionChip(
-                avatar: const Icon(Icons.filter_alt_off_outlined, size: 18),
-                label: Text(l.resetFilters),
-                onPressed: () => onChanged(filter.cleared().copyWith(text: filter.text)),
+              child: Tooltip(
+                message: l.resetFilters,
+                child: FilterPill(
+                  label: '${filter.activeFilterCount}',
+                  icon: Icons.filter_alt_off_outlined,
+                  dropdown: false,
+                  background: Theme.of(context).colorScheme.tertiaryContainer,
+                  foreground: Theme.of(context).colorScheme.onTertiaryContainer,
+                  onTap: () => onChanged(filter.cleared().copyWith(text: filter.text)),
+                ),
               ),
             ),
           if (showInbox)
@@ -134,6 +232,7 @@ class FilterBar extends ConsumerWidget {
               label: l.inbox,
               icon: Icons.inbox_outlined,
               selected: filter.inboxOnly,
+              dropdown: false,
               onTap: () => onChanged(filter.copyWith(inboxOnly: !filter.inboxOnly)),
             ),
           chip(
