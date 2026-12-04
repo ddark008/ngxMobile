@@ -39,7 +39,7 @@ class GeneralSettingsPage extends ConsumerWidget {
               icon: Icons.language,
               title: l.language,
               value: s.localeCode,
-              options: [(null, l.systemLanguage), ('de', 'Deutsch'), ('en', 'English')],
+              options: [(null, l.systemLanguage), ('de', 'Deutsch'), ('en', 'English'), ('ru', 'Русский')],
               onChanged: (v) => updateSettings(ref, (x) => x.copyWith(localeCode: v)),
             ),
             ChoiceTile<StartPage>(
