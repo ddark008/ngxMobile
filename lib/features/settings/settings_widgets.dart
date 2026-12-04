@@ -41,23 +41,23 @@ class ChoiceTile<T> extends StatelessWidget {
       title: Text(title),
       trailing: SettingsValue(current),
       onTap: () async {
-        final result = await showDialog<T>(
+        final result = await showDialog<(T,)>(
           context: context,
           builder: (context) => SimpleDialog(
             title: Text(title),
             children: [
-              RadioGroup<T>(
-                groupValue: value,
+              RadioGroup<(T,)>(
+                groupValue: (value,),
                 onChanged: (v) => Navigator.pop(context, v),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: [for (final (v, label) in options) RadioListTile<T>(value: v, title: Text(label))],
+                  children: [for (final (v, label) in options) RadioListTile<(T,)>(value: (v,), title: Text(label))],
                 ),
               ),
             ],
           ),
         );
-        if (result != null && result != value) onChanged(result);
+        if (result != null && result.$1 != value) onChanged(result.$1);
       },
     );
   }
